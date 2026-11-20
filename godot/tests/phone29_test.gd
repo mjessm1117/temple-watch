@@ -16,6 +16,12 @@ func check(ok: bool, name: String) -> void:
 		failures += 1
 		print("PHONE29 FAIL ", name)
 
+func end_touch(at: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.position = at
+	event.pressed = pressed
+	root.push_input(event, true)
+
 func run() -> void:
 	Phone.test_touch = 1; Phone.test_mobile = 1; Phone.test_scale = 1
 	var flow: Node = root.get_node("CampaignFlow")
@@ -62,18 +68,23 @@ func run() -> void:
 			DisplayServer.window_set_size(resized)
 			for i in 6: await process_frame
 			check(hud.hud_safe_rect28().grow(-1.0).encloses(Frame.unit_bounds(game)), "%s to %s reflow keeps unit visible" % [size, resized])
-			hud._end_turn()
+			var end_center: Vector2 = hud.end_button.get_global_rect().get_center()
+			var turn: int = game.mission.turn
+			end_touch(end_center, true)
+			check(not hud.end_confirm and game.mission.turn == turn, "%s touch down keeps current turn" % size)
+			end_touch(end_center, false)
 			check(hud.end_confirm and hud.end_button.text == "CONFIRM" and hud.end_button.button_pressed, "%s first end tap arms" % size)
-			hud.end_confirm = false
-			hud.end_button.button_pressed = false
-			for member in game.mission.living("player"): member.ap = 0
-			hud._end_turn()
-			check(hud.end_confirm and hud.end_button.button_pressed and game.mission.phase == "player", "%s spent squad first tap still arms" % size)
-			hud._end_turn()
-			check(hud.end_confirm and game.mission.phase == "player", "%s duplicate touch cannot spend confirmation" % size)
+			end_touch(end_center, false)
+			check(hud.end_confirm and game.mission.turn == turn, "%s duplicate release cannot spend confirmation" % size)
 			game.mission.phase = "enemy"
 			hud._end_turn()
-			check(not hud.end_confirm and not hud.end_button.button_pressed, "%s enemy phase clears duplicate touch" % size)
+			check(not hud.end_confirm and not hud.end_button.button_pressed, "%s enemy phase clears confirmation" % size)
+			game.mission.phase = "player"
+			# W38 only requires confirmation when a squad member can still act.
+			for member in game.mission.living("player"): member.ap = 0
+			end_touch(end_center, true)
+			end_touch(end_center, false)
+			check(not hud.end_confirm and not hud.end_button.button_pressed and game.mission.turn == turn + 1, "%s spent squad ends turn in one tap" % size)
 		game.queue_free()
 		await process_frame
 	var relay = Mission.new(17, "res://data/maps/relay.json")
