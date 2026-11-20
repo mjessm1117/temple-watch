@@ -4,8 +4,8 @@
   "lines": 295,
   "counts": {
     "FOES": 3,
-    "MISSIONS": 13,
-    "CRISES": 7,
+    "MISSIONS": 15,
+    "CRISES": 9,
     "EVENTS": 23,
     "PLAN": 14,
     "COUNCIL_SEATS": 3,
@@ -1660,6 +1660,33 @@
           }
         ],
         "story": 0
+      },
+      "temple_sweep": {
+        "n": "Temple Sweep",
+        "where": "Jedi Temple terraces · Coruscant",
+        "type": "temple_sweep",
+        "theme": "temple",
+        "brief": "The Temple Guard sealed the outer gate, but two Sith groups slipped onto the terraces. Scout both marked pockets and clear their hostiles, including any reinforcements. Then bring every surviving squad member to the blue extraction zone.",
+        "goal": "Reveal and clear both Sith pockets, then extract the surviving squad.",
+        "win": "Both terraces are clear. The Temple Guard retakes the perimeter.",
+        "lose": "The squad fell before it could secure the terraces.",
+        "reward": {"credits": 35, "favor": 1},
+        "foes": [["trooper", 4, 9], ["trooper", 6, 10], ["heavy", 20, 10], ["trooper", 22, 11]],
+        "waves": {"west": ["trooper"], "east": ["trooper"]},
+        "story": 0
+      },
+      "temple_extract": {
+        "n": "Temple Extraction",
+        "where": "Jedi Temple corridor · Coruscant",
+        "type": "squad_extract",
+        "theme": "temple",
+        "brief": "The damaged passage is buckling behind you. Get at least four squad members to the blue extraction zone by the end of turn 5. Take the central route or flank through the terraces. The quota stays at four if anyone goes down.",
+        "goal": "Get four squad members to the blue zone by the end of turn 5.",
+        "win": "The squad reaches the safe zone before the passage collapses.",
+        "lose": "The squad could not get four members out before the corridor closed.",
+        "reward": {"credits": 35, "favor": 1},
+        "foes": [["trooper", 8, 12], ["trooper", 9, 13], ["trooper", 17, 15], ["heavy", 18, 16]],
+        "story": 0
       }
     },
     "CRISES": {
@@ -1731,6 +1758,24 @@
         "ignore": {
           "favor": -5
         }
+      },
+      "temple_sweep": {
+        "n": "Temple Sweep",
+        "kind": "Sweep",
+        "src": "Temple Guard",
+        "mission": "temple_sweep",
+        "story": true,
+        "text": "Optional Temple Guard operation. Two Sith groups slipped past the outer gate. Scout both pockets and drive them out.",
+        "ignore": {}
+      },
+      "temple_extract": {
+        "n": "Temple Extraction",
+        "kind": "Extraction",
+        "src": "Temple Guard",
+        "mission": "temple_extract",
+        "story": true,
+        "text": "Optional Temple Guard operation. A damaged Temple corridor is closing. Get four squad members out in five turns.",
+        "ignore": {}
       }
     },
     "EVENTS": [
@@ -2422,7 +2467,9 @@
       {
         "crises": [
           "rescue",
-          "archive"
+          "archive",
+          "temple_sweep",
+          "temple_extract"
         ]
       },
       {

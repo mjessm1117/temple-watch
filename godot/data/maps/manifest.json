@@ -5,6 +5,16 @@
       "family": "defend",
       "theme": "temple"
     },
+    "temple_sweep": {
+      "path": "res://data/maps/temple_sweep.json",
+      "family": "temple_sweep",
+      "theme": "temple"
+    },
+    "temple_extract": {
+      "path": "res://data/maps/temple_extract.json",
+      "family": "squad_extract",
+      "theme": "temple"
+    },
     "shrine": {
       "path": "res://data/maps/shrine.json",
       "family": "defend",

@@ -2,6 +2,7 @@ extends RefCounted
 const Shot = preload("res://scripts/shot.gd")
 const Maps = preload("res://scripts/map_catalog.gd")
 const Families11 = preload("res://scripts/mission11_families.gd")
+const Temple38 = preload("res://scripts/w38mission_objectives.gd")
 
 static func mira_rescue(m: RefCounted) -> bool:
 	return str(m.spec.get("id", "")) == "rescue" or str(m.spec.get("web_source", {}).get("base", "")) == "rescue"
@@ -24,6 +25,7 @@ static func setup(m: RefCounted) -> void:
 	if f == "ambush": spawn_runner(m,m.spec.objective)
 	if f == "operation": begin_step(m)
 	if Families11.applies(m): Families11.setup(m)
+	if Temple38.applies(m): Temple38.setup(m)
 	if f == "defend" and int(m.spec.objective.get("hold_turns",0)) > 0:
 		for enemy in m.living("enemy"):
 			enemy.awake = true; enemy.spotted = true; enemy.detected = true
@@ -34,6 +36,12 @@ static func setup(m: RefCounted) -> void:
 static func targets(m: RefCounted) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if m.result != "": return out
+	if m.spec.family == "temple_sweep":
+		# Unscouted markers also feed the existing phone objective route cue.
+		if m.objective_state.phase == "primary":
+			for i in m.spec.objective.pockets.size():
+				if not bool(m.objective_state.pockets[i].revealed): out.append(Maps.point(m.spec.objective.pockets[i].at))
+		return out
 	if Families11.applies(m): return Families11.targets(m)
 	if m.objective_state.phase != "primary" and (m.spec.family not in ["hack_terminal","sabotage"] or bool(m.spec.get("envoy_extract",false))): return out
 	match str(m.spec.family):
@@ -107,6 +115,10 @@ static func at_evac(m: RefCounted, p: Vector2i) -> bool:
 
 static func check(m: RefCounted) -> void:
 	if m.result != "": return
+	if Temple38.applies(m):
+		Temple38.check(m)
+		if m.result != "" or m.spec.family == "squad_extract": return
+		if Temple38.sweep_ready(m): primary_done(m)
 	if Families11.applies(m): Families11.check(m); return
 	var f := str(m.spec.family)
 	if bool(m.objective_state.get("objective_ready",false)) or f == "pursuit": primary_done(m)
@@ -129,6 +141,7 @@ static func check(m: RefCounted) -> void:
 
 static func enemy_end(m: RefCounted) -> void:
 	if m.result != "": return
+	if Temple38.applies(m): check(m); return
 	if Families11.applies(m): Families11.enemy_end(m); return
 	var f := str(m.spec.family)
 	if (f in ["rescue","vip_extract"] or bool(m.spec.get("envoy_extract",false))) and bool(m.prisoner.freed):
@@ -176,6 +189,7 @@ static func enemy_end(m: RefCounted) -> void:
 	check(m)
 
 static func player_start(m: RefCounted) -> void:
+	if Temple38.applies(m): check(m); return
 	var extraction_clock: bool = str(m.objective_state.phase) == "evac" and int(m.spec.get("evac_turn_limit",0)) > 0
 	var start := int(m.objective_state.evac_start) if extraction_clock else int(m.objective_state.clock_start)
 	var limit := int(m.spec.evac_turn_limit) if extraction_clock else int(m.spec.turn_limit)
@@ -235,6 +249,7 @@ static func runner_turn(m: RefCounted, u: Dictionary) -> bool:
 	return true
 
 static func status(m: RefCounted) -> Dictionary:
+	if Temple38.applies(m): return Temple38.status(m)
 	var s: Dictionary = m.objective_state
 	var label := ("Escort the envoy to evac" if bool(m.spec.get("envoy_extract",false)) else "Escort Mira Tal to evac" if mira_rescue(m) else "Extract the squad") if s.phase == "evac" else str(m.spec.family).replace("_"," ").capitalize()
 	if Families11.applies(m): label = Families11.status(m)

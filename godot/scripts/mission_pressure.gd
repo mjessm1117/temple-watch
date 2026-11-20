@@ -144,14 +144,16 @@ static func choose_entry(m: RefCounted) -> int:
 		if value > score: score = value; best = i
 	return best
 
-static func queue(m: RefCounted, kinds: Array, delay: int = 1, reason: String = "Reinforcements") -> void:
+static func queue(m: RefCounted, kinds: Array, delay: int = 1, reason: String = "Reinforcements", sweep_pocket: int = -1) -> void:
 	if kinds.is_empty() or m.result != "" or m.spec.get("entries",[]).is_empty(): return
 	kinds = kinds.duplicate()
 	for extra in int(m.spec.get("sith_mods",{}).get("extraEnemies",0)): kinds.append("trooper")
-	var i := choose_entry(m); var entry: Array = m.spec.entries[i]
+	var i := int(m.spec.objective.pockets[sweep_pocket].entry) if sweep_pocket >= 0 else choose_entry(m)
+	var entry: Array = m.spec.entries[i]
 	m.pressure_state.last_entry = i
 	m.pressure_state.serial += 1
 	m.pressure_state.pending.append({"serial":m.pressure_state.serial,"spawned":0,"at":[entry[0],entry[1]],"name":entry[2],"kinds":kinds.duplicate(),"turn":m.turn+maxi(1,delay),"announced":m.turn,"reason":reason})
+	if sweep_pocket >= 0: m.pressure_state.pending[-1].sweep_pocket = sweep_pocket
 	m.reinforcement_announced = true; m.reinforcement_marker = entry_marker31(m)
 	if bool(m.spec.get("first_mission", false)) and str(m.spec.get("family", "")) == "defend":
 		m.message("INBOUND: %s — %s at (%d,%d), %d hostiles: %s on turn %d." % [reason,entry[2],int(entry[0]),int(entry[1]),kinds.size(),", ".join(_types(m,kinds)),m.turn+maxi(1,delay)])
@@ -168,6 +170,7 @@ static func player_start(m: RefCounted) -> void:
 			m._spawn_near(str(kind),Maps.point(wave.at),1000+int(wave.serial)*20+int(wave.spawned)/2)
 			if m.units.size() == count: blocked.append(kind); continue
 			landed += 1; wave.spawned += 1; m.units[-1].spotted = true; m.units[-1].detected = true
+			if wave.has("sweep_pocket"): m.units[-1].sweep_pocket = int(wave.sweep_pocket)
 			if m.spec.family == "defend" and int(m.spec.objective.get("hold_turns",0)) > 0: m.units[-1].awake = true
 			m.action_events.append({"kind":"reinforcement","actor":m.units[-1].id,"at":Shot.pos(m.units[-1])})
 		if not blocked.is_empty():
@@ -196,7 +199,7 @@ static func player_start(m: RefCounted) -> void:
 		if m.spec.has("wave_roster") and wave < m.spec.wave_roster.size(): kinds = m.spec.wave_roster[wave].duplicate()
 		var delay := 2 if bool(m.spec.get("first_mission",false)) and wave == 1 else 1
 		queue(m,kinds,delay,"Defense wave %d — gate held %d turns" % [wave+1,held]); m.pressure_state.waves += 1
-	elif m.spec.family not in ["defend","holocron_recovery","evacuation","sith_lord_duel"] and not bool(m.pressure_state.patrol_queued) and m.turn >= 3:
+	elif m.spec.family not in ["defend","holocron_recovery","evacuation","sith_lord_duel","temple_sweep","squad_extract"] and not bool(m.pressure_state.patrol_queued) and m.turn >= 3:
 		var objective_progress: bool = m.objective_state.get("done",{}).size() > 0 or bool(m.prisoner.get("freed",false))
 		var sight := false
 		for enemy in m.living("enemy"):
