@@ -3,6 +3,7 @@ class_name RescueAI
 
 const Shot = preload("res://scripts/shot.gd")
 const Plan29 = preload("res://scripts/w29c_ai_plan.gd")
+const Tactics38 = preload("res://scripts/w38ai_tactics.gd")
 
 static func is_melee(e: Dictionary) -> bool:
 	return float(e.range) < 2.0
@@ -17,7 +18,12 @@ static func visible(m: RefCounted, e: Dictionary) -> Array[Dictionary]:
 static func choose_target(m: RefCounted, e: Dictionary, fired: Dictionary = {}) -> Dictionary:
 	var best: Dictionary = {}
 	var best_score := -9999.0
+	var choices: Array[Dictionary] = []
+	var fresh_finish := false
 	for p in visible(m, e):
+		if str(p.get("status", "ok")) == "down": continue
+		# Story's four-active-enemy limit must not become a four-on-one volley.
+		if int(m.difficulty.get("active_cap", 6)) <= 4 and int(fired.get(int(p.id), 0)) >= 2: continue
 		var melee := is_melee(e)
 		if melee and max(abs(int(e.x) - int(p.x)), abs(int(e.y) - int(p.y))) > 1: continue
 		var info: Dictionary = Shot.calculate(m, e, p, melee)
@@ -28,9 +34,17 @@ static func choose_target(m: RefCounted, e: Dictionary, fired: Dictionary = {}) 
 		if bool(info.flanked): score += 12.0
 		if melee and str(p.class_name) in ["Guardian", "Consular"]: score += 30.0
 		if str(p.class_name) in ["Medic", "Consular"] and int(p.get("medpacs", 0)) > 0: score += 8.0
-		# A recent target is still appealing, but spread fire when alternatives are sound.
-		score -= min(30.0, float(fired.get(int(p.id), 0)) * 18.0)
-		if score > best_score: best_score = score; best = p
+		# Keep pressure on an exposed target for a pair; retain the repeat-fire brake.
+		if int(fired.get(int(p.id), 0)) >= 2: score -= 30.0
+		elif int(fired.get(int(p.id), 0)) == 1 and not Tactics38.focus_target(e, p, int(info.cover)): score -= 18.0
+		var exposed_finish := int(info.cover) == 0 and int(p.hp) <= int(e.damage[1])
+		if exposed_finish and int(fired.get(int(p.id), 0)) == 0: fresh_finish = true
+		choices.append({"target":p, "score":score, "repeat_finish":exposed_finish and int(fired.get(int(p.id), 0)) == 1 and not Tactics38.marked(p)})
+	for choice in choices:
+		# Keep marked focus, but spread comparable finishing shots rather than
+		# dogpile one unmarked victim while another exposed finish is available.
+		var score := float(choice.score) - (18.0 if fresh_finish and bool(choice.repeat_finish) else 0.0)
+		if score > best_score: best_score = score; best = choice.target
 	return best
 
 static func destination_score(m: RefCounted, e: Dictionary, q: Vector2i, retreat: bool = false) -> float:
@@ -52,7 +66,6 @@ static func destination_score(m: RefCounted, e: Dictionary, q: Vector2i, retreat
 		var cv := Shot.cover(m, q, pp)
 		cover_score += float(cv) * (0.24 if melee else 0.42)
 		if bool(m.modern) and Shot.in_cover(m, q) and cv == 0 and d <= float(p.range): danger += 16.0
-		if bool(p.overwatch) and d <= float(p.range): danger += max(0.0, 24.0 - float(cv) * 0.35)
 		if not melee and d <= float(e.range) and Shot.los(m, q, pp):
 			var probe := e.duplicate()
 			probe.x = q.x; probe.y = q.y
@@ -73,10 +86,14 @@ static func destination_score(m: RefCounted, e: Dictionary, q: Vector2i, retreat
 static func choose_destination(m: RefCounted, e: Dictionary, budget: int = -1, retreat: bool = false) -> Vector2i:
 	if budget < 0: budget = int(e.mob)
 	var reach: Dictionary = m.paths(e, budget)
+	var risks := Tactics38.route_risks(m, e, reach)
 	var best: Vector2i = Shot.pos(e)
-	var best_score := destination_score(m, e, best, retreat)
+	var best_score := Tactics38.safety(m, e, best) if retreat else destination_score(m, e, best)
 	for q in reach.costs:
-		var score := destination_score(m, e, q, retreat)
+		if retreat and float(risks.get(q, {}).get("worst", 0.0)) >= float(e.hp): continue
+		var score := Tactics38.safety(m, e, q) if retreat else destination_score(m, e, q)
+		score -= Tactics38.penalty(risks, q)
+		if retreat: score -= Shot.distance(Shot.pos(e), q) * 0.2
 		if score > best_score + 0.01: best_score = score; best = q
 	return best
 
@@ -161,13 +178,15 @@ static func _flank_route(m: RefCounted, e: Dictionary, target: Dictionary) -> Ve
 	var origin := Shot.pos(e)
 	var best := origin
 	var score := -9999.0
-	for q in m.paths(e, int(e.mob)).costs:
+	var reach: Dictionary = m.paths(e, int(e.mob))
+	var risks := Tactics38.route_risks(m, e, reach)
+	for q in reach.costs:
 		if q == origin: continue
 		var probe := e.duplicate()
 		probe.x = q.x; probe.y = q.y
 		var info: Dictionary = Shot.calculate(m, probe, target)
 		if not bool(info.los) or not bool(info.range_ok) or not bool(info.flanked): continue
-		var value := destination_score(m, e, q)
+		var value := destination_score(m, e, q) - Tactics38.penalty(risks, q)
 		if value > score: score = value; best = q
 	return best
 
@@ -191,13 +210,30 @@ static func act(m: RefCounted, e: Dictionary, fired: Dictionary) -> void:
 	if bool(e.get("skip_turn", false)):
 		e.skip_turn = false
 		return
+	if int(e.ap) <= 0 or m.phase != "enemy" or m.result != "": return
 	if not is_melee(e) and int(e.get("ammo", 1)) == 0:
 		e.ammo = int(e.get("clip", 4)); e.ap = maxi(0, int(e.ap) - 1)
 		m.action_events.append({"kind":"reload", "actor":int(e.id), "reason24":"Empty magazine", "reason27":"Reloading an empty magazine"})
 	var retreat := int(e.hp) * 3 <= int(e.max_hp)
 	if retreat:
 		var safe := choose_destination(m, e, int(e.mob), true)
-		if safe != Shot.pos(e): _move24(m, e, safe, "Low health")
+		if safe != Shot.pos(e): _move24(m, e, safe, "Low health: seeking cover")
+		if int(e.hp) <= 0 or int(e.ap) <= 0: return
+		# Enemy hunker/kit abilities are player-only APIs. Use the existing legal
+		# enemy defense, or a Sith's legal push when it actually creates distance.
+		if str(e.class_name) == "Sith Warrior" and int(e.ap) >= int(m.abilities.push.ap) and int(e.get("focus_left", 0)) >= int(m.abilities.push.focus):
+			for p in visible(m, e):
+				if not Tactics38.credible(m, p, Shot.pos(e)): continue
+				if Shot.distance(Shot.pos(e), Shot.pos(p)) > float(m.abilities.push.range): continue
+				var delta := Shot.pos(p) - Shot.pos(e)
+				var step := Vector2i(signi(delta.x), signi(delta.y))
+				if not m.passable(Shot.pos(p) + step) or m.occupied(Shot.pos(p) + step): continue
+				var first: int = m.action_events.size()
+				if m.push(int(e.id), int(p.id)):
+					_reason24(m, first, e, "Low health: creating distance")
+					return
+		Tactics38.defensive_overwatch(m, e)
+		return
 	if str(e.class_name) == "Sith Warrior" and int(e.get("focus_left", 0)) >= 2 and not bool(e.get("pushed", false)):
 		for p in visible(m, e):
 			if Shot.distance(Shot.pos(e), Shot.pos(p)) > 1.5 and Shot.distance(Shot.pos(e), Shot.pos(p)) <= 4.0 and Shot.in_cover(m, Shot.pos(p)):
@@ -206,8 +242,24 @@ static func act(m: RefCounted, e: Dictionary, fired: Dictionary) -> void:
 					_reason24(m, first, e, "Target in cover")
 					e.pushed = true
 					return
-	var setup29: Dictionary = Plan29.setup(m,e)
+	var target := choose_target(m, e, fired)
+	var focus_opportunity := not target.is_empty() and Tactics38.focus_target(e, target, int(Shot.calculate(m, e, target, is_melee(e)).cover))
+	# A pair's setup should not postpone a clear vulnerable/high-threat shot.
+	var setup29: Dictionary = {} if focus_opportunity else Plan29.setup(m,e)
 	if not setup29.is_empty():
+		if setup29.role == "bait":
+			if _move24(m, e, setup29.destination, "Drawing Overwatch for ally"):
+				if int(e.hp) > 0:
+					var ally: Dictionary = m.unit_by_id(int(setup29.ally))
+					ally.w38_flank = {"turn":m.turn, "target":setup29.target, "watcher":setup29.watcher}
+				return
+		elif setup29.role == "exploit":
+			if _move24(m, e, setup29.destination, "Flanking after Overwatch"):
+				if int(e.hp) <= 0: return
+				var exposed := choose_target(m, e, fired)
+				if not exposed.is_empty() and _shot24(m, e, exposed, "shoot", Shot.calculate(m, e, exposed)):
+					fired[int(exposed.id)] = int(fired.get(int(exposed.id), 0)) + 1
+				return
 		if setup29.role == "overwatch":
 			e.ap = 0; e.overwatch = true; e.setup29_done = true
 			var event := {"kind":"overwatch", "actor":int(e.id), "at":Shot.pos(e), "target":int(setup29.target), "reason24":"Covering flank setup", "reason27":"Covering flank setup"}
@@ -215,14 +267,13 @@ static func act(m: RefCounted, e: Dictionary, fired: Dictionary) -> void:
 			m.action_events.append(event)
 			m.message("%s holds the lane on Overwatch." % e.name)
 			return
-		if _move24(m,e,setup29.destination,"Flank setup"):
+		if setup29.role == "flank" and _move24(m,e,setup29.destination,"Flank setup"):
 			e.setup29_done = true
 			return
 	if bool(m.modern) and not is_melee(e) and int(e.ap) > 0 and visible(m, e).is_empty() and m._neighbors(Shot.pos(e), int(e.id)).size() <= 2:
 		e.ap = 0; e.overwatch = true
 		m.action_events.append({"kind":"overwatch", "actor":int(e.id), "at":Shot.pos(e), "reason24":"Chokepoint lane", "reason27":"Holding a chokepoint on Overwatch"})
 		return
-	var target := choose_target(m, e, fired)
 	if not target.is_empty() and not bool(e.get("disarmed", false)):
 		var mode := "strike" if is_melee(e) else "shoot"
 		var info: Dictionary = Shot.calculate(m, e, target, is_melee(e))
