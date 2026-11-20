@@ -79,6 +79,7 @@ func sample() -> void:
 		var tree := Engine.get_main_loop() as SceneTree
 		if tree != null and tree.process_frame.is_connected(sample): tree.process_frame.disconnect(sample)
 		return
+	if is_instance_valid(card) and card.visible: _update_input_filter(g)
 	var now := Time.get_ticks_msec()
 	if now - last_sample < 100: return
 	last_sample = now
@@ -249,6 +250,7 @@ func show_radio(speaker: String, portrait_key: String, text: String, priority: i
 		g.hud_controls.phone.queue_radio(speaker, text, priority)
 		return
 	if layer == null: _build(g)
+	_update_input_filter(g)
 	who_label.text = speaker.to_upper()
 	text_label.text = text
 	face.texture = Portraits.display_texture(portrait_key if not portrait_key.is_empty() else speaker)
@@ -284,6 +286,12 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.pressed or event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		dismiss()
 
+func _update_input_filter(g: Node) -> void:
+	var mission = g.get("mission")
+	var enemy_active: bool = g.get("playing_enemy_events") == true or (mission != null and mission.get("phase") == "enemy")
+	# Taps dismiss the card on the player turn. During enemy playback it must let input pass through.
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE if enemy_active else Control.MOUSE_FILTER_STOP
+
 func _build(g: Node) -> void:
 	var width := float(g.get_viewport().get_visible_rect().size.x)
 	layer = CanvasLayer.new()
@@ -292,7 +300,6 @@ func _build(g: Node) -> void:
 	card = PanelContainer.new()
 	card.custom_minimum_size = Vector2(minf(312.0,width-24.0),68)
 	card.add_theme_stylebox_override("panel",UI.style(Color(0.04,0.075,0.085,0.96),UI.ACCENT))
-	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.gui_input.connect(_gui_input)
 	layer.add_child(card)
 	var row := HBoxContainer.new()
