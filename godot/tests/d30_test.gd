@@ -68,8 +68,10 @@ func run() -> void:
 			hud.open_card = "more"
 			hud.refresh()
 			var collapsed_ids: Array[String] = []
-			for child in hud.popup_body.get_children():
-				if child is Button and child.has_meta("ability_id"):
+			# W38 nests unavailable actions beside WHY and pins objectives outside
+			# the scrolling body; both still belong to MORE's visible action list.
+			for child in hud.popup.find_children("*", "Button", true, false):
+				if child.has_meta("ability_id"):
 					collapsed_ids.append(str(child.get_meta("ability_id")))
 			var overflow_count := 0
 			for button in hud.ability_buttons:
@@ -80,12 +82,13 @@ func run() -> void:
 			check(hud.more_other_button.text.contains("Other (%d)" % other_count), "%s Other label matches hidden ability count" % size)
 			hud.more_other_button.pressed.emit()
 			var ids: Array[String] = []
-			for child in hud.popup_body.get_children():
-				if child is Button and child.has_meta("ability_id"):
+			for child in hud.popup.find_children("*", "Button", true, false):
+				if child.has_meta("ability_id"):
 					ids.append(str(child.get_meta("ability_id")))
 					check(child.custom_minimum_size.y >= 44.0, "%s MORE %s tap height" % [size, child.get_meta("ability_id")])
 			check(ids.has("guardian_challenging_glare"), "%s chain ability in MORE" % size)
 			check(ids.has("medpac") or ids.has("revive"), "%s utility in MORE" % size)
+			check(ids.size() == overflow_count, "%s expanded MORE contains every overflow ability" % size)
 			if ids.has("guardian_challenging_glare") and (ids.has("medpac") or ids.has("revive")):
 				var utility_at: int = ids.find("medpac") if ids.has("medpac") else ids.find("revive")
 				check(ids.find("guardian_challenging_glare") < utility_at, "%s chain before utility" % size)
