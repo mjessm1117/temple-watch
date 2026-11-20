@@ -295,8 +295,6 @@ static func more_before(a: Button, b: Button, abilities: Dictionary, unit: Dicti
 static func build_more_list(h) -> void:
 	var g = h.g
 	var popup_body: VBoxContainer = h.popup_body
-	var night = h.night
-	popup_body.add_child(night.label("ACTIONS NOW", 16, Color("efd49b")))
 	var unit: Dictionary = g.mission.unit_by_id(g.selected_id)
 	var target: Dictionary = g.mission.unit_by_id(g.target_id)
 	if int(g.mission.chain_momentum) >= 3 and not h.momentum_strike.visible:
@@ -313,15 +311,19 @@ static func build_more_list(h) -> void:
 	var other: Array[Button] = []
 	for button in candidates:
 		var id: String = button.ability_id.to_lower()
-		var named_objective := ["free", "rescue", "hack", "evac", "extract"].any(func(word: String) -> bool: return id.contains(word) or button.display_name.to_lower().contains(word))
+		var named_objective := ["free", "rescue", "hack", "evac", "extract", "interact"].any(func(word: String) -> bool: return id.contains(word) or button.display_name.to_lower().contains(word))
+		named_objective = named_objective or str(g.mission.abilities.get(button.ability_id, {}).get("effect", "")) == "interact"
 		if named_objective: objective.append(button)
-		elif not button.disabled and button.cooldown <= 0 and usable.size() < 2: usable.append(button)
+		elif not button.disabled and button.cooldown <= 0: usable.append(button)
 		else: other.append(button)
-	if not objective.is_empty() and usable.size() > 1: other.push_front(usable.pop_back())
 	for button in usable: _more_item(h, button)
-	if not objective.is_empty():
-		popup_body.add_child(night.label("OBJECTIVE", 13, Color("efd49b")))
-		for button in objective: _more_item(h, button)
+	h.bar_flow.clear_objectives()
+	# Keep one primary objective fixed; additional interactions remain in the open list.
+	for button in objective:
+		if button.ability_id == ("interact" if g.mission.modern else "free"):
+			objective.erase(button); objective.push_front(button); break
+	for index in objective.size():
+		h.bar_flow.more_item(objective[index], h.bar_flow.objectives if index == 0 else popup_body, true)
 	if not other.is_empty():
 		h.more_other_button.text = "Other (%d)  %s" % [other.size(), "▲" if h.more_other_expanded else "▼"]
 		h.more_other_button.show()
@@ -330,24 +332,10 @@ static func build_more_list(h) -> void:
 	else: h.more_other_button.hide()
 
 static func _more_item(h, button: Button) -> void:
-	var reason := ""
-	if button.disabled:
-		reason = str(h.g.mission.ability_reason(h.g.selected_id, button.ability_id)).strip_edges()
-		if reason == "": reason = "Unavailable"
-		if reason.length() > 42: reason = reason.substr(0, 39) + "…"
-	var mode: String = button.ability_id
-	var title := "%s  ·  %s AP" % [button.display_name, button.cost]
-	if reason != "": title += "\n" + reason
-	var item: Button = h._button(title, func() -> void:
-		if not button.disabled: h.g._choose_action(mode); h._close())
-	item.name = "MoreAbility_" + mode
-	item.set_meta("ability_id", mode)
-	item.custom_minimum_size.y = 48 if reason != "" else 44
-	item.modulate = Color("a8b3b5") if button.disabled else Color.WHITE
-	h.popup_body.add_child(item)
+	h.bar_flow.more_item(button, h.popup_body)
 
 static func more_key(h) -> String:
-	var parts := [str(h.g.selected_id), str(h.g.target_id), str(h.g.mission.turn), str(h.more_other_expanded)]
+	var parts := [str(h.g.selected_id), str(h.g.target_id), str(h.g.mission.turn), str(h.more_other_expanded), str(h.g.mission.phase), str(h.g.mission.unit_by_id(h.g.selected_id))]
 	for button in h.ability_buttons:
 		if bool(button.get_meta("battle12_available", false)):
 			parts.append("%s:%s:%s" % [button.ability_id, button.disabled, button.cooldown])

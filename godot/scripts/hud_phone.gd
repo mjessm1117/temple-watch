@@ -60,6 +60,7 @@ var more_other_button: Button
 var deferred_radio: Array[Dictionary] = []
 var deferred_story_comms: Dictionary = {}
 var enemy_was_active := false
+var bar_flow
 var feedback = preload("res://scripts/w24_hud_feedback.gd").new()
 var last_threat: Dictionary = {}
 const Targeting22 = preload("res://scripts/combat_targeting.gd")
@@ -140,8 +141,7 @@ func setup(game, night_hud, root: Control, top: Control, left: Control, right: C
 	end_button.add_theme_stylebox_override("pressed", end_style)
 	end_button.add_theme_stylebox_override("focus", end_style)
 	end_button.toggle_mode = true
-	end_button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
-	end_button.button_down.connect(_end_turn)
+	end_button.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 	var armed_style: StyleBoxFlat = end_style.duplicate()
 	armed_style.bg_color = Color("70521f")
 	end_button.add_theme_stylebox_override("pressed", armed_style)
@@ -209,17 +209,18 @@ func setup(game, night_hud, root: Control, top: Control, left: Control, right: C
 	target_card = _button("TARGET", _toggle.bind("target")); target_card.name = "TargetCard"
 	target_card.visible = false; overlay.add_child(target_card)
 	AbilityHUD.setup_action_bar(self, layout, abilities)
-	popup = PanelContainer.new(); popup.name = "PhoneDetails"; popup.visible = false
+	popup = PanelContainer.new(); popup.name = "PhoneDetails"; popup.visible = false; popup.z_index = 20
 	popup.anchor_left = 0.5; popup.anchor_right = 0.5; popup.anchor_bottom = 1.0
 	var popup_half := minf(250.0, (safe_size.x - 16.0) * 0.5)
 	popup.offset_left = -popup_half; popup.offset_right = popup_half; popup.offset_top = 48; popup.offset_bottom = -96
-	popup.add_theme_stylebox_override("panel", night.panel_style()); overlay.add_child(popup)
+	var detail_style: StyleBoxFlat = night.panel_style(); detail_style.bg_color.a = 0.98
+	popup.add_theme_stylebox_override("panel", detail_style); overlay.add_child(popup)
 	var popup_shell := VBoxContainer.new(); popup_shell.add_theme_constant_override("separation", 8); popup.add_child(popup_shell)
 	detail_scroll = preload("res://scripts/touch_scroll.gd").new(); detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL; popup_shell.add_child(detail_scroll)
 	popup_body = VBoxContainer.new(); popup_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL; popup_body.add_theme_constant_override("separation", 8); detail_scroll.add_child(popup_body)
 	more_other_button = _button("Other (0)", func() -> void: more_other_expanded = not more_other_expanded; more_list_key = ""; refresh())
 	more_other_button.name = "MoreOtherToggle"; more_other_button.custom_minimum_size.y = 44; more_other_button.hide(); popup_shell.add_child(more_other_button)
-	more_back_button = _button("BACK TO BATTLE", _close); more_back_button.name = "MoreBackToBattle"; more_back_button.custom_minimum_size.y = 44; more_back_button.hide(); popup_shell.add_child(more_back_button)
+	more_back_button = _button("BACK TO BATTLE", func() -> void: bar_flow.back()); more_back_button.name = "MoreBackToBattle"; more_back_button.custom_minimum_size.y = 44; more_back_button.hide(); popup_shell.add_child(more_back_button)
 	odds_plate = PanelContainer.new(); odds_plate.name = "DecisionOdds"; odds_plate.visible = false
 	odds_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var odds_style: StyleBoxFlat = preload("res://scripts/campaign/ui.gd").style(preload("res://scripts/campaign/ui.gd").SURFACE_RAISED, preload("res://scripts/campaign/ui.gd").LINE); odds_style.set_content_margin_all(3)
@@ -255,6 +256,7 @@ func setup(game, night_hud, root: Control, top: Control, left: Control, right: C
 	var recovery := preload("res://scripts/w34a_action_recovery.gd").new()
 	recovery.name = "PhoneActionRecovery34"; recovery.hud = self; overlay.add_child(recovery)
 	var move_controls = preload("res://scripts/w29a_move_controls.gd").new(); move_controls.g = g; overlay.add_child(move_controls)
+	bar_flow = preload("res://scripts/w38bar_flow.gd").new(); bar_flow.setup(self); overlay.add_child(bar_flow)
 	root_control.resized.connect(_relayout)
 	_relayout.call_deferred()
 func _relayout() -> void:
@@ -413,33 +415,23 @@ func _cycle_unit(direction: int) -> void:
 	var id: int = preload("res://scripts/input_controls.gd").next_squad(g.mission, g.selected_id, direction)
 	if id >= 0: g._select(id)
 func _end_turn() -> void:
-	if g.mission.phase != "player" or g.playing_enemy_events:
-		end_confirm = false; end_button.text = "END TURN"; end_button.set_pressed_no_signal(false); return
-	if not end_confirm:
-		end_confirm = true
-		end_confirm_at_ms = Time.get_ticks_msec()
-		end_button.text = "CONFIRM"
-		end_button.set_pressed_no_signal(true)
-		action_name.text = "End the squad turn? Tap END TURN again."
-		return
-	if Time.get_ticks_msec() - end_confirm_at_ms < 500: return
-	if g.player_attack_pending or g.playing_enemy_events or g.mission.phase != "player": return
-	end_confirm = false
-	end_button.text = "END TURN"
-	end_button.set_pressed_no_signal(false)
-	g._request_end_turn()
-	if g.end_turn_armed: g._request_end_turn()
+	bar_flow.end_turn()
+
+func w38bar_show_impact_result(actor_name: String, result: String, damage: int) -> void:
+	bar_flow.show_impact_result(actor_name, result, damage)
 
 func _close() -> void:
 	open_card = ""; refresh()
 func _unit_details(unit: Dictionary) -> String: return preload("res://scripts/w29a_phone_details.gd").unit_details(g, unit)
 func _claim_strike() -> void:
+	if bar_flow != null: bar_flow.action_chosen()
 	var actor: Dictionary = g.mission.unit_by_id(g.selected_id)
 	if preload("res://scripts/ability_chains.gd").claim_momentum_strike(g.mission, actor):
 		g._refresh()
 
 func refresh(from_game: bool = false) -> void:
 	if overlay == null: return
+	if bar_flow != null: bar_flow.sync()
 	if from_game:
 		var forecast: Dictionary = Threat22.summary(g.mission)
 		var pressure_script: Script = load("res://scripts/mission_pressure.gd")
@@ -522,7 +514,7 @@ func refresh(from_game: bool = false) -> void:
 	unit_card_readout.text = "%s\nHP%d/%d AP%d" % [display_name, hp, int(unit.get("max_hp", 0)), int(unit.get("ap", 0))]
 	var target: Dictionary = g.mission.unit_by_id(g.target_id)
 	target_card.text = "%s  %s  v" % [str(target.get("name", "TARGET")), g.hit_big_label.text]
-	popup.visible = open_card != ""; more_back_button.visible = open_card == "more"
+	popup.visible = open_card != ""; more_back_button.visible = open_card in ["more", "ability_detail"]
 	if open_card != "more": more_other_button.hide()
 	if is_instance_valid(alerts): alerts.visible = open_card == ""
 	if open_card == "": return
@@ -533,9 +525,12 @@ func refresh(from_game: bool = false) -> void:
 		if key == more_list_key and popup_body.get_child_count() > 0: return
 		more_list_key = key
 	var saved_scroll: int = detail_scroll.scroll_vertical
-	for child in popup_body.get_children(): child.queue_free()
+	for child in popup_body.get_children():
+		popup_body.remove_child(child); child.queue_free()
 	if open_card == "more":
 		AbilityHUD.build_more_list(self)
+	elif open_card == "ability_detail":
+		bar_flow.build_detail()
 	elif open_card == "objective":
 		popup_body.add_child(night.label("OBJECTIVE", 16, Color("efd49b")))
 		var objective_detail: Label = night.label(objective_summary.text, 16)
@@ -573,7 +568,7 @@ func refresh(from_game: bool = false) -> void:
 			g.Prefs.set_value("numbers", not bool(g.Prefs.get_value("numbers"))); g._refresh(); refresh()))
 		popup_body.add_child(_button("RESTART MISSION", func() -> void: g.get_tree().reload_current_scene()))
 		popup_body.add_child(_button("MAIN MENU", func() -> void: g.get_node("/root/CampaignFlow").go("menu")))
-	if open_card != "more": popup_body.add_child(_button("CLOSE", _close))
+	if open_card not in ["more", "ability_detail"]: popup_body.add_child(_button("CLOSE", _close))
 	detail_scroll.set_deferred("scroll_vertical", saved_scroll)
 
 func _update_actions(from_game: bool) -> void:
@@ -583,7 +578,8 @@ func _show_settings() -> void:
 	open_card = "settings"
 	if is_instance_valid(alerts): alerts.hide()
 	feedback.ability_reason.hide()
-	for child in popup_body.get_children(): child.queue_free()
+	for child in popup_body.get_children():
+		popup_body.remove_child(child); child.queue_free()
 	popup_body.add_child(_button("BACK", _show_menu))
 	popup_body.add_child(preload("res://scripts/graphics_options.gd").build_settings_panel())
 	var tips := CheckButton.new(); tips.text = "Tips"; tips.button_pressed = bool(g.Prefs.get_value("tips"))
