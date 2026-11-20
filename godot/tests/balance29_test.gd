@@ -26,7 +26,10 @@ func _plan_guard() -> void:
 	var story: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/data-story.json"))
 	var core: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/campaign/core.json"))
 	var live: Array = story.records.PLAN
-	check(live[0].story == "relay" and live[1].crises == ["rescue","archive"] and live[2].story == "envoy", "runtime's first three steps are relay, rescue/archive, envoy")
+	# W38 adds optional Temple missions after the original rescue and archive choices.
+	var post_gate: Array = live[1].crises
+	check(live[0].story == "relay" and post_gate.slice(0, 2) == ["rescue", "archive"] and live[2].story == "envoy",
+		"relay opens, rescue and archive lead the post-gate choices, and envoy follows")
 	var state_source := FileAccess.get_file_as_string("res://scripts/campaign/state.gd")
 	var live_source := state_source.contains("story.data[[\"data-story\", \"data-era2\", \"data-era3\"]")
 	var stale_mismatch: bool = core.PLAN.slice(0,3) != live.slice(0,3)
