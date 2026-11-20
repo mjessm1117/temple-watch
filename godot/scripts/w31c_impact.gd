@@ -1,5 +1,6 @@
 extends RefCounted
 ## Battle impact presentation. 2D particles use one draw call per emitter.
+const Feedback38 = preload("res://scripts/w38hit_feedback.gd")
 
 static var spark_pool: GPUParticles2D
 static var pixel: Texture2D
@@ -10,7 +11,7 @@ static func faction_color(kind: String) -> Color:
 		"droid": return Color("c8ffcc")
 		_: return Color("ffd8a8")
 
-static func battle_event(view: Node3D, kind: String, shooter: Vector3, camera: Camera3D, damage: int = 0) -> void:
+static func battle_event(view: Node3D, kind: String, shooter: Vector3, camera: Camera3D, damage: int = 0, context: Dictionary = {}) -> void:
 	if view == null or not is_instance_valid(view): return
 	match kind:
 		"hit":
@@ -20,8 +21,14 @@ static func battle_event(view: Node3D, kind: String, shooter: Vector3, camera: C
 			if camera != null: apply_hit_shake(camera, 2.0, 250)
 		"crit":
 			if camera != null: apply_hit_shake(camera, 4.0, 250)
+			Feedback38.marker(camera, view.global_position + Vector3.UP, "CRIT")
 		"miss":
-			if damage == 0: spawn_miss_puff(view, shooter, camera)
+			if damage == 0:
+				var at: Vector3 = context.get("miss_pos", Feedback38.miss_endpoint(shooter + Vector3.UP * 1.15, view.global_position + Vector3.UP * 1.1))
+				var result := str(context.get("result", "MISS"))
+				spawn_miss_puff(view, shooter, camera, at)
+				Feedback38.dodge(view, shooter, camera, result == "DEFLECT")
+				Feedback38.marker(camera, at, result)
 
 static func _meshes(node: Node, out: Array[MeshInstance3D]) -> void:
 	if node is MeshInstance3D: out.append(node)
@@ -66,7 +73,7 @@ static func _pixel_texture() -> Texture2D:
 static func _screen_point(view: Node3D, camera: Camera3D) -> Vector2:
 	return camera.unproject_position(view.global_position + Vector3.UP) if camera != null and is_instance_valid(camera) else Vector2.ZERO
 
-static func spawn_miss_puff(view: Node3D, shooter: Vector3, camera: Camera3D) -> CPUParticles2D:
+static func spawn_miss_puff(view: Node3D, shooter: Vector3, camera: Camera3D, missed_at: Variant = null) -> CPUParticles2D:
 	if camera == null or not is_instance_valid(camera): return null
 	var puff := CPUParticles2D.new()
 	puff.name = "D35MissPuff"
@@ -82,7 +89,8 @@ static func spawn_miss_puff(view: Node3D, shooter: Vector3, camera: Camera3D) ->
 	puff.gravity = Vector2.ZERO
 	puff.scale_amount_min = 1.5
 	puff.scale_amount_max = 2.5
-	var target_screen := _screen_point(view, camera)
+	var at: Vector3 = missed_at if missed_at is Vector3 else Feedback38.miss_endpoint(shooter + Vector3.UP * 1.15, view.global_position + Vector3.UP * 1.1)
+	var target_screen := camera.unproject_position(at)
 	var source_screen := camera.unproject_position(shooter + Vector3.UP)
 	var away := target_screen - source_screen
 	puff.direction = away.normalized() if away.length_squared() > 0.01 else Vector2.RIGHT

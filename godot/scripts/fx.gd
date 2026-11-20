@@ -261,8 +261,7 @@ func _battle_turn() -> int:
 func bolt(from: Vector3, to: Vector3, enemy: bool, miss: bool) -> void:
 	var color := Color("ff5364") if enemy else Color("70dfff")
 	var direction := (to - from).normalized()
-	var side := direction.cross(Vector3.UP).normalized()
-	var end := to + direction * 1.35 + side * 0.55 if miss else to
+	var end := preload("res://scripts/w38hit_feedback.gd").miss_endpoint(from, to) if miss else to
 	_flash(from, color, 2.0, 0.09)
 	_layer(from, 0.42, Color(color, 0.85), 0.10)
 	burst(from, color, 4)
@@ -385,9 +384,10 @@ func cover_chunks(at: Vector3) -> void:
 		tween.tween_property(chunk, "scale", Vector3.ZERO, 0.36).set_delay(0.1)
 		tween.chain().tween_callback(chunk.queue_free)
 
-func float_text(at: Vector3, value: String, color: Color, large := false) -> void:
-	if overlay == null or view_camera == null: return
+func float_text(at: Vector3, value: String, color: Color, large := false) -> Label:
+	if overlay == null or view_camera == null: return null
 	var label := Label.new()
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.text = value
 	label.add_theme_font_size_override("font_size", 31 if large else 23)
 	label.add_theme_color_override("font_color", color)
@@ -400,6 +400,7 @@ func float_text(at: Vector3, value: String, color: Color, large := false) -> voi
 	float_anchors.append({"label":label, "at":at, "age":0.0})
 	tween.tween_property(label, "modulate:a", 0.0, 0.8).set_delay(0.2)
 	tween.chain().tween_callback(label.queue_free)
+	return label
 
 func heal(at: Vector3, amount: int) -> void:
 	var color := Color("60ed97")
@@ -585,6 +586,8 @@ func _process(delta: float) -> void:
 		entry.age = float(entry.age) + delta
 		entry.label.visible = not view_camera.is_position_behind(entry.at)
 		entry.label.position = view_camera.unproject_position(entry.at) - Vector2(35,18 + float(entry.age)*70)
+		if entry.label.is_in_group("w38_impact_results"):
+			preload("res://scripts/w38hit_feedback.gd").position_label(entry.label, entry.label.global_position, get_parent())
 
 func _paced_tween() -> Tween:
 	return create_tween().set_speed_scale(float(preload("res://scripts/campaign/strat_preferences.gd").get_value("speed")))

@@ -326,7 +326,7 @@ func _impact_event35(kind: String, actor_id: String, target_id: String, context:
 	var shooter: Node3D = game.views.get(int(actor_id)) if game.get("views") is Dictionary else null
 	var source := shooter.global_position if shooter != null else global_position - Vector3.RIGHT
 	var camera: Camera3D = game.get("camera")
-	Impact35.battle_event(self, kind, source, camera, int(context.get("damage", 0)))
+	Impact35.battle_event(self, kind, source, camera, int(context.get("damage", 0)), context)
 	if kind == "hit" and game.get("mission") != null:
 		var attacker: Dictionary = game.mission.unit_by_id(int(actor_id))
 		var base_damage: Variant = attacker.get("damage", [])

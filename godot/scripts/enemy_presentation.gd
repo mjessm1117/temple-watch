@@ -7,6 +7,7 @@ const Impact31 = preload("res://scripts/w31c_impact.gd")
 const Trail31 = preload("res://scripts/w31c_trail.gd")
 const W31ECard = preload("res://scripts/w31e_enemy_card.gd")
 const EnemyTiming = preload("res://scripts/w34c_enemy_timing.gd")
+const Feedback38 = preload("res://scripts/w38hit_feedback.gd")
 const kill_hold_ms := 300
 
 static func _point(m: RefCounted, tile: Vector2i, height: float = 0.0) -> Vector3:
@@ -258,11 +259,12 @@ static func impact(game: Node3D, event: Dictionary) -> void:
 		if not game.villain_retreat_seen and str(game.mission.objective_state.get("villain_outcome", "")) == "retreated":
 			game.villain_retreat_seen = true
 			Events.emit(game, "villain_retreat", event, to)
-	elif mode != "push": Events.emit(game, "miss", event, to)
-	FeelBeats24.impact(game, event, from, to, victim)
-	var word := "DEFLECT" if "deflected" in outcome else "MISS" if damage == 0 and mode != "push" else "KILL -%d" % damage if bool(event.get("killed", false)) else "CRIT %d" % damage if outcome == "crits" else "GRAZE %d" % damage if outcome == "grazes" else "-%d" % damage if damage > 0 else "PUSH"
+	elif mode != "push": Events.emit(game, "miss", event, to, {"result":Feedback38.result_kind(event), "miss_pos":Feedback38.miss_endpoint(from, to)})
+	# The bolt owns the missed-path impact; D35's event now owns its dodge/puff.
+	if damage > 0 or mode == "push": FeelBeats24.impact(game, event, from, to, victim)
+	else: FeelBeats24.clutch(game, event, to)
 	if game.playing_enemy_events: W31ECard.result(game, int(event.actor), "KILL" if bool(event.get("killed", false)) else "HIT" if damage > 0 else "MISS" if mode != "push" else "PUSH")
-	game.fx.float_text(to + Vector3.UP * 0.6, word, Color("ffca70") if outcome == "crits" or bool(event.get("killed", false)) else Color("a8eaff") if outcome == "grazes" else Color.WHITE, outcome == "crits" or bool(event.get("killed", false)))
+	Feedback38.show_result(game, event, to)
 	if game.playing_enemy_events:
 		game.cam.trace.append("result_visible_%d" % int(event.actor))
 		if Time.get_ticks_msec() - int(game.get_meta("w34c_drama_started_ms", Time.get_ticks_msec())) >= 800:
