@@ -307,7 +307,7 @@ func survival_regressions() -> void:
 	var second := spawn(m, "soldier", Vector2i(3, 8))
 	for p in [first, second]: p.range = 10.0; p.aim = 110; p.damage = [7, 7]; p.overwatch = true
 	e = spawn(m, "heavy", Vector2i(9, 6))
-	e.hp = 27; e.max_hp = 41; e.armor = 6; e.mob = 1
+	e.hp = 29; e.max_hp = 41; e.armor = 6; e.mob = 1
 	var destination := Vector2i(8, 6)
 	var armor_before := int(e.armor); var rng_before: int = m.rng.state
 	reach = m.paths(e, 1); risks = Tactics.route_risks(m, e, reach)

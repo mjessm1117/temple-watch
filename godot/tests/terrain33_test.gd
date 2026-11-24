@@ -28,7 +28,7 @@ func run() -> void:
 	check(int(above.hit) == mini(95, int(level.hit) + 20), "high attacker gains 20 aim")
 	m.set_tile(Vector2i(3, 5), "."); m.set_tile(Vector2i(6, 5), "^")
 	var below := Shot.calculate(m, soldier, trooper)
-	check(int(below.hit) == maxi(5, int(level.hit) - 10), "one-tier high defender gains 10 defense")
+	check(int(below.raw_hit) == int(level.raw_hit) - 10 and int(below.hit) == clampi(int(level.raw_hit) - 10, 5, 95), "one-tier high defender gains 10 defense")
 	check(below.lines.any(func(item): return item[0] == "Target high ground defense"), "defense is explained in aim lines")
 	m.set_tile(Vector2i(6, 5), ".")
 	for x in range(2, 5): m.set_tile(Vector2i(x, 5), "^")

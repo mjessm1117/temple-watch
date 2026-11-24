@@ -71,8 +71,8 @@ func scenario(size: Vector2i) -> void:
 	game.action = "free"
 	check(picker._pick_unit27(pick_point + Vector2(33, 0)), str(size) + " unit picks at 33px")
 	if size.y > size.x:
-		var preview := Preview.move_text({"cover":"full", "height":1, "flank":2, "events":[{"kind":"overwatch", "tile":Vector2i(4, 5), "source_name":"Trooper"}]})
-		check(preview.contains("FULL COVER") and preview.contains("HEIGHT +1") and preview.contains("FLANK +2") and preview.contains("OVERWATCH Trooper"), "B preview facts fit one route card")
+		var preview := Preview.move_text({"cover":"full", "height":1, "incoming_exposed":2, "events":[{"kind":"overwatch", "tile":Vector2i(4, 5), "source_name":"Trooper"}]})
+		check(preview.contains("FULL COVER") and preview.contains("HEIGHT +1") and preview.contains("EXPOSED TO 2 ENEMIES") and preview.contains("OVERWATCH Trooper"), "B preview facts fit one route card")
 	var found: Array[BaseButton] = []
 	buttons(hud.overlay, found)
 	for i in found.size():
