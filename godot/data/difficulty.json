@@ -22,7 +22,7 @@
   "normal": {
     "name": "Normal",
     "description": "A measured rescue under pressure",
-    "enemy_aim": 5,
+    "enemy_aim": 11,
     "enemy_hp": 3,
     "extra_per_group": 1,
     "active_cap": 6,

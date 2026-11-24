@@ -144,7 +144,7 @@ static func calculate(m: RefCounted, attacker: Dictionary, target: Dictionary, m
 		lines.append(["Full cover" if cv == 40 else "Half cover" if cv == 20 else "No cover", -cv])
 		# Open ground is just as exposed as an unprotected side of a cover object.
 		flanked = legal and cv == 0
-		if flanked: lines.append(["Flank aim", FLANK_AIM])
+		if flanked and str(attacker.get("side", "player")) == "player": lines.append(["Flank aim", FLANK_AIM])
 		var d := distance(a, t)
 		var r := float(attacker.range)
 		lines.append(["Range", -roundi((d - r * 0.6) * 3) if d > r * 0.6 else 0])
