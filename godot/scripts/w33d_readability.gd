@@ -66,7 +66,7 @@ static func cover_marks(m: RefCounted, tiles: Dictionary, destination: Vector2i 
 	var options: Array[Vector2i] = []
 	for tile in tiles:
 		if int(tiles[tile]) == 0 or tile == destination: continue
-		if destination.x >= 0 and destination.distance_squared_to(tile) > 2: continue
+		if destination.x >= 0 and (destination.distance_squared_to(tile) < 4 or destination.distance_squared_to(tile) > 9): continue
 		options.append(tile)
 	options.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		if destination.x >= 0:
@@ -75,15 +75,17 @@ static func cover_marks(m: RefCounted, tiles: Dictionary, destination: Vector2i 
 			if da != db: return da < db
 		return int(tiles[a]) < int(tiles[b])
 	)
-	# Keep a few nearby alternatives per cover tier. Destination sides are
-	# always shown, even when the tile has cover on several edges.
-	var nearby_limit := 2 if destination.x >= 0 else 3
+	# Keep one separated alternative during preview so its glyph cannot pile
+	# onto the destination shields. Idle selection shows a few of each tier.
+	var nearby_limit := 1 if destination.x >= 0 else 3
 	for tile in options:
 		for direction in Shot.DIRS:
 			var cover := Shot.cover(m, tile, tile + direction * 2)
 			if cover == 0: continue
 			var tier := "full" if cover >= 40 else "half"
 			if result[tier].size() < nearby_limit: result[tier].append(_shield_position(m, tile, direction))
+			if destination.x >= 0: break
+		if destination.x >= 0 and result.full.size() + result.half.size() > 0: break
 		if result.full.size() == nearby_limit and result.half.size() == nearby_limit: break
 	if tiles.has(destination) and int(tiles[destination]) > 0:
 		for direction in Shot.DIRS:

@@ -128,6 +128,10 @@ func move_cases() -> void:
 	var marks := Readability.cover_marks(m, reach.costs, DESTINATION)
 	check(marks.half.has(Vector3(DESTINATION.x, 0.58, DESTINATION.y - 0.44)), "half cover shield on destination's north edge")
 	check(marks.full.has(Vector3(DESTINATION.x, 0.58, DESTINATION.y + 0.44)), "full cover shield on destination's south edge")
+	check(marks.full.size() + marks.half.size() <= 3, "preview caps destination and nearby shields")
+	for at in marks.full + marks.half:
+		var marked_tile := Vector2i(roundi(at.x), roundi(at.z))
+		check(marked_tile == DESTINATION or marked_tile.distance_squared_to(DESTINATION) >= 4, "nearby shield does not crowd destination")
 	actor.range = 3
 	preview = Preview.build(m, int(actor.id), DESTINATION)
 	check(str(preview.outgoing_flank).is_empty() and not RouteText.move_text(preview).contains("YOU FLANK"), "no outgoing flank promise out of range")

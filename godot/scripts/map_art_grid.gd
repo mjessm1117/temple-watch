@@ -67,7 +67,7 @@ func bind(original: Node3D, owner_game: Node = null) -> void:
 	danger_view26.material_override = mat
 	danger_view26.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ap_label28 = Label3D.new(); ap_label28.name = "MoveCost28"; add_child(ap_label28)
-	ap_label28.font_size = 48; ap_label28.pixel_size = 0.018
+	ap_label28.font_size = 36; ap_label28.pixel_size = 0.014
 	ap_label28.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	ap_label28.outline_size = 10; ap_label28.outline_modulate = Color("152435")
 	ap_label28.visible = false
@@ -99,7 +99,7 @@ func _cover_view33(label: String, full: bool) -> MultiMeshInstance3D:
 	node.material_override = Read33.shield_material()
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = Read33.shield_mesh(full, 1.30); mm.instance_count = 0; node.multimesh = mm
+	mm.mesh = Read33.shield_mesh(full, 1.10); mm.instance_count = 0; node.multimesh = mm
 	return node
 
 func _process(_delta: float) -> void:
@@ -328,7 +328,7 @@ func update_route24() -> void:
 	ap_label28.visible = not game.cinematic
 	ap_label28.text = "%d AP" % int(decision.get("ap", 1))
 	ap_label28.modulate = Color("69d9ff") if int(decision.get("ap", 1)) == 1 else Color("ffd05a")
-	ap_label28.position = Vector3(destination.x, preload("res://scripts/shot.gd").elevation(game.mission, destination) * 0.7 + 0.9, destination.y)
+	ap_label28.position = Vector3(destination.x, preload("res://scripts/shot.gd").elevation(game.mission, destination) * 0.7 + 1.2, destination.y)
 	if game.mission.phase == "player" and not game.playing_enemy_events:
 		var danger: Dictionary = decision.get("first_danger", {})
 		route_markers_current24 = first_threat_markers36({"first_danger_tile":danger.get("tile", Vector2i(-1, -1))})
