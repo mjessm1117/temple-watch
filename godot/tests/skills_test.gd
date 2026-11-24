@@ -1,8 +1,24 @@
-extends RefCounted
+extends SceneTree
 
 const Mission = preload("res://scripts/mission.gd")
 const Ability = preload("res://scripts/abilities_engine.gd")
 const Shot = preload("res://scripts/shot.gd")
+var checks := 0
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(message)
+
+func run() -> void:
+	run_checks(self, check)
+	print("SKILLS TEST RESULTS: %d checks, %d failures" % [checks, failures])
+	quit(1 if failures > 0 else 0)
 
 static func arena(kind: String = "consular") -> RefCounted:
 	var m = Mission.new(5)
@@ -113,10 +129,12 @@ static func run_checks(runner: SceneTree, assertion: Callable) -> void:
 	var resistance: RefCounted = arena("consular")
 	assertion.call(resistance.ability_reason(int(resistance.units[0].id), "mindTrick") == "No valid target", "Mind Trick excludes droids")
 	var defense: RefCounted = arena("guardian")
-	var normal: int = int(Shot.calculate(defense, defense.units[2], defense.units[1]).hit)
+	var protected: Dictionary = Shot.calculate(defense, defense.units[2], defense.units[1])
 	defense.units[0].x = 8; defense.units[0].y = 8
-	var without: int = int(Shot.calculate(defense, defense.units[2], defense.units[1]).hit)
-	assertion.call(without - normal == 15, "Defensive Line protects adjacent allies")
+	var unprotected: Dictionary = Shot.calculate(defense, defense.units[2], defense.units[1])
+	# The trooper has 80 aim on Normal and gains 20 for exposure. Only the unprotected shot hits the cap.
+	assertion.call(int(protected.hit) == 85 and int(unprotected.hit) == 95 and int(unprotected.raw_hit) - int(protected.raw_hit) == 15,
+		"Defensive Line protects adjacent allies: got %d%% with protection and %d%% without" % [protected.hit, unprotected.hit])
 	var scout: RefCounted = arena("scout")
 	scout.units[2].hp = 1
 	scout.abilities.deadeye.chance = 100

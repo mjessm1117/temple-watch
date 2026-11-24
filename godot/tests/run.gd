@@ -90,6 +90,16 @@ func _test_presentation_scene() -> void:
 
 func _test_aim() -> void:
 	var cases: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tests/aim_cases.json"))
+	# The shared fixtures contain legacy odds. W39 adds 20 aim for these legal, exposed shots.
+	var exposed_expected := {
+		"clear near": 90,
+		"clear far": 80,
+		"flank half": 90,
+		"higher shooter": 95,
+		"higher target": 90,
+		"high above cover": 95,
+		"defense": 75,
+	}
 	for c in cases:
 		var m = _blank()
 		for placement in c.tiles: m.set_tile(Vector2i(int(placement[0]), int(placement[1])), str(placement[2]))
@@ -97,7 +107,8 @@ func _test_aim() -> void:
 		var t: Dictionary = c.target.duplicate(true)
 		t.defense = int(c.defense)
 		var result: Dictionary = Shot.calculate(m, a, t, bool(c.melee))
-		check(int(result.hit) == int(c.expected), "aim %s: got %d, expected %d" % [c.name, result.hit, c.expected])
+		var expected := int(exposed_expected.get(c.name, c.expected))
+		check(int(result.hit) == expected, "aim %s: got %d, expected %d" % [c.name, result.hit, expected])
 	print("aim: %d geometry and WotC height fixture cases" % cases.size())
 
 func _test_geometry() -> void:
@@ -267,7 +278,7 @@ func _test_wave4_rules() -> void:
 	check(Shot.cover(m, Shot.pos(t), Shot.pos(a)) == 40, "full cover faces shooter")
 	check(Shot.cover(m, Shot.pos(t), Vector2i(8, 5)) == 0, "full cover has open flank")
 	var flank: Dictionary = Shot.calculate(m, {"x": 8, "y": 5, "aim": 70, "range": 9}, t)
-	check(bool(flank.flanked) and int(flank.crit) == 50 and flank.lines.any(func(line: Array) -> bool: return line[0] == "Flanking critical chance"), "flank crit visible in breakdown")
+	check(bool(flank.flanked) and int(flank.crit) == 50 and flank.crit_lines.any(func(line: Array) -> bool: return line[0] == "Flanking critical chance"), "flank crit visible in breakdown")
 	m.damage_cover(Vector2i(4, 5), 4)
 	check(m.tile(Vector2i(4, 5)) == "c" and Shot.cover(m, Shot.pos(t), Shot.pos(a)) == 20, "heavy impact reduces full to half")
 	m.damage_cover(Vector2i(4, 5), 4)

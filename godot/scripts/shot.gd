@@ -176,7 +176,7 @@ static func calculate(m: RefCounted, attacker: Dictionary, target: Dictionary, m
 	return {
 		"lines": lines, "hit_lines": lines, "raw_hit": raw, "hit": hit,
 		"crit_lines": crit_lines, "raw_crit": raw_crit, "crit": clampi(raw_crit, 0, 100),
-		"damage": damage_preview(attacker, target),
+		"damage": damage_preview(attacker, target) if attacker.has("damage") else {},
 		"graze": 0 if melee else min(GRAZE, 100 - hit), "cover": cv,
 		"flanked": flanked, "height_delta": height_delta,
 		"cover_after_shot": {} if melee or not legal else preload("res://scripts/w29c_cover.gd").preview(m, attacker, t),
