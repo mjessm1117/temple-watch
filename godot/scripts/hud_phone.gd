@@ -330,6 +330,9 @@ func _layout_readout39() -> void:
 	var left := 174.0
 	var width := minf(348.0, area.x - left - 280.0 - 12.0)
 	var aiming: bool = g.action in ["shoot", "strike"]
+	if not aiming:
+		var controls_left := (hud_safe_rect28().end.x - 196.0 - overlay.global_position.x) * scale39
+		width = minf(width, controls_left - left - 12.0)
 	var height := minf(244.0 if aiming else 188.0, area.y - 132.0)
 	preload("res://scripts/hud_phone_layout.gd").place(odds_plate, Rect2(Vector2(left, 64) / scale39, Vector2(width, height) / scale39))
 	odds_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -345,6 +348,7 @@ func _layout_readout39() -> void:
 	odds_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	odds_modifiers.custom_minimum_size.x = (width - 16) / scale39
 	odds_modifiers.add_theme_font_size_override("font_size", roundi(14 / scale39))
+	odds_modifiers.add_theme_constant_override("line_spacing", 0)
 	feedback.details_button.hide()
 
 static func compact_names(names: Array) -> String:
