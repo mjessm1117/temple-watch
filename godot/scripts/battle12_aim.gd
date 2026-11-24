@@ -231,7 +231,7 @@ func refresh() -> void:
 				title.text = cover_icon + plain
 		if phone:
 			odds.text = "%d%% HIT" % int(info.hit)
-			odds_detail.text = "NORMAL %d–%d · CRIT %d–%d" % [int(damage.normal[0]), int(damage.normal[1]), int(damage.critical[0]), int(damage.critical[1])]
+			odds_detail.text = "DMG %d–%d · CRIT %d–%d" % [int(damage.normal[0]), int(damage.normal[1]), int(damage.critical[0]), int(damage.critical[1])]
 	else:
 		confirm.text = "CONFIRM" if phone else "CONFIRM\n%s" % str(g.mission.abilities.get(g.action, {}).get("name", g.action)).to_upper()
 	var chain: Dictionary = g.mission.abilities.get(g.action, {}).get("chain", {})
@@ -249,15 +249,30 @@ func refresh() -> void:
 
 func _layout_landscape39() -> void:
 	if not is_instance_valid(panel) or not panel.visible: return
-	var safe := preload("res://scripts/phone_layout.gd").safe_margins(panel.get_parent_control().size)
-	# Two 80-point chips plus 44-point arrows; the card already has full odds.
+	var root_size := panel.get_parent_control().size
+	var css := preload("res://scripts/phone_layout.gd").logical_size(preload("res://scripts/phone_layout.gd").window_size())
+	if css.y > css.x: return
+	var scale39 := css.x / maxf(1.0, root_size.x)
+	var safe := preload("res://scripts/phone_layout.gd").safe_margins(root_size)
+	# Preserve 44 CSS-point touch targets even with web's extra HUD scale.
 	details.hide(); aim_momentum.hide()
-	target_row.offset_left = -280 - safe.z; target_row.offset_right = -12 - safe.z
-	target_row.offset_top = 64 + safe.y; target_row.offset_bottom = 118 + safe.y
-	panel.offset_left = -368 - safe.z; panel.offset_right = -12 - safe.z
-	panel.offset_top = -62 - safe.w; panel.offset_bottom = -4 - safe.w
-	odds.get_parent().custom_minimum_size.x = 148
-	odds_detail.add_theme_font_size_override("font_size", 12)
+	target_row.offset_left = -280 / scale39 - safe.z; target_row.offset_right = -12 / scale39 - safe.z
+	target_row.offset_top = 64 / scale39 + safe.y; target_row.offset_bottom = 118 / scale39 + safe.y
+	for control in targets.get_parent().get_children():
+		if control is Button:
+			control.custom_minimum_size = Vector2(44, 44) / scale39
+			control.add_theme_font_size_override("font_size", roundi(14 / scale39))
+	for chip in targets.get_children():
+		chip.custom_minimum_size = Vector2(80, 44) / scale39
+		chip.add_theme_font_size_override("font_size", roundi(12 / scale39))
+	panel.offset_left = -368 / scale39 - safe.z; panel.offset_right = -12 / scale39 - safe.z
+	panel.offset_top = -62 / scale39 - safe.w; panel.offset_bottom = -4 / scale39 - safe.w
+	confirm.custom_minimum_size = Vector2(105, 50) / scale39
+	cancel.custom_minimum_size = Vector2(76, 50) / scale39
+	for button in [confirm, cancel]: button.add_theme_font_size_override("font_size", roundi(14 / scale39))
+	odds.get_parent().custom_minimum_size.x = 148 / scale39
+	odds.add_theme_font_size_override("font_size", roundi(21 / scale39))
+	odds_detail.add_theme_font_size_override("font_size", roundi(12 / scale39))
 
 func _restore_phone_action() -> void:
 	if is_instance_valid(confirm) and panel.visible and phone:

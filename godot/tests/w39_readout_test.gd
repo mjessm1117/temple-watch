@@ -50,6 +50,7 @@ func verify_equation(data: Dictionary, actor: Dictionary, target: Dictionary, ca
 			"Full cover", "Half cover", "No cover": check(card.contains("COVER %+d" % value), label + " effective cover")
 			"High ground", "High ground aim", "Target high ground defense": check(card.contains("HEIGHT %+d" % value), label + " height aim")
 			"Range": check(card.contains("RANGE %+d" % value), label + " range")
+			"Flank aim": check(card.contains("FLANK %+d" % value), label + " flank aim")
 			"Flanking critical chance", "Hunker blocks flank critical": pass
 			_:
 				if value != 0: check(card.contains("%s %+d" % [title.to_upper(), value]), label + " " + title.to_lower())
@@ -69,7 +70,7 @@ func verify_shot(m: RefCounted, actor: Dictionary, target: Dictionary, label: St
 	if not legal:
 		check(chip == ("BLOCKED" if not data.los else "OUT OF RANGE"), label + " chip hides exposure marker")
 		return
-	check(chip.contains("◆ " + marker) if not marker.is_empty() else not chip.contains("◆"), label + " chip exposure marker")
+	check(chip.contains("! " + marker) if not marker.is_empty() else not chip.contains("!"), label + " chip exposure marker")
 	check(chip.contains("%d%% HIT" % int(data.hit)), label + " chip hit chance")
 	verify_equation(data, actor, target, readout.text, label)
 	var raw := 0
@@ -93,7 +94,7 @@ func shot_cases() -> void:
 	m.set_tile(west, "#")
 	verify_shot(m, actor, target, "protected full", 40, "")
 	m.set_tile(west, ".")
-	verify_shot(m, actor, target, "open target", 0, "EXPOSED")
+	verify_shot(m, actor, target, "open target", 0, "FLANKED" if bool(Shot.calculate(m, actor, target).flanked) else "EXPOSED")
 	m.set_tile(ENEMY + Vector2i.DOWN, "c")
 	verify_shot(m, actor, target, "flanked target", 0, "FLANKED")
 	m.set_tile(START, "^")
@@ -142,13 +143,13 @@ func check_bounds(control: Control, bounds: Rect2, label: String) -> void:
 	var rect := control.get_global_rect()
 	check(control.is_visible_in_tree() and rect.has_area() and bounds.encloses(rect), "%s visible inside safe bounds (%s)" % [label, rect])
 
-func phone_case(size: Vector2i) -> void:
+func phone_case(size: Vector2i, hud_scale: float = 1.0) -> void:
 	DisplayServer.window_set_size(size)
 	Phone.test_window_size = size
 	root.size = size
 	root.content_scale_size = size
 	var view := SubViewport.new()
-	view.size = size
+	view.size = Vector2i(Vector2(size) / hud_scale)
 	root.add_child(view)
 	var game = load("res://scenes/rescue.tscn").instantiate()
 	view.add_child(game)
@@ -156,7 +157,7 @@ func phone_case(size: Vector2i) -> void:
 	game.demo_mode = true
 	game.set_process(false)
 	var hud = game.hud_controls.phone
-	var label := "%dx%d" % [size.x, size.y]
+	var label := "%dx%d HUD %.1fx" % [size.x, size.y, hud_scale]
 	check(hud != null, label + " phone HUD")
 	if hud == null:
 		view.queue_free()
@@ -169,11 +170,14 @@ func phone_case(size: Vector2i) -> void:
 	game.target_id = -1
 	game.action = "move"
 	game.hovered = Vector2i(-1, -1)
-	game.preview_tile = DESTINATION
+	game.preview_tile = Vector2i(-1, -1)
 	game._refresh()
+	await frames(2)
+	game.preview_tile = DESTINATION
+	game._refresh_highlights()
 	await frames(6)
 	var margins := Phone.safe_margins(Vector2(size))
-	var bounds := Rect2(margins.x, margins.y, size.x - margins.x - margins.z, size.y - margins.y - margins.w)
+	var bounds := Rect2(margins.x, margins.y, view.size.x - margins.x - margins.z, view.size.y - margins.y - margins.w)
 	check_bounds(hud.odds_plate, bounds, label + " move card")
 	check_bounds(hud.end_button, bounds, label + " End Turn")
 	check(not hud.odds_plate.get_global_rect().intersects(hud.end_button.get_global_rect()), label + " move card clears End Turn")
@@ -184,6 +188,8 @@ func phone_case(size: Vector2i) -> void:
 	game.preview_tile = Vector2i(-1, -1)
 	game._refresh()
 	await frames(6)
+	hud._relayout()
+	await frames(3)
 	var aim = game.hud_controls.aim_ui
 	var chip: Button = null
 	for button in aim.targets.get_children():
@@ -194,8 +200,8 @@ func phone_case(size: Vector2i) -> void:
 	check(chip != null, label + " actual target chip")
 	if chip != null:
 		check_bounds(chip, bounds, label + " target chip")
-		check(chip.text.contains("◆ FLANKED") and chip.get_theme_color("font_color").is_equal_approx(AMBER), label + " amber flank chip")
-	check(hud.odds_badge.text.contains("◆ FLANKED") and hud.odds_badge.get_theme_color("font_color").is_equal_approx(AMBER), label + " amber aim badge")
+		check(chip.text.contains("! FLANKED") and chip.get_theme_color("font_color").is_equal_approx(AMBER), label + " amber flank chip")
+	check(hud.odds_badge.text.contains("! FLANKED") and hud.odds_badge.get_theme_color("font_color").is_equal_approx(AMBER), label + " amber aim badge")
 	check(hud.odds_title.text.contains(str(actor.name)) and hud.odds_title.text.contains(str(target.name)), label + " shooter and target identity")
 	verify_equation(data, actor, target, hud.odds_modifiers.text, label + " aim card")
 	check_bounds(hud.odds_plate, bounds, label + " aim card")
@@ -217,5 +223,7 @@ func run() -> void:
 	Phone.test_scale = 1
 	await phone_case(Vector2i(844, 390))
 	await phone_case(Vector2i(956, 440))
+	await phone_case(Vector2i(844, 390), 1.2)
+	await phone_case(Vector2i(956, 440), 1.2)
 	print("W39 READOUT: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

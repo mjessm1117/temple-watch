@@ -87,7 +87,9 @@ func _refresh_highlights(force: bool = false) -> void:
 		g.path_label.text = ""
 		g.path_label.add_theme_color_override("font_color", Color("edf3f4"))
 	var u: Dictionary = g.mission.unit_by_id(g.selected_id)
-	if u.is_empty() or g.mission.result != "" or g.mission.phase != "player": return
+	if u.is_empty() or g.mission.result != "" or g.mission.phase != "player":
+		if phone != null: phone._refresh_odds()
+		return
 	if g.target_id >= 0:
 		var target: Dictionary = g.mission.unit_by_id(g.target_id)
 		if not target.is_empty(): _border(g.hover_highlights, Shot.pos(target), Color("71ed9a") if str(target.side) == "player" else Color("ff746b"), 0.23)
@@ -143,6 +145,8 @@ func _refresh_highlights(force: bool = false) -> void:
 	if phone != null and g.warning_label.text == "" and g.action == "move":
 		var path_text: String = g.path_label.text.get_slice("  •  COVER", 0)
 		phone.action_name.text = path_text if path_text != "" else "Blue: 1 action  ·  Amber: DASH ends turn"
+
+	if phone != null: phone._refresh_odds()
 
 func preview26(tile: Vector2i, actor_id: int) -> Dictionary:
 	return InputControls.preview26(g.mission, tile, actor_id)

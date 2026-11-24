@@ -262,6 +262,8 @@ func setup(game, night_hud, root: Control, top: Control, left: Control, right: C
 func _relayout() -> void:
 	AbilityHUD.relayout(self)
 	_layout_readout39()
+	if g.hud_controls != null and g.hud_controls.aim_ui != null:
+		g.hud_controls.aim_ui._layout_landscape39.call_deferred()
 
 func _button(title: String, action: Callable) -> Button:
 	var button := Button.new(); button.text = title; button.focus_mode = Control.FOCUS_NONE
@@ -308,10 +310,10 @@ func _refresh_odds() -> void:
 	var data: Dictionary = Targeting22.shot_breakdown(g.mission, actor, target, g.action == "strike", int(actor.get("leap_aim", 0)) if g.action == "strike" else 0)
 	var decision: Dictionary = Targeting22.decision_summary(data, str(target.name), g.action == "strike")
 	var readout: Dictionary = Targeting22.shot_readout(data, actor, target, g.action == "strike")
-	odds_title.text = "%s → %s" % [str(actor.name), str(target.name)]
+	odds_title.text = "%s > %s" % [str(actor.name), str(target.name)]
 	odds_hit.text = "%d%% FINAL HIT" % int(data.hit) if readout.legal else str(decision.badge)
 	odds_hit.add_theme_color_override("font_color", Color("f2d99a"))
-	odds_badge.text = ("◆ " if readout.marker != "" else "") + str(decision.badge) + " · " + ("STRIKE" if g.action == "strike" else "WEAPON SHOT")
+	odds_badge.text = ("! " if readout.marker != "" else "") + str(decision.badge) + " · " + ("STRIKE" if g.action == "strike" else "WEAPON SHOT")
 	odds_badge.add_theme_color_override("font_color", Color("ffbd59") if readout.marker != "" else Color("e0bd78"))
 	odds_modifiers.text = str(readout.text) if readout.legal else "No legal shot from this position."
 	feedback.refresh_odds()
@@ -320,27 +322,29 @@ func _refresh_odds() -> void:
 
 func _layout_readout39() -> void:
 	if not is_instance_valid(odds_plate) or not is_instance_valid(overlay): return
-	var area := overlay.size
+	var scale39 := preload("res://scripts/phone_layout.gd").logical_size(preload("res://scripts/phone_layout.gd").window_size()).x / maxf(1.0, root_control.size.x)
+	var area := overlay.size * scale39
 	if area.y > area.x or area.x < 700: return
-	# Keep the complete equation between the header and action row. The target
-	# chips occupy the right column; this panel occupies the left map margin.
-	var left := 144.0
+	# Use CSS points: web's accessibility scale also scales the Godot root.
+	# Leave the action column, target row and bottom confirmation unobstructed.
+	var left := 174.0
 	var width := minf(348.0, area.x - left - 280.0 - 12.0)
 	var aiming: bool = g.action in ["shoot", "strike"]
 	var height := minf(244.0 if aiming else 188.0, area.y - 132.0)
-	preload("res://scripts/hud_phone_layout.gd").place(odds_plate, Rect2(left, 58, width, height))
+	preload("res://scripts/hud_phone_layout.gd").place(odds_plate, Rect2(Vector2(left, 64) / scale39, Vector2(width, height) / scale39))
 	odds_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	odds_title.custom_minimum_size.x = width - 20
-	odds_title.add_theme_font_size_override("font_size", 14)
-	odds_hit.add_theme_font_size_override("font_size", 22)
+	odds_title.custom_minimum_size.x = (width - 12) / scale39
+	odds_title.add_theme_font_size_override("font_size", roundi(14 / scale39))
+	odds_hit.add_theme_font_size_override("font_size", roundi(22 / scale39))
 	odds_badge.show()
 	odds_badge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	odds_badge.custom_minimum_size.x = width - 20
-	odds_scroll.custom_minimum_size = Vector2(width - 20, 126 if aiming else 70)
+	odds_badge.custom_minimum_size.x = (width - 12) / scale39
+	odds_badge.add_theme_font_size_override("font_size", roundi(14 / scale39))
+	odds_scroll.custom_minimum_size = Vector2(width - 12, 140 if aiming else 70) / scale39
 	odds_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	odds_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	odds_modifiers.custom_minimum_size.x = width - 24
-	odds_modifiers.add_theme_font_size_override("font_size", 14)
+	odds_modifiers.custom_minimum_size.x = (width - 16) / scale39
+	odds_modifiers.add_theme_font_size_override("font_size", roundi(14 / scale39))
 	feedback.details_button.hide()
 
 static func compact_names(names: Array) -> String:

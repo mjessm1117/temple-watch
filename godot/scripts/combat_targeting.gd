@@ -12,7 +12,7 @@ func decision_details24(attacker: Dictionary, target: Dictionary) -> Array:
 	var data: Dictionary = shot_breakdown(g.mission, attacker, target, melee, modifier)
 	var details: Array = []
 	var present: Dictionary = {}
-	for line in data.get("lines", []):
+	for line in data.get("lines", []) + data.get("crit_lines", []):
 		var label: String = "High ground" if str(line[0]) == "High ground aim" else str(line[0])
 		details.append({"label": label, "value": int(line[1])})
 		present[label] = true
@@ -28,7 +28,7 @@ static func shot_breakdown(m: RefCounted, actor: Dictionary, target: Dictionary,
 	var data: Dictionary = Shot.calculate(m, actor, target, melee, modifier)
 	var aim_lines: Array = []
 	var raw := 0
-	for item in data.lines:
+	for item in data.get("hit_lines", data.lines):
 		if str(item[0]) in ["Flanking critical chance", "Hunker blocks flank critical"]: continue
 		aim_lines.append(item)
 		raw += int(item[1])
@@ -46,7 +46,7 @@ static func exposure_marker(data: Dictionary, melee: bool = false) -> String:
 static func target_chip(data: Dictionary, melee: bool = false) -> String:
 	var marker := exposure_marker(data, melee)
 	if not legal_shot(data): return "BLOCKED" if not bool(data.get("los", false)) else "OUT OF RANGE"
-	return ("◆ " + marker + "\n" if marker != "" else "") + "%d%% HIT" % int(data.get("hit", 0))
+	return ("! " + marker + "\n" if marker != "" else "") + "%d%% HIT" % int(data.get("hit", 0))
 
 static func decision_summary(data: Dictionary, target_name: String, melee: bool = false) -> Dictionary:
 	var modifiers: Array[String] = []
@@ -71,7 +71,7 @@ static func shot_readout(data: Dictionary, actor: Dictionary, target: Dictionary
 	var values := {"base": 0, "cover": 0, "flank": 0, "height": 0, "range": 0, "cap": 0}
 	var other: Array[String] = []
 	var raw := 0
-	for item in data.get("lines", []):
+	for item in data.get("hit_lines", data.get("lines", [])):
 		var label := str(item[0])
 		var value := int(item[1])
 		if label in ["Flanking critical chance", "Hunker blocks flank critical"]: continue
@@ -82,7 +82,7 @@ static func shot_readout(data: Dictionary, actor: Dictionary, target: Dictionary
 		elif label == "Range": values.range += value
 		elif "flank" in label.to_lower() and "crit" not in label.to_lower(): values.flank += value
 		elif value != 0: other.append("%s %+d" % [label.to_upper(), value])
-	values.cap = int(data.get("hit", 0)) - raw
+	values.cap = int(data.get("hit", 0)) - int(data.get("raw_hit", raw))
 	var equation := "BASE %d  COVER %+d  FLANK %+d\nHEIGHT %+d  RANGE %+d" % [values.base, values.cover, values.flank, values.height, values.range]
 	if not other.is_empty(): equation += "\n" + "  ·  ".join(other)
 	equation += "\nCAP %+d (5–95) = FINAL HIT %d%%" % [values.cap, int(data.get("hit", 0))]
