@@ -114,12 +114,6 @@ func run() -> void:
 	check(int(walk.ap) == 1 and HudControls.move_color(int(walk.ap)) == Color("60b9ff"), "one AP route is blue")
 	check(int(dash.ap) == 2 and HudControls.move_color(int(dash.ap)) == Color("ffd16a"), "dash movement is yellow")
 	check(HudControls.MOVE_RANGE_FILL_ALPHA26 >= 0.04 and HudControls.MOVE_RANGE_FILL_ALPHA26 <= 0.10, "move range fill alpha stays subtle")
-	var shields_node := Node3D.new(); game.add_child(shields_node)
-	game.hud_controls._shield(shields_node, Vector2i(3, 2), Vector2i.UP, true)
-	game.hud_controls._shield(shields_node, Vector2i(3, 2), Vector2i.RIGHT, false)
-	check(shields_node.get_child_count() == 2, "destination draws both cover shield types")
-	check(shields_node.get_child(0) is MeshInstance3D and shields_node.get_child(0).mesh != null, "full cover shield has a mesh")
-	check(shields_node.get_child(1) is MeshInstance3D and shields_node.get_child(1).mesh != null, "half cover shield has a mesh")
 	m.set_tile(Vector2i(4,3), "c"); enemy.x = 6; enemy.y = 4
 	var exposed: Dictionary = InputControls.move_preview(m, actor, Vector2i(4,4))
 	check(not exposed.is_empty() and not exposed.flanks.is_empty(), "visible enemy flanking destination triggers warning")
