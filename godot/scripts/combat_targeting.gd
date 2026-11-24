@@ -13,7 +13,7 @@ func decision_details24(attacker: Dictionary, target: Dictionary) -> Array:
 	var details: Array = []
 	var present: Dictionary = {}
 	for line in data.get("lines", []):
-		var label: String = str(line[0])
+		var label: String = "High ground" if str(line[0]) == "High ground aim" else str(line[0])
 		details.append({"label": label, "value": int(line[1])})
 		present[label] = true
 	if not melee and not (present.has("Full cover") or present.has("Half cover") or present.has("No cover")):
@@ -36,21 +36,60 @@ static func shot_breakdown(m: RefCounted, actor: Dictionary, target: Dictionary,
 	data.aim_lines = aim_lines
 	return data
 
+static func legal_shot(data: Dictionary) -> bool:
+	return bool(data.get("los", false)) and bool(data.get("range_ok", false))
+
+static func exposure_marker(data: Dictionary, melee: bool = false) -> String:
+	if melee or not legal_shot(data) or int(data.get("cover", 0)) != 0: return ""
+	return "FLANKED" if bool(data.get("flanked", false)) else "EXPOSED"
+
+static func target_chip(data: Dictionary, melee: bool = false) -> String:
+	var marker := exposure_marker(data, melee)
+	if not legal_shot(data): return "BLOCKED" if not bool(data.get("los", false)) else "OUT OF RANGE"
+	return ("◆ " + marker + "\n" if marker != "" else "") + "%d%% HIT" % int(data.get("hit", 0))
+
 static func decision_summary(data: Dictionary, target_name: String, melee: bool = false) -> Dictionary:
 	var modifiers: Array[String] = []
-	if not melee:
-		modifiers.append("COVER −%d" % int(data.get("cover", 0)) if int(data.get("cover", 0)) > 0 else "NO COVER +0")
+	if not melee: modifiers.append("COVER −%d" % int(data.get("cover", 0)) if int(data.get("cover", 0)) > 0 else "NO COVER +0")
 	for item in data.get("lines", []):
-		if str(item[0]) == "High ground" and int(item[1]) != 0:
+		if str(item[0]) in ["High ground", "High ground aim", "Target high ground defense"] and int(item[1]) != 0:
 			modifiers.append("HEIGHT %+d" % int(item[1]))
-			break
 	if modifiers.size() < 2:
 		for item in data.get("lines", []):
 			var label := str(item[0])
-			if label in ["Base aim", "Full cover", "Half cover", "No cover", "High ground", "Flanking critical chance", "Hunker blocks flank critical"] or int(item[1]) == 0: continue
+			if label in ["Base aim", "Full cover", "Half cover", "No cover", "High ground", "High ground aim", "Target high ground defense", "Flanking critical chance", "Hunker blocks flank critical"] or int(item[1]) == 0: continue
 			modifiers.append("%s %+d" % [label.to_upper(), int(item[1])])
 			if modifiers.size() == 2: break
-	return {"target": target_name, "hit": int(data.get("hit", 0)), "badge": "FLANKED" if bool(data.get("flanked", false)) else "NO COVER" if not melee and int(data.get("cover", 0)) == 0 else "IN COVER", "modifiers": modifiers.slice(0, 2)}
+	var badge := exposure_marker(data, melee)
+	if not legal_shot(data): badge = "LINE BLOCKED" if not bool(data.get("los", false)) else "OUT OF RANGE"
+	elif badge == "": badge = "CLOSE QUARTERS" if melee else "IN COVER"
+	return {"target": target_name, "hit": int(data.get("hit", 0)), "badge": badge, "modifiers": modifiers}
+
+static func shot_readout(data: Dictionary, actor: Dictionary, target: Dictionary, melee: bool = false) -> Dictionary:
+	# Presentation only: every addend and the final value come from Shot.calculate.
+	# Critical modifiers never enter the hit equation.
+	var values := {"base": 0, "cover": 0, "flank": 0, "height": 0, "range": 0, "cap": 0}
+	var other: Array[String] = []
+	var raw := 0
+	for item in data.get("lines", []):
+		var label := str(item[0])
+		var value := int(item[1])
+		if label in ["Flanking critical chance", "Hunker blocks flank critical"]: continue
+		raw += value
+		if label == "Base aim": values.base += value
+		elif label in ["Full cover", "Half cover", "No cover"]: values.cover += value
+		elif label in ["High ground", "High ground aim", "Target high ground defense"]: values.height += value
+		elif label == "Range": values.range += value
+		elif "flank" in label.to_lower() and "crit" not in label.to_lower(): values.flank += value
+		elif value != 0: other.append("%s %+d" % [label.to_upper(), value])
+	values.cap = int(data.get("hit", 0)) - raw
+	var equation := "BASE %d  COVER %+d  FLANK %+d\nHEIGHT %+d  RANGE %+d" % [values.base, values.cover, values.flank, values.height, values.range]
+	if not other.is_empty(): equation += "\n" + "  ·  ".join(other)
+	equation += "\nCAP %+d (5–95) = FINAL HIT %d%%" % [values.cap, int(data.get("hit", 0))]
+	var damage: Dictionary = Shot.damage_preview(actor, target)
+	var damage_text := "AFTER ARMOR %d · NORMAL %d–%d\nCRIT DAMAGE %d–%d · TARGET HP %d/%d" % [damage.armor, damage.normal[0], damage.normal[1], damage.critical[0], damage.critical[1], int(target.get("hp", 0)), int(target.get("max_hp", 0))]
+	var crit_text := "CRIT %d%% (on hit)" % int(data.get("crit", 0))
+	return {"equation": equation, "crit": crit_text, "damage": damage_text, "text": equation + "\n" + crit_text + "\n" + damage_text, "values": values, "marker": exposure_marker(data, melee), "legal": legal_shot(data)}
 
 func clear_trace() -> void:
 	if trace_root == null:

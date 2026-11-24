@@ -11,6 +11,7 @@ var focus := Vector2i(-999,-999)
 var route_destination24 := Vector2i(-999, -999)
 var route_unit24 := -1
 var route_signature36 := ""
+var route_has_path24 := false
 var move_controls24: Control
 var hover_view24: MultiMeshInstance3D
 var hover_source24: Node3D
@@ -31,8 +32,8 @@ var overwatch_key36 := ""
 var evac_batches_hidden28 := 0
 var cover_full33: MultiMeshInstance3D
 var cover_half33: MultiMeshInstance3D
-var cover_focus36: MeshInstance3D
-var cover_focus_text36: Label3D
+var cover_key33 := ""
+var reachable33: Dictionary = {}
 var silhouette33: MeshInstance3D
 var silhouette_tick33 := 0.0
 
@@ -53,20 +54,6 @@ func bind(original: Node3D, owner_game: Node = null) -> void:
 	reach_view28.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cover_full33 = _cover_view33("FullCover33", true)
 	cover_half33 = _cover_view33("HalfCover33", false)
-	for quiet in [cover_full33, cover_half33]:
-		var quiet_mat: StandardMaterial3D = quiet.material_override.duplicate()
-		quiet_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		quiet_mat.albedo_color = Color(1, 1, 1, 0.38)
-		quiet.material_override = quiet_mat
-	cover_focus36 = MeshInstance3D.new(); cover_focus36.name = "DestinationCover36"; add_child(cover_focus36)
-	cover_focus36.material_override = Read33.shield_material()
-	cover_focus36.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	cover_focus36.visible = false
-	cover_focus_text36 = Label3D.new(); cover_focus_text36.name = "DestinationCoverText36"; add_child(cover_focus_text36)
-	cover_focus_text36.font_size = 30; cover_focus_text36.pixel_size = 0.014
-	cover_focus_text36.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	cover_focus_text36.outline_size = 9; cover_focus_text36.outline_modulate = Color("102337")
-	cover_focus_text36.visible = false
 	silhouette33 = MeshInstance3D.new(); silhouette33.name = "OccludedUnit33"; add_child(silhouette33)
 	silhouette33.mesh = Read33.silhouette_mesh(); silhouette33.material_override = Read33.shield_material()
 	silhouette33.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; silhouette33.visible = false
@@ -112,7 +99,7 @@ func _cover_view33(label: String, full: bool) -> MultiMeshInstance3D:
 	node.material_override = Read33.shield_material()
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = Read33.shield_mesh(full, 0.52); mm.instance_count = 0; node.multimesh = mm
+	mm.mesh = Read33.shield_mesh(full, 1.30); mm.instance_count = 0; node.multimesh = mm
 	return node
 
 func _process(_delta: float) -> void:
@@ -238,16 +225,19 @@ func _update_reach28() -> void:
 	var active: bool = game.action == "move" and game.mission.phase == "player" and game.mission.result == "" and not actor.is_empty() and int(actor.get("ap", 0)) > 0
 	reach_view28.visible = active
 	cover_full33.visible = active; cover_half33.visible = active
-	if not active: cover_focus36.visible = false; cover_focus_text36.visible = false
-	if not active: return
+	if not active:
+		reach_key28 = ""
+		cover_key33 = ""
+		return
 	var key := "%d:%d:%d:%d:%d" % [game.selected_id, int(actor.x), int(actor.y), int(actor.ap), int(game.mission.terrain_revision)]
-	if key == reach_key28: return
+	if key == reach_key28:
+		_update_cover33()
+		return
 	reach_key28 = key
 	var one: Dictionary = game.mission.reach_tiles(actor, 1)
 	var all: Dictionary = game.mission.reach_tiles(actor, mini(2, int(actor.ap)))
-	var marks: Dictionary = Read33.cover_marks(game.mission, all.costs)
-	_set_cover33(cover_full33, marks.full)
-	_set_cover33(cover_half33, marks.half)
+	reachable33 = all.costs
+	_update_cover33()
 	var edges: Array = []
 	for tile in all.costs:
 		if tile == Vector2i(int(actor.x), int(actor.y)): continue
@@ -268,10 +258,24 @@ func _update_reach28() -> void:
 	reach_edges28 = edges.size()
 	reach_view28.multimesh = mm
 
-func _set_cover33(node: MultiMeshInstance3D, positions: Array) -> void:
+func _update_cover33() -> void:
+	var destination: Vector2i = game.preview_tile if game.preview_tile.x >= 0 else game.hovered
+	if int(reachable33.get(destination, 0)) <= 0: destination = Vector2i(-1, -1)
+	var key := "%s:%s" % [reach_key28, destination]
+	if cover_key33 == key: return
+	cover_key33 = key
+	var marks := Read33.cover_marks(game.mission, reachable33, destination)
+	_set_cover33(cover_full33, marks.full, destination)
+	_set_cover33(cover_half33, marks.half, destination)
+
+func _set_cover33(node: MultiMeshInstance3D, positions: Array, destination: Vector2i) -> void:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = node.multimesh.mesh; mm.instance_count = positions.size()
-	for i in positions.size(): mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, positions[i]))
+	for i in positions.size():
+		var at: Vector3 = positions[i]
+		var tile := Vector2i(roundi(at.x), roundi(at.z))
+		var scale_value := 1.0 if tile == destination else 0.72
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * scale_value), at))
 	node.multimesh = mm
 
 func _update_silhouette33() -> void:
@@ -298,48 +302,36 @@ func update_route24() -> void:
 	if move_controls24 != null:
 		move_controls24.visible = game.action == "move" and game.preview_tile.x >= 0 and not game.cinematic
 		_place_controls28()
-	ap_label28.visible = destination.x >= 0 and not game.cinematic
-	if destination.x < 0 or game.cinematic:
-		cover_focus36.visible = false; cover_focus_text36.visible = false
+	ap_label28.visible = destination.x >= 0 and not game.cinematic and route_has_path24
 	if bool(game.get("animate_headless")):
 		if destination == route_destination24 and selected == route_unit24: return
 		route_destination24 = destination; route_unit24 = selected; route_signature36 = ""
 		route_markers_current24.clear(); hover_dirty24 = true
-		cover_focus36.visible = false; cover_focus_text36.visible = false
 		return
 	var state: Array = [destination, selected, game.mission.terrain_revision]
 	for unit in game.mission.living("player") + game.mission.living("enemy"):
 		state.append([unit.id, unit.x, unit.y, unit.hp, unit.ap, unit.get("awake", false), unit.get("overwatch", false), unit.get("ammo", 1)])
 	var signature := str(hash(state))
-	if destination == route_destination24 and selected == route_unit24 and signature == route_signature36:
-		if destination.x >= 0 and not game.cinematic:
-			cover_focus_text36.visible = true
-			cover_focus36.visible = cover_focus36.mesh != null
-		return
+	if destination == route_destination24 and selected == route_unit24 and signature == route_signature36: return
 	route_destination24 = destination; route_unit24 = selected; route_signature36 = signature
 	route_markers_current24.clear()
 	hover_dirty24 = true
+	route_has_path24 = false
+	ap_label28.visible = false
 	if destination.x < 0 or not game.mission.has_method("decision_preview27"): return
 	var actor: Dictionary = game.mission.unit_by_id(selected)
 	if actor.is_empty(): return
 	var decision: Dictionary = game.mission.decision_preview27(selected, destination)
 	var path: Array = decision.get("path", [])
-	if path.is_empty(): ap_label28.visible = false; return
-	var cover: String = str(decision.get("cover", "none"))
-	var cover_at := Vector3(destination.x, Shot33.elevation(game.mission, destination) * 0.7 + 1.8, destination.y)
-	cover_focus36.visible = cover in ["full", "half"]
-	cover_focus36.mesh = Read33.shield_mesh(cover == "full", 1.55) if cover_focus36.visible else null
-	cover_focus36.position = cover_at
-	cover_focus_text36.visible = true
-	cover_focus_text36.text = "FULL COVER" if cover == "full" else "HALF COVER" if cover == "half" else "NO COVER"
-	cover_focus_text36.modulate = Color("e9fbff") if cover == "full" else Color("ffde81") if cover == "half" else Color("ff8b74")
-	cover_focus_text36.position = cover_at - Vector3.UP * 1.45
+	if path.is_empty(): return
+	route_has_path24 = true
+	ap_label28.visible = not game.cinematic
 	ap_label28.text = "%d AP" % int(decision.get("ap", 1))
 	ap_label28.modulate = Color("69d9ff") if int(decision.get("ap", 1)) == 1 else Color("ffd05a")
 	ap_label28.position = Vector3(destination.x, preload("res://scripts/shot.gd").elevation(game.mission, destination) * 0.7 + 0.9, destination.y)
 	if game.mission.phase == "player" and not game.playing_enemy_events:
-		var move: Dictionary = preload("res://scripts/input_controls.gd").move_preview(game.mission, actor, destination)
-		route_markers_current24 = first_threat_markers36(move)
+		var danger: Dictionary = decision.get("first_danger", {})
+		route_markers_current24 = first_threat_markers36({"first_danger_tile":danger.get("tile", Vector2i(-1, -1))})
 	_refresh_hover24()
 	# Keep the preview tile under the finger for the confirming tap on phones.
 	if game.preview_tile == destination and not preload("res://scripts/phone_layout.gd").narrow(Vector2i(game.get_viewport().get_visible_rect().size)) and game.has_method("preview_route24"):

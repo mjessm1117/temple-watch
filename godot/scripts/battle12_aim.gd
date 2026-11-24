@@ -2,6 +2,7 @@ extends RefCounted
 ## Shared aim strip for desktop and landscape phones.
 const InputControls = preload("res://scripts/input_controls.gd")
 const Shot = preload("res://scripts/shot.gd")
+const Targeting39 = preload("res://scripts/combat_targeting.gd")
 var g
 var panel: PanelContainer
 var targets: HBoxContainer
@@ -183,7 +184,9 @@ func refresh() -> void:
 		lighting.reset()
 		g.cam.end_preview()
 		return
-	for child in targets.get_children(): child.queue_free()
+	for child in targets.get_children():
+		targets.remove_child(child)
+		child.queue_free()
 	var options: Array[Dictionary] = InputControls.valid_targets(g.mission, actor, g.action)
 	var selected_index := 0
 	for index in range(options.size()):
@@ -193,12 +196,18 @@ func refresh() -> void:
 		var enemy: Dictionary = options[(selected_index + offset) % options.size()]
 		var id: int = int(enemy.id)
 		var label := "◉" if phone else str(enemy.name)
-		if g.action in ["shoot", "strike"] and not portrait:
-			var info: Dictionary = Shot.calculate(g.mission, actor, enemy, g.action == "strike")
-			label += ("\n%d%% HIT" % int(info.hit))
-		var chip := _button(label, 104 if not phone else 52 if g.get_viewport().get_visible_rect().size.x < 600 else 62, func() -> void: g.target_id = id; g._frame_target(); g._show_shot())
+		var marked := false
+		if g.action in ["shoot", "strike"]:
+			var info: Dictionary = Shot.calculate(g.mission, actor, enemy, g.action == "strike", int(actor.get("leap_aim", 0)) if g.action == "strike" else 0)
+			marked = Targeting39.exposure_marker(info, g.action == "strike") != ""
+			label = Targeting39.target_chip(info, g.action == "strike") if phone else label + "\n" + Targeting39.target_chip(info, g.action == "strike")
+		var chip := _button(label, 104 if not phone else 80, func() -> void: g.target_id = id; g._frame_target(); g._show_shot())
+		chip.name = "TargetChip%d" % id
 		chip.tooltip_text = str(enemy.name)
-		chip.add_theme_color_override("font_color", Color("f6d28a") if id == g.target_id else Color("e3edf0"))
+		chip.add_theme_font_size_override("font_size", 12 if phone else 13)
+		chip.add_theme_color_override("font_color", Color("ffbd59") if marked else Color("f6d28a") if id == g.target_id else Color("e3edf0"))
+		if marked:
+			_style_action(chip, Color("3a2b18") if id == g.target_id else Color("20252b"), Color("ffbd59"))
 		targets.add_child(chip)
 	var target: Dictionary = g.mission.unit_by_id(g.target_id)
 	confirm.disabled = target.is_empty() or g.player_attack_pending
@@ -210,8 +219,9 @@ func refresh() -> void:
 	lighting.sync(actor, target)
 	summary.text = "%s  ·  HP %d/%d" % [str(target.name), int(target.hp), int(target.max_hp)]
 	if g.action in ["shoot", "strike"]:
-		var info: Dictionary = Shot.calculate(g.mission, actor, target, g.action == "strike")
+		var info: Dictionary = Shot.calculate(g.mission, actor, target, g.action == "strike", int(actor.get("leap_aim", 0)) if g.action == "strike" else 0)
 		var damage: Dictionary = Shot.damage_preview(actor, target)
+		confirm.disabled = confirm.disabled or not Targeting39.legal_shot(info)
 		confirm.text = ("SHOOT" if g.action == "shoot" else "STRIKE") if phone else "%s · %d%% HIT\n%d–%d DMG" % ["FIRE" if g.action == "shoot" else "STRIKE", int(info.hit), int(damage.normal[0]), int(damage.normal[1])]
 		if phone and g.hud_controls.phone != null and g.get_viewport().get_visible_rect().size.y > g.get_viewport().get_visible_rect().size.x:
 			var cover_icon := "◼ " if int(info.cover) >= 40 else "◩ " if int(info.cover) >= 20 else ""
@@ -221,7 +231,7 @@ func refresh() -> void:
 				title.text = cover_icon + plain
 		if phone:
 			odds.text = "%d%% HIT" % int(info.hit)
-			odds_detail.text = "%d%% CRIT · %d–%d DMG" % [int(info.crit), int(damage.normal[0]), int(damage.normal[1])]
+			odds_detail.text = "NORMAL %d–%d · CRIT %d–%d" % [int(damage.normal[0]), int(damage.normal[1]), int(damage.critical[0]), int(damage.critical[1])]
 	else:
 		confirm.text = "CONFIRM" if phone else "CONFIRM\n%s" % str(g.mission.abilities.get(g.action, {}).get("name", g.action)).to_upper()
 	var chain: Dictionary = g.mission.abilities.get(g.action, {}).get("chain", {})
@@ -235,6 +245,19 @@ func refresh() -> void:
 	if not marks.is_empty() and not phone: confirm.text += "  " + " ".join(marks)
 	if not phone: confirm.modulate = Color("b2ffc1") if ready else Color.WHITE
 	if phone and portrait: _restore_phone_action.call_deferred()
+	if phone and not portrait: _layout_landscape39.call_deferred()
+
+func _layout_landscape39() -> void:
+	if not is_instance_valid(panel) or not panel.visible: return
+	var safe := preload("res://scripts/phone_layout.gd").safe_margins(panel.get_parent_control().size)
+	# Two 80-point chips plus 44-point arrows; the card already has full odds.
+	details.hide(); aim_momentum.hide()
+	target_row.offset_left = -280 - safe.z; target_row.offset_right = -12 - safe.z
+	target_row.offset_top = 64 + safe.y; target_row.offset_bottom = 118 + safe.y
+	panel.offset_left = -368 - safe.z; panel.offset_right = -12 - safe.z
+	panel.offset_top = -62 - safe.w; panel.offset_bottom = -4 - safe.w
+	odds.get_parent().custom_minimum_size.x = 148
+	odds_detail.add_theme_font_size_override("font_size", 12)
 
 func _restore_phone_action() -> void:
 	if is_instance_valid(confirm) and panel.visible and phone:

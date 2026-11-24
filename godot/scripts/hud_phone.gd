@@ -261,6 +261,7 @@ func setup(game, night_hud, root: Control, top: Control, left: Control, right: C
 	_relayout.call_deferred()
 func _relayout() -> void:
 	AbilityHUD.relayout(self)
+	_layout_readout39()
 
 func _button(title: String, action: Callable) -> Button:
 	var button := Button.new(); button.text = title; button.focus_mode = Control.FOCUS_NONE
@@ -294,34 +295,53 @@ func _refresh_odds() -> void:
 		odds_hit.add_theme_color_override("font_color", Color("60b9ff") if int(move_preview.ap) == 1 else Color("ffd16a"))
 		var tactical: Dictionary = g.hud_controls.move_tactical27
 		var cue: Dictionary = preload("res://scripts/w29a_move_cue.gd").at(g.mission, actor, g.hud_controls.move_destination, tactical)
-		var danger: Vector2i = move_preview.get("first_danger_tile", Vector2i(-1, -1))
-		odds_badge.text = "DANGER · %d enemy sightline%s" % [int(move_preview.get("danger_sightlines", 0)), "" if int(move_preview.get("danger_sightlines", 0)) == 1 else "s"] if danger.x >= 0 else str(cue.label)
-		odds_badge.add_theme_color_override("font_color", Color("ef6a5d") if danger.x >= 0 or cue.flanked or cue.exposed else Color("e0bd78"))
-		odds_modifiers.text = "FIRST DANGER TILE %d,%d  ·  %s" % [danger.x, danger.y, str(cue.detail)] if danger.x >= 0 else str(cue.detail)
+		odds_badge.text = str(cue.label)
+		odds_badge.add_theme_color_override("font_color", Color("ffbd59") if cue.flanked or cue.exposed else Color("e0bd78"))
+		odds_modifiers.text = str(cue.detail)
 		feedback.refresh_odds()
 		odds_scroll.show(); feedback.details_button.hide()
+		_layout_readout39()
 		return
 	if not active:
 		feedback.refresh_odds()
 		return
 	var data: Dictionary = Targeting22.shot_breakdown(g.mission, actor, target, g.action == "strike", int(actor.get("leap_aim", 0)) if g.action == "strike" else 0)
 	var decision: Dictionary = Targeting22.decision_summary(data, str(target.name), g.action == "strike")
-	odds_title.text = str(decision.target).to_upper()
-	odds_hit.text = "%d%% HIT  ·  %d%% CRIT" % [int(decision.hit), int(data.get("crit", 0))]
+	var readout: Dictionary = Targeting22.shot_readout(data, actor, target, g.action == "strike")
+	odds_title.text = "%s → %s" % [str(actor.name), str(target.name)]
+	odds_hit.text = "%d%% FINAL HIT" % int(data.hit) if readout.legal else str(decision.badge)
 	odds_hit.add_theme_color_override("font_color", Color("f2d99a"))
-	odds_badge.text = "◆ " + str(decision.badge)
-	odds_badge.add_theme_color_override("font_color", Color("ef6a5d") if str(decision.badge) == "FLANKED" else Color("e0bd78"))
-	var cover_reason := "NO COVER" if int(data.get("cover", 0)) == 0 else "COVER -%d" % int(data.cover)
-	var height_delta := 0
-	for item in data.get("lines", []):
-		if str(item[0]) == "High ground": height_delta = int(item[1]); break
-	var height_reason := "HEIGHT %+d" % height_delta
-	var flank_reason := "FLANKED" if bool(data.get("flanked", false)) else "NO FLANK"
-	var reason_lines: Array[String] = [cover_reason, height_reason, flank_reason]
-	odds_modifiers.text = "  ·  ".join(reason_lines)
+	odds_badge.text = ("◆ " if readout.marker != "" else "") + str(decision.badge) + " · " + ("STRIKE" if g.action == "strike" else "WEAPON SHOT")
+	odds_badge.add_theme_color_override("font_color", Color("ffbd59") if readout.marker != "" else Color("e0bd78"))
+	odds_modifiers.text = str(readout.text) if readout.legal else "No legal shot from this position."
 	feedback.refresh_odds()
-	if overlay.size.y > overlay.size.x:
-		odds_scroll.show(); feedback.details_button.hide()
+	odds_scroll.show(); feedback.details_button.hide()
+	_layout_readout39()
+
+func _layout_readout39() -> void:
+	if not is_instance_valid(odds_plate) or not is_instance_valid(overlay): return
+	var area := overlay.size
+	if area.y > area.x or area.x < 700: return
+	# Keep the complete equation between the header and action row. The target
+	# chips occupy the right column; this panel occupies the left map margin.
+	var left := 144.0
+	var width := minf(348.0, area.x - left - 280.0 - 12.0)
+	var aiming: bool = g.action in ["shoot", "strike"]
+	var height := minf(244.0 if aiming else 188.0, area.y - 132.0)
+	preload("res://scripts/hud_phone_layout.gd").place(odds_plate, Rect2(left, 58, width, height))
+	odds_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	odds_title.custom_minimum_size.x = width - 20
+	odds_title.add_theme_font_size_override("font_size", 14)
+	odds_hit.add_theme_font_size_override("font_size", 22)
+	odds_badge.show()
+	odds_badge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	odds_badge.custom_minimum_size.x = width - 20
+	odds_scroll.custom_minimum_size = Vector2(width - 20, 126 if aiming else 70)
+	odds_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	odds_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	odds_modifiers.custom_minimum_size.x = width - 24
+	odds_modifiers.add_theme_font_size_override("font_size", 14)
+	feedback.details_button.hide()
 
 static func compact_names(names: Array) -> String:
 	var counts: Dictionary = {}

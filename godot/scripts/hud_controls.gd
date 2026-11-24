@@ -8,7 +8,7 @@ const Rules12 = preload("res://scripts/rules12_actions.gd")
 const Threat22 = preload("res://scripts/decision22_threat.gd")
 const ChainSignature = preload("res://scripts/w27d_ability_signature.gd")
 const W31ECard = preload("res://scripts/w31e_enemy_card.gd")
-const Read33 = preload("res://scripts/w33d_readability.gd")
+const Preview27 = preload("res://scripts/w27c_phone_preview.gd")
 const Objectives = preload("res://scripts/mission_objectives.gd")
 var g
 var techniques: HFlowContainer
@@ -125,19 +125,19 @@ func _refresh_highlights(force: bool = false) -> void:
 					var line: MeshInstance3D = g._box(g.hover_highlights, (here + next_at) * 0.5, Vector3(0.15, 0.06, here.distance_to(next_at) * 0.98), route_color)
 					line.look_at(next_at, Vector3.UP)
 					next = cursor
-				if preview.first_danger_tile.x >= 0: _border(g.hover_highlights, preview.first_danger_tile, Color("ff655a"), 0.24)
+				var first: Dictionary = decision.get("first_danger", {})
+				var danger_tile: Vector2i = first.get("tile", preview.first_danger_tile)
+				if danger_tile.x >= 0: _border(g.hover_highlights, danger_tile, Color("ff655a"), 0.24)
 				var cost_label := "1 action · 1 action remains" if int(preview.ap) == 1 and int(u.ap) == 2 else "1 action" if int(preview.ap) == 1 else "DASH: ends turn"
-				var first: Dictionary = decision.get("events", [])[0] if not decision.get("events", []).is_empty() else {}
-				var risk := "  ·  DANGER AT %s" % str(preview.first_danger_tile) if preview.first_danger_tile.x >= 0 else "  ·  %s AT %s" % [str(first.get("kind", "clear")).to_upper(), str(first.get("tile", ""))] if not first.is_empty() else "  ·  CLEAR ROUTE"
-				g.path_label.text = "%s  ·  %d tiles%s" % [cost_label, int(preview.tiles), risk]
-				g.path_label.add_theme_color_override("font_color", Color("ff746b") if preview.first_danger_tile.x >= 0 else Color("ffd16a") if not first.is_empty() else Color("91d6fa"))
+				var risk := Preview27.route_text(decision)
+				g.path_label.text = "%s  ·  %d tiles  ·  %s" % [cost_label, int(preview.tiles), "CLEAR ROUTE" if risk.is_empty() else risk]
+				g.path_label.add_theme_color_override("font_color", Color("ffd16a") if not risk.is_empty() else Color("91d6fa"))
 			else: g.path_label.text = ""
 		else: g.path_label.text = ""
 		var shields := "  •  COVER "
 		for entry in [["N", Vector2i.UP], ["E", Vector2i.RIGHT], ["S", Vector2i.DOWN], ["W", Vector2i.LEFT]]:
 			var value := Shot.cover(g.mission, shown, shown + entry[1] * 2)
 			shields += "%s%s " % [entry[0], "⬟" if value == 40 else "◐" if value == 20 else "○"]
-			if g.action == "move" and value > 0: _shield(g.hover_highlights, shown, entry[1], value == 40)
 		g.path_label.text += shields
 	_update_preview_card26(shown, u)
 	if phone != null and g.warning_label.text == "" and g.action == "move":
@@ -168,36 +168,21 @@ func _update_preview_card26(tile: Vector2i, actor: Dictionary) -> void:
 	var tactical: Dictionary = move_tactical27 if g.action == "move" and tile == move_destination else {}
 	var data: Dictionary = {}
 	var shields: Array[String] = []
-	if tactical.is_empty():
+	if tactical.is_empty() or tactical.get("path", []).is_empty():
 		data = preview26(tile, int(actor.id))
 		for entry in [["N", Vector2i.UP], ["E", Vector2i.RIGHT], ["S", Vector2i.DOWN], ["W", Vector2i.LEFT]]:
 			var cover := Shot.cover(g.mission, tile, tile + entry[1] * 2)
 			if cover > 0: shields.append("%s %s" % [entry[0], "FULL" if cover == 40 else "HALF"])
-	if tactical.is_empty() or tactical.get("path", []).is_empty():
 		preview_text26.text = "%d%% HIT  ·  SEEN BY %d\n%s" % [int(data.hit_pct_vs_nearest), int(data.seen_by), "  ".join(shields) if not shields.is_empty() else "NO COVER"]
 	else:
-		var first: Dictionary = tactical.events[0] if not tactical.events.is_empty() else {}
-		var event_line := "%s AT %s" % [str(first.get("kind", "clear")).to_upper(), str(first.get("tile", "destination"))] if not first.is_empty() else "CLEAR ROUTE"
-		if str(first.get("kind", "")) == "overwatch": event_line += " FROM %s" % str(first.get("source_name", first.get("source", "")))
-		preview_text26.text = "%s COVER  ·  HEIGHT %+d  ·  FLANK %+d\nSHOT %+d%%  ·  %s" % [("NO" if str(tactical.cover) == "none" else str(tactical.cover).to_upper()), int(tactical.height), int(tactical.flank), int(tactical.odds_delta), event_line]
+		preview_text26.text = Preview27.move_text(tactical)
 	if g.action == "move":
-		var fallback: Dictionary = Read33.fallback_threat(g.mission, actor, tile)
-		var threat: Dictionary = Read33.tile_threat(g.mission, tile, fallback)
-		var warning: String = Read33.warning_text(threat)
-		if warning != "": preview_text26.text += "\n" + warning
 		if Shot.elevation(g.mission, tile) == 2: preview_text26.text = "▲  " + preview_text26.text
 	var area: Vector2 = g.overlay.size
 	var portrait := area.y > area.x
 	preview_card26.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	preview_card26.position = Vector2(12, 190) if portrait else Vector2(maxf(8.0, area.x - 306.0), 50)
 	preview_card26.size = Vector2(300, 48)
-
-func _shield(parent: Node3D, tile: Vector2i, direction: Vector2i, full: bool) -> void:
-	var icon := MeshInstance3D.new()
-	icon.mesh = Read33.shield_mesh(full); icon.material_override = Read33.shield_material()
-	icon.position = Vector3(tile.x + direction.x * 0.30, Shot.elevation(g.mission, tile) * 0.7 + 0.86, tile.y + direction.y * 0.30)
-	parent.add_child(icon)
-
 
 func _label(text_value: String, size: int = 18) -> Label:
 	var label := Label.new()

@@ -61,16 +61,38 @@ static func _add_silhouette_part(vertices: Array[Vector3], colors: Array[Color],
 			vertices.append(Vector3(polygon[j].x * scale_value, -polygon[j].y * scale_value, 0))
 			colors.append(tint)
 
-static func cover_marks(m: RefCounted, tiles: Dictionary) -> Dictionary:
+static func cover_marks(m: RefCounted, tiles: Dictionary, destination: Vector2i = Vector2i(-1, -1)) -> Dictionary:
 	var result := {"full": [], "half": []}
+	var options: Array[Vector2i] = []
 	for tile in tiles:
-		var best := 0
+		if int(tiles[tile]) == 0 or tile == destination: continue
+		if destination.x >= 0 and destination.distance_squared_to(tile) > 2: continue
+		options.append(tile)
+	options.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		if destination.x >= 0:
+			var da := destination.distance_squared_to(a)
+			var db := destination.distance_squared_to(b)
+			if da != db: return da < db
+		return int(tiles[a]) < int(tiles[b])
+	)
+	# Keep a few nearby alternatives per cover tier. Destination sides are
+	# always shown, even when the tile has cover on several edges.
+	var nearby_limit := 2 if destination.x >= 0 else 3
+	for tile in options:
 		for direction in Shot.DIRS:
-			best = maxi(best, Shot.cover(m, tile, tile + direction * 2))
-		if best == 0: continue
-		var at := Vector3(tile.x, Shot.elevation(m, tile) * 0.7 + 0.50, tile.y)
-		result["full" if best == 40 else "half"].append(at)
+			var cover := Shot.cover(m, tile, tile + direction * 2)
+			if cover == 0: continue
+			var tier := "full" if cover >= 40 else "half"
+			if result[tier].size() < nearby_limit: result[tier].append(_shield_position(m, tile, direction))
+		if result.full.size() == nearby_limit and result.half.size() == nearby_limit: break
+	if tiles.has(destination) and int(tiles[destination]) > 0:
+		for direction in Shot.DIRS:
+			var cover := Shot.cover(m, destination, destination + direction * 2)
+			if cover > 0: result["full" if cover >= 40 else "half"].append(_shield_position(m, destination, direction))
 	return result
+
+static func _shield_position(m: RefCounted, tile: Vector2i, direction: Vector2i) -> Vector3:
+	return Vector3(tile.x + direction.x * 0.44, Shot.elevation(m, tile) * 0.7 + 0.58, tile.y + direction.y * 0.44)
 
 static func tile_threat(m: RefCounted, tile: Vector2i, fallback: Dictionary) -> Dictionary:
 	var data: Dictionary = m.w33b_tile_tactics(tile) if m.has_method("w33b_tile_tactics") else fallback
