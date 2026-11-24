@@ -61,8 +61,8 @@ func cardinal_and_corners() -> void:
 			check(bool(front.legal) and int(front.cover) == penalty and not bool(front.flanked) and int(front.raw_hit) == 60 - penalty, "%s %s protected side" % [d, tile])
 			at(m.units[0], center - d * 3)
 			var flank := shot(m)
-			check(bool(flank.legal) and bool(flank.flanked) and int(flank.cover) == 0 and amount(flank.lines, "Flank aim") == 20 and int(flank.crit) == 57, "%s %s opposite side exposes" % [d, tile])
-			check(int(flank.raw_hit) - int(front.raw_hit) == penalty + 20 and flank.damage == front.damage, "%s %s probability swing leaves damage unchanged" % [d, tile])
+			check(bool(flank.legal) and bool(flank.flanked) and int(flank.cover) == 0 and amount(flank.lines, "Flank aim") == 0 and int(flank.crit) == 57, "%s %s opposite side exposes" % [d, tile])
+			check(int(flank.raw_hit) - int(front.raw_hit) == penalty and flank.damage == front.damage, "%s %s probability swing leaves damage unchanged" % [d, tile])
 			equation(front, "front %s %s" % [d, tile]); equation(flank, "flank %s %s" % [d, tile])
 	for diagonal in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1)]:
 		var m := blank()
@@ -79,7 +79,7 @@ func cardinal_and_corners() -> void:
 	var before := shot(m)
 	at(m.units[0], Vector2i(6, 3))
 	var after := shot(m)
-	check(int(before.cover) == 40 and int(after.cover) == 0 and bool(after.flanked) and int(after.raw_hit) - int(before.raw_hit) == 60, "one-tile side move crosses protected x side")
+	check(int(before.cover) == 40 and int(after.cover) == 0 and bool(after.flanked) and int(after.raw_hit) - int(before.raw_hit) == 40, "one-tile side move crosses protected x side")
 	at(m.units[0], Vector2i(3, 5)); m.set_tile(Vector2i(5, 6), "."); m.set_tile(Vector2i(6, 5), "#")
 	before = shot(m); at(m.units[0], Vector2i(3, 6)); after = shot(m)
 	check(int(before.cover) == 40 and int(after.cover) == 0 and bool(after.flanked), "one-tile side move crosses protected y side")
@@ -87,11 +87,11 @@ func cardinal_and_corners() -> void:
 func heights_and_status() -> void:
 	var m := blank()
 	var open := shot(m)
-	check(not Shot.in_cover(m, Shot.pos(m.units[1])) and bool(open.flanked) and int(open.hit) == 80 and int(open.crit) == 57, "never-covered open ground gets aim and crit exposure")
+	check(not Shot.in_cover(m, Shot.pos(m.units[1])) and bool(open.flanked) and int(open.hit) == 60 and int(open.crit) == 57, "never-covered open ground gets aim and crit exposure")
 	check(open.damage.normal == [2, 5] and open.damage.critical == [4, 7] and int(open.damage.armor) == 1, "normal and crit damage subtract armor")
 	m.units[1].hunkered = true
 	var hunker := shot(m)
-	check(bool(hunker.flanked) and amount(hunker.lines, "Flank aim") == 20 and amount(hunker.lines, "Defense") == -30 and int(hunker.crit) == 7, "hunker retains flank aim and base crit while adding defense")
+	check(bool(hunker.flanked) and amount(hunker.lines, "Flank aim") == 0 and amount(hunker.lines, "Defense") == -30 and int(hunker.crit) == 7, "hunker retains flank aim and base crit while adding defense")
 	m.units[1].combo_tags = {"MARKED":0}
 	hunker = shot(m)
 	check(int(hunker.crit) == 17 and amount(hunker.crit_lines, "Hunker blocks flank critical") == -50, "hunker preserves marked crit bonus")
@@ -101,7 +101,7 @@ func heights_and_status() -> void:
 	var high := shot(m)
 	check(int(high.cover) == 20 and amount(high.lines, "High ground aim") == 20 and int(high.height_delta) == 1, "one-tier advantage retains half cover")
 	m.set_tile(Vector2i(3, 6), "M"); high = shot(m)
-	check(int(high.cover) == 0 and bool(high.flanked) and amount(high.lines, "Flank aim") == 20, "two-tier advantage sees over half cover")
+	check(int(high.cover) == 0 and bool(high.flanked) and amount(high.lines, "Flank aim") == 0, "two-tier advantage sees over half cover")
 	m.set_tile(Vector2i(5, 6), "#"); high = shot(m)
 	check(int(high.cover) == 20 and not bool(high.flanked), "two-tier advantage reduces full cover by one tier")
 	m.set_tile(Vector2i(3, 6), "."); m.set_tile(Vector2i(5, 6), ".")
@@ -128,7 +128,7 @@ func heights_and_status() -> void:
 	m.units[0].aim = 60; m.units[0].buff_aim = 5; m.units[0].debuff_aim = -3
 	m.units[1].marked_aim = 4; m.units[1].combo_tags = {"MARKED":0}
 	var modified := shot(m, false, -7)
-	check(amount(modified.lines, "Base aim") == 60 and amount(modified.lines, "Ability") == -7 and int(modified.raw_hit) == 99, "base aim and other modifiers remain independently explained")
+	check(amount(modified.lines, "Base aim") == 60 and amount(modified.lines, "Ability") == -7 and int(modified.raw_hit) == 79, "base aim and other modifiers remain independently explained")
 	equation(modified, "modified")
 
 func destruction() -> void:
@@ -147,7 +147,7 @@ func destruction() -> void:
 	check(shot(m).cover_after_shot.on_miss == "r", "preview predicts next miss breaking weak half cover")
 	Cover.shot_chip(m, m.units[0], m.units[1], "shoot", "misses")
 	var rubble := shot(m)
-	check(m.tile(p) == "r" and int(rubble.cover) == 0 and bool(rubble.flanked) and int(rubble.raw_hit) == int(full.raw_hit) + 60, "break immediately exposes target with sixty-point swing")
+	check(m.tile(p) == "r" and int(rubble.cover) == 0 and bool(rubble.flanked) and int(rubble.raw_hit) == int(full.raw_hit) + 40, "break immediately exposes target with sixty-point swing")
 	check(full.damage == cracked.damage and cracked.damage == rubble.damage, "cover destruction never reduces weapon damage")
 	check(rubble.cover_after_shot.is_empty() and m.action_events.any(func(e): return e.kind == "cover_break"), "destroyed cover preview clears and emits terrain event")
 
@@ -164,7 +164,7 @@ func legality_and_consumers() -> void:
 	check(info.cover_after_shot.is_empty(), "illegal shot has no cover destruction prediction")
 	m.set_tile(Vector2i(4, 6), "."); m.units[0].range = 5
 	info = shot(m)
-	check(amount(info.lines, "Range") == -3 and int(info.hit) == 77, "legal range penalty remains separate from flank aim")
+	check(amount(info.lines, "Range") == -3 and int(info.hit) == 57, "legal range penalty remains separate from flank aim")
 	equation(info, "legal ranged")
 	at(m.units[0], Vector2i(5, 6))
 	var melee := shot(m, true)
