@@ -132,8 +132,8 @@ static func run_checks(runner: SceneTree, assertion: Callable) -> void:
 	var protected: Dictionary = Shot.calculate(defense, defense.units[2], defense.units[1])
 	defense.units[0].x = 8; defense.units[0].y = 8
 	var unprotected: Dictionary = Shot.calculate(defense, defense.units[2], defense.units[1])
-	# At Normal enemy_aim=5, the trooper has 70 aim.
-	assertion.call(int(protected.hit) == 75 and int(unprotected.hit) == 90 and int(unprotected.raw_hit) - int(protected.raw_hit) == 15,
+	# At Normal enemy_aim=11, the trooper has 76 aim; no enemy flank bonus (player-only). Protected: 76-15=61.
+	assertion.call(int(protected.hit) == 61 and int(unprotected.hit) == 76 and int(unprotected.raw_hit) - int(protected.raw_hit) == 15,
 		"Defensive Line protects adjacent allies: got %d%% with protection and %d%% without" % [protected.hit, unprotected.hit])
 	var scout: RefCounted = arena("scout")
 	scout.units[2].hp = 1

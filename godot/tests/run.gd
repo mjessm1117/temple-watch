@@ -90,16 +90,6 @@ func _test_presentation_scene() -> void:
 
 func _test_aim() -> void:
 	var cases: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tests/aim_cases.json"))
-	# The shared fixtures contain legacy odds. W39 adds 20 aim for these legal, exposed shots.
-	var exposed_expected := {
-		"clear near": 90,
-		"clear far": 80,
-		"flank half": 90,
-		"higher shooter": 95,
-		"higher target": 90,
-		"high above cover": 95,
-		"defense": 75,
-	}
 	for c in cases:
 		var m = _blank()
 		for placement in c.tiles: m.set_tile(Vector2i(int(placement[0]), int(placement[1])), str(placement[2]))
@@ -107,7 +97,7 @@ func _test_aim() -> void:
 		var t: Dictionary = c.target.duplicate(true)
 		t.defense = int(c.defense)
 		var result: Dictionary = Shot.calculate(m, a, t, bool(c.melee))
-		var expected := int(exposed_expected.get(c.name, c.expected))
+		var expected := int(c.expected)
 		check(int(result.hit) == expected, "aim %s: got %d, expected %d" % [c.name, result.hit, expected])
 	print("aim: %d geometry and WotC height fixture cases" % cases.size())
 
