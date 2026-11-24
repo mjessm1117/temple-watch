@@ -3,6 +3,8 @@ class_name ShotRules
 
 # Direct port of public/js/rules.js: line, los/los0, coverVal, odds and graze band.
 const GRAZE: int = 10
+const FLANK_AIM: int = 20
+const FLANK_CRIT: int = 50
 const DIRS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 static func pos(u: Dictionary) -> Vector2i:
@@ -104,7 +106,17 @@ static func calculate(m: RefCounted, attacker: Dictionary, target: Dictionary, m
 	var a := pos(attacker)
 	var t := pos(target)
 	var height_delta: int = elevation(m, a) - elevation(m, t)
-	var lines: Array = [["Base aim", int(attacker.aim) + int(attacker.get("buff_aim", 0)) + int(attacker.get("debuff_aim", 0)) + int(target.get("marked_aim", 0))]]
+	# Resolve geometric legality before awarding exposure bonuses. Action costs,
+	# ammo and target eligibility remain the caller's responsibility.
+	var sight := melee or los(m, a, t)
+	if not sight and str(attacker.get("side", "")) == "player" and str(target.get("side", "")) == "enemy":
+		for ally in m.units:
+			if int(ally.get("hp", 0)) > 0 and "spotter" in ally.get("passives", []) and distance(pos(ally), t) <= 11.0 and los(m, pos(ally), t): sight = true; break
+	var range_ok := maxi(absi(a.x - t.x), absi(a.y - t.y)) <= 1 if melee else distance(a, t) <= float(attacker.range)
+	var legal := sight and range_ok
+	var lines: Array = [["Base aim", int(attacker.aim)]]
+	for item in [["Aim buff", int(attacker.get("buff_aim", 0))], ["Aim debuff", int(attacker.get("debuff_aim", 0))], ["Target marked aim", int(target.get("marked_aim", 0))]]:
+		if int(item[1]) != 0: lines.append(item)
 	if chains.has_tag(target, "MARKED"): lines.append(["Marked", 20])
 	if chains.has_tag(attacker, "INSPIRED"): lines.append(["Inspired", 15])
 	if chains.has_tag(attacker, "PINNED"): lines.append(["Pinned", -15])
@@ -122,6 +134,7 @@ static func calculate(m: RefCounted, attacker: Dictionary, target: Dictionary, m
 				aura = maxi(aura, int(ally.get("master_aura", 0)))
 		if aura > 0: lines.append(["Master aura", aura * 5])
 	var cv := 0
+	var flanked := false
 	if melee: lines.append(["Close quarters", 10])
 	else:
 		cv = cover(m, t, a)
@@ -129,6 +142,9 @@ static func calculate(m: RefCounted, attacker: Dictionary, target: Dictionary, m
 		# A two-level vantage sees over one tier of nearby cover.
 		if elevation(m, a) - elevation(m, t) >= 2: cv = maxi(0, cv - 20)
 		lines.append(["Full cover" if cv == 40 else "Half cover" if cv == 20 else "No cover", -cv])
+		# Open ground is just as exposed as an unprotected side of a cover object.
+		flanked = legal and cv == 0
+		if flanked: lines.append(["Flank aim", FLANK_AIM])
 		var d := distance(a, t)
 		var r := float(attacker.range)
 		lines.append(["Range", -roundi((d - r * 0.6) * 3) if d > r * 0.6 else 0])
@@ -149,15 +165,23 @@ static func calculate(m: RefCounted, attacker: Dictionary, target: Dictionary, m
 	var raw := 0
 	for item in lines: raw += int(item[1])
 	var hit := clampi(raw, 5, 95)
-	var flanked := not melee and in_cover(m, t) and cv == 0
-	if flanked: lines.append(["Flanking critical chance", 50])
-	if bool(target.get("hunkered", false)) and flanked: lines.append(["Hunker blocks flank critical", -50])
-	var crit := int(attacker.get("crit", 0)) + (50 if flanked and not bool(target.get("hunkered", false)) else 0) + (10 if chains.has_tag(target, "MARKED") else 0)
-	var sight := melee or los(m, a, t)
-	if not sight and str(attacker.get("side", "")) == "player" and str(target.get("side", "")) == "enemy":
-		for ally in m.units:
-			if int(ally.get("hp", 0)) > 0 and "spotter" in ally.get("passives", []) and distance(pos(ally), t) <= 11.0 and los(m, pos(ally), t): sight = true; break
-	return {"lines": lines, "hit": hit, "crit": crit, "graze": 0 if melee else min(GRAZE, 100 - hit), "cover": cv, "flanked": flanked, "height_delta":height_delta, "cover_after_shot":{} if melee else preload("res://scripts/w29c_cover.gd").preview(m,attacker,t), "los": sight, "range_ok": melee or distance(a, t) <= float(attacker.range)}
+	var crit_lines: Array = [["Base crit", int(attacker.get("crit", 0))]]
+	if flanked: crit_lines.append(["Flanking critical chance", FLANK_CRIT])
+	if bool(target.get("hunkered", false)) and flanked: crit_lines.append(["Hunker blocks flank critical", -FLANK_CRIT])
+	if chains.has_tag(target, "MARKED"): crit_lines.append(["Marked critical chance", 10])
+	var raw_crit := 0
+	for item in crit_lines: raw_crit += int(item[1])
+	# `lines` remains a compatibility alias, now containing hit modifiers only.
+	# Damage endpoints are weapon rolls after armor, before conditional effects.
+	return {
+		"lines": lines, "hit_lines": lines, "raw_hit": raw, "hit": hit,
+		"crit_lines": crit_lines, "raw_crit": raw_crit, "crit": clampi(raw_crit, 0, 100),
+		"damage": damage_preview(attacker, target),
+		"graze": 0 if melee else min(GRAZE, 100 - hit), "cover": cv,
+		"flanked": flanked, "height_delta": height_delta,
+		"cover_after_shot": {} if melee or not legal else preload("res://scripts/w29c_cover.gd").preview(m, attacker, t),
+		"los": sight, "range_ok": range_ok, "legal": legal,
+	}
 
 static func trace(m: RefCounted, a: Vector2i, b: Vector2i) -> Dictionary:
 	if _ledge_blind(m, a, b): return {"clear":false, "origin":a, "end":b, "blocker":b}

@@ -20,8 +20,10 @@ static func read(m: RefCounted, tile: Vector2i) -> Dictionary:
 			if bool(enemy.get("overwatch", false)) and bool(info.los) and bool(info.range_ok): overwatch_threat = true
 	# An empty preview tile is evaluated against enemy Overwatch for the player lane.
 	if occupants.is_empty():
+		var probe := {"x": tile.x, "y": tile.y, "side": "player", "hp": 1, "max_hp": 1}
 		for enemy in m.living("enemy"):
-			if Shot.distance(Shot.pos(enemy), tile) > float(enemy.range) or not Shot.los(m, Shot.pos(enemy), tile): continue
-			if Shot.in_cover(m, tile) and Shot.cover(m, tile, Shot.pos(enemy)) == 0: flanked_by += 1
+			var info: Dictionary = Shot.calculate(m, enemy, probe)
+			if not bool(info.legal): continue
+			if bool(info.flanked): flanked_by += 1
 			if bool(enemy.get("overwatch", false)): overwatch_threat = true
 	return {"cover": cover, "height_tier": Shot.elevation(m, tile), "flanked_by": flanked_by, "overwatch_threat": overwatch_threat, "destructible": m._destructible(tile)}
