@@ -10,7 +10,6 @@ static func play(game: Node3D) -> void:
 	game.mission.presentation_active = true
 	game.cam.skip_requested = false
 	game.cam.fast_forward_w34c = false
-	if game.has_meta("w34c_drama_started_ms"): game.remove_meta("w34c_drama_started_ms")
 	var prior_handoff: Variant = game.phase_banner.get_meta("handoff_tween") if game.phase_banner.has_meta("handoff_tween") else null
 	if prior_handoff is Tween and prior_handoff.is_running(): prior_handoff.kill()
 	game.phase_banner.text = "ENEMY ACTIVITY  •  TAP TO SPEED UP"
@@ -51,8 +50,6 @@ static func play(game: Node3D) -> void:
 		await Presentation.drain(game)
 		# Important events finish before the next decision; quiet travel may overlap.
 	Presentation.release_quiet_w34c(game)
-	if game.has_meta("w34c_drama_started_ms"):
-		await game.cam.hold_drama_until_w34c(int(game.get_meta("w34c_drama_started_ms")))
 	game.mission.defer_resolution = false
 	Round.finish(game.mission)
 	await Presentation.drain(game)
@@ -61,6 +58,7 @@ static func play(game: Node3D) -> void:
 	game.mission.presentation_active = false
 	Events.emit(game, "enemy_turn_end", {}, game.pivot)
 	game.phase_banner.visible = game.mission.result == ""
+	var refreshed := false
 	if game.mission.result == "":
 		Events.music(game, "contact")
 		Events.emit(game, "player_turn_start", {}, game.pivot)
@@ -69,6 +67,9 @@ static func play(game: Node3D) -> void:
 		var handoff := game.create_tween(); handoff.tween_interval(1.0); handoff.tween_property(game.phase_banner, "modulate:a", 0.0, 0.25); handoff.tween_callback(func() -> void: game.phase_banner.visible = false)
 		game.phase_banner.set_meta("handoff_tween", handoff)
 		var next_id: int = preload("res://scripts/input_controls.gd").next_squad(game.mission, game.selected_id, 1, true)
-		if next_id >= 0: game.selected_id = -1; game._select(next_id)
-	game._refresh()
+		if next_id >= 0:
+			game.selected_id = -1
+			game._select(next_id) # Selection already rebuilds figures, HUD and reach.
+			refreshed = true
+	if not refreshed: game._refresh()
 	game.get_node("/root/CampaignFlow").battle_beat(game)

@@ -17,7 +17,7 @@ static func drain(game: Node3D) -> void:
 	decorate(game)
 	while not game.mission.action_events.is_empty():
 		var event: Dictionary = game.mission.action_events.pop_front()
-		if str(event.kind) != "move": await flush_quiet(game)
+		if str(event.kind) != "move": await flush_for_event(game, event)
 		await show_event(game, event)
 	decorate(game)
 	if not game.presentation_routes.is_empty(): await flush_quiet(game)
@@ -37,15 +37,24 @@ static func drain(game: Node3D) -> void:
 	game.presentation_route_meta24.clear()
 	Trail31.clear_trail_ghosts(game.get_tree())
 
-static func flush_quiet(game: Node3D) -> void:
-	for view in game.quiet_motions:
+static func flush_for_event(game: Node3D, event: Dictionary) -> void:
+	# Only participants must arrive before resolution. Unrelated committed moves
+	# continue underneath the shot instead of serially delaying every actor.
+	if not game.playing_enemy_events:
+		await flush_quiet(game)
+		return
+	await flush_quiet(game, [int(event.get("actor", -1)), int(event.get("target", -1))])
+
+static func flush_quiet(game: Node3D, participants: Array = []) -> void:
+	for view in game.quiet_motions.duplicate():
 		if not is_instance_valid(view): continue
+		if not participants.is_empty() and not participants.has(view.unit_id): continue
 		while view.motion != null and view.motion.is_running() and not game.cam.skip_requested and not game.cam.fast_forward_w34c:
 			await game.get_tree().process_frame
 		if view.motion != null and view.motion.is_running(): view.motion.kill()
 		if game.quiet_targets.has(view.unit_id): view.position = game.quiet_targets[view.unit_id]
-	game.quiet_motions.clear()
-	game.quiet_targets.clear()
+		game.quiet_motions.erase(view)
+		game.quiet_targets.erase(view.unit_id)
 
 static func release_quiet_w34c(game: Node3D) -> void:
 	# The mission has committed these destinations. Let their visual tails finish
@@ -62,7 +71,7 @@ static func release_quiet_w34c(game: Node3D) -> void:
 
 static func play(game: Node3D, events: Array[Dictionary], _sequence: int) -> void:
 	for event in events:
-		if str(event.kind) != "move": await flush_quiet(game)
+		if str(event.kind) != "move": await flush_for_event(game, event)
 		await show_event(game, event)
 	await flush_quiet(game)
 
@@ -89,10 +98,6 @@ static func show_event(game: Node3D, event: Dictionary) -> void:
 		if reason == "" and game.mission.has_method("intent_reason24"): reason = str(game.mission.call("intent_reason24", event))
 		if reason != "": game.phase_banner.text = reason; game.phase_banner.visible = true
 		var card: PanelContainer = W31ECard.current(game)
-		if card != null and int(card.get_meta("actor_id", -1)) != actor_id and game.has_meta("w34c_drama_started_ms"):
-			await game.cam.hold_drama_until_w34c(int(game.get_meta("w34c_drama_started_ms")))
-		if kind in ["intent", "attack", "push", "objective_attack", "vip_attack"]:
-			game.set_meta("w34c_drama_started_ms", Time.get_ticks_msec())
 		if not game.cam.skip_requested and (card == null or int(card.get_meta("actor_id", -1)) != actor_id):
 			var unit: Dictionary = game.mission.unit_by_id(actor_id)
 			if int(unit.get("hp", 0)) > 0:
@@ -263,13 +268,11 @@ static func impact(game: Node3D, event: Dictionary) -> void:
 	# The bolt owns the missed-path impact; D35's event now owns its dodge/puff.
 	if damage > 0 or mode == "push": FeelBeats24.impact(game, event, from, to, victim)
 	else: FeelBeats24.clutch(game, event, to)
-	if game.playing_enemy_events: W31ECard.result(game, int(event.actor), "KILL" if bool(event.get("killed", false)) else "HIT" if damage > 0 else "MISS" if mode != "push" else "PUSH")
+	if game.playing_enemy_events: W31ECard.result(game, int(event.actor), Feedback38.result_kind(event))
 	Feedback38.show_result(game, event, to)
+	var result_started := Time.get_ticks_msec()
 	if game.playing_enemy_events:
 		game.cam.trace.append("result_visible_%d" % int(event.actor))
-		if Time.get_ticks_msec() - int(game.get_meta("w34c_drama_started_ms", Time.get_ticks_msec())) >= 800:
-			await game.get_tree().process_frame
-		game.cam.trace.append("result_held_%d" % int(event.actor))
 	if int(event.get("armor_lost", 0)) > 0: game.fx.float_text(to + Vector3.UP * 0.15, "SHRED -%d" % int(event.armor_lost), Color("f0c68b"))
 	if victim != null:
 		if mode == "push": victim.stagger_to(_point(game.mission, event.destination))
@@ -281,12 +284,15 @@ static func impact(game: Node3D, event: Dictionary) -> void:
 				if victim.has_method("fall24"): victim.call("fall24", -1, to - from)
 				else: victim.fall()
 				game.views.erase(int(event.target))
-	if bool(event.get("killed", false)) and not game.cam.skip_requested: await game.cam.wait(float(kill_hold_ms) / 1000.0)
+	if bool(event.get("killed", false)) and not game.cam.skip_requested and not game.playing_enemy_events: await game.cam.wait(float(kill_hold_ms) / 1000.0)
 	if damage > 0: game.sound.play("hit")
 	if not game.cam.skip_requested and (outcome == "crits" or bool(event.killed)) and not bool(event.get("killcam_played", false)):
 		await game.cam.impact_beat(to)
 	if victim != null and not bool(event.killed): victim.set_status(game.mission.unit_by_id(int(event.target)))
 	if actor != null: actor.set_status(game.mission.unit_by_id(int(event.actor)))
+	if game.playing_enemy_events:
+		await game.cam.hold_result_w39(result_started, event)
+		game.cam.trace.append("result_held_%d" % int(event.actor))
 	game.cam.trace.append("impact_%d" % int(event.actor))
 	game._sync_terrain()
 	if not bool(event.get("killed", false)) and not game.playing_enemy_events: await game.cam.wait(0.10)

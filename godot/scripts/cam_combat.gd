@@ -184,6 +184,13 @@ func hold_drama_until_w34c(start_ms: int, seconds: float = EnemyTiming.MIN_DRAMA
 		if remaining <= 0.0: return
 		await g.get_tree().create_timer(remaining).timeout
 
+func hold_result_w39(start_ms: int, event: Dictionary) -> void:
+	# Re-evaluate after a tap, but never skip the outcome's wall-clock floor.
+	while is_instance_valid(g) and g.is_inside_tree():
+		var seconds := EnemyTiming.result_hold(event, fast_forward_w34c)
+		if Time.get_ticks_msec() - start_ms >= ceili(seconds * 1000.0): return
+		await g.get_tree().process_frame
+
 func preview(actor: Dictionary, target: Dictionary) -> void:
 	if g.player_attack_pending or g.playing_enemy_events: return
 	var actor_id := int(actor.id)
@@ -387,7 +394,7 @@ func impact_beat(point: Vector3) -> void:
 	if drag_serial == g.camera_drag_serial24: g.camera.fov = original_fov
 
 func frame(from: Vector3, to: Vector3, style: String = "shoot") -> void:
-	if g.playing_enemy_events and style in ["shoot", "strike"] and not g.cinematic and EnemyTiming.on_screen(g, from) and EnemyTiming.on_screen(g, to):
+	if g.playing_enemy_events and style in ["shoot", "strike", "reveal"] and not g.cinematic and EnemyTiming.on_screen(g, from) and EnemyTiming.on_screen(g, to):
 		trace.append("camera_already_visible")
 		return
 	if return_tween24 != null and return_tween24.is_running(): return_tween24.kill()
@@ -426,7 +433,7 @@ func frame(from: Vector3, to: Vector3, style: String = "shoot") -> void:
 	shoulder = preload("res://scripts/battle11_camera.gd").safe_position(g.mission, shoulder)
 	var initial_look: Vector3 = g.camera.position - g.camera.global_basis.z * 8.0
 	g.action_tween = g.create_tween().set_parallel(true).set_speed_scale(float(preload("res://scripts/campaign/strat_preferences.gd").get_value("speed")) * (RescueSettings.enemy_speed() if g.playing_enemy_events else 1.0))
-	var duration := 0.05 if g.playing_enemy_events and Time.get_ticks_msec() / 1000.0 - last_frame_at < 1.0 else 0.10 if g.playing_enemy_events else PLAYER_SHOT_BLEND if style in ["shoot", "strike"] else BLEND
+	var duration := 0.0 if g.playing_enemy_events and fast_forward_w34c else 0.05 if g.playing_enemy_events and Time.get_ticks_msec() / 1000.0 - last_frame_at < 1.0 else 0.10 if g.playing_enemy_events else PLAYER_SHOT_BLEND if style in ["shoot", "strike"] else BLEND
 	last_frame_at = Time.get_ticks_msec() / 1000.0
 	g.action_tween.tween_property(g.camera, "position", shoulder, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	g.action_tween.tween_method(func(value: Vector3): g.camera.look_at(value, Vector3.UP), initial_look, look, duration)
@@ -460,7 +467,7 @@ func finish(target_pivot: Vector3 = Vector3.INF) -> void:
 	g.camera.transform = start
 	g.camera.fov = start_fov
 	g.camera.v_offset = start_offset
-	var duration := 0.0 if skip_requested else RETURN_BLEND24
+	var duration := 0.0 if skip_requested else (0.06 if fast_forward_w34c else 0.12) if g.playing_enemy_events else RETURN_BLEND24
 	if duration <= 0.0:
 		g.camera.transform = goal; g.camera.fov = goal_fov; g.camera.v_offset = TACTICAL_V_OFFSET; g.cinematic = false
 		return

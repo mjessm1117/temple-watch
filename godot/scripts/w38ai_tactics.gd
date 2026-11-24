@@ -5,6 +5,18 @@ const Threat = preload("res://scripts/w24_threat_route.gd")
 const Chains = preload("res://scripts/ability_chains.gd")
 const BAIT_SURVIVAL := 0.60
 
+# All flank consumers use the shot contract, including its legal-shot gates.
+# Geometry and cover exceptions belong to Shot, never an AI-only side heuristic.
+static func legal_flank(info: Dictionary) -> bool:
+	return bool(info.get("los", false)) and bool(info.get("range_ok", false)) and bool(info.get("flanked", false))
+
+static func incoming_flank(m: RefCounted, e: Dictionary, q: Vector2i) -> bool:
+	var probe := e.duplicate(); probe.x = q.x; probe.y = q.y
+	for p in m.living("player"):
+		if float(p.range) < 2.0 or Shot.distance(Shot.pos(p), q) > float(p.range) or not credible(m, p, q): continue
+		if legal_flank(Shot.calculate(m, p, probe)): return true
+	return false
+
 static func marked(p: Dictionary) -> bool:
 	return bool(p.get("marked", false)) or int(p.get("marked_aim", 0)) > 0 or Chains.has_tag(p, "MARKED")
 

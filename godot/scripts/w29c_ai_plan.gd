@@ -46,11 +46,12 @@ static func flank_destination(m: RefCounted, e: Dictionary, target: Dictionary, 
 	var best := origin
 	var best_score := -9999.0
 	for q in reach.costs:
-		if q == origin: continue
+		if q == origin or float(risks.get(q, {}).get("worst", 0.0)) >= float(e.hp): continue
 		var probe := e.duplicate(); probe.x = q.x; probe.y = q.y
 		var info: Dictionary = Shot.calculate(m,probe,target)
-		if require_flank and (not bool(info.flanked) or not bool(info.los) or not bool(info.range_ok)): continue
-		var score := float(info.hit) * 0.35 + (28.0 if bool(info.flanked) else 0.0)
+		var legal_flank := Tactics.legal_flank(info)
+		if require_flank and not legal_flank: continue
+		var score := float(info.hit) * 0.35 + (28.0 if legal_flank else 0.0)
 		score += float(Shot.cover(m,q,Shot.pos(target))) * 0.3
 		score -= Shot.distance(q,Shot.pos(target)) * 1.2
 		score -= Tactics.penalty(risks, q)

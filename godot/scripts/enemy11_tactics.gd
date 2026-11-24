@@ -1,5 +1,6 @@
 extends RefCounted
 const Shot = preload("res://scripts/shot.gd")
+const Tactics = preload("res://scripts/w38ai_tactics.gd")
 
 static func hidden(m: RefCounted, e: Dictionary) -> bool:
 	if str(e.get("kind","")) != "assassin11" or bool(e.get("revealed11",false)): return false
@@ -91,10 +92,15 @@ static func cardinal(delta: Vector2i) -> Vector2i:
 
 static func flank(m: RefCounted, e: Dictionary, target: Dictionary) -> Vector2i:
 	var reach: Dictionary = m.reach_tiles(e, 1); var best := Shot.pos(e); var score := -INF
+	var risks := Tactics.route_risks(m, e, reach)
 	for p in reach.costs:
+		if float(risks.get(p, {}).get("worst", 0.0)) >= float(e.hp): continue
 		var d := Shot.distance(p,Shot.pos(target))
-		var side: int = absi(p.x-int(target.x)) if absi(int(e.y)-int(target.y)) > absi(int(e.x)-int(target.x)) else absi(p.y-int(target.y))
-		var value := -d*3.0 + float(side)*1.2
+		var probe := e.duplicate(); probe.x = p.x; probe.y = p.y
+		# Strike itself ignores cover; use the canonical ranged side geometry to
+		# choose an approach, without inventing a melee critical/aim bonus.
+		var info := Shot.calculate(m, probe, target)
+		var value := -d*3.0 + (12.0 if Tactics.legal_flank(info) else 0.0) - Tactics.penalty(risks, p)
 		if d <= 1.5: value += 25
 		if value > score: score = value; best = p
 	return best

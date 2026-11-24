@@ -27,11 +27,11 @@ static func choose_target(m: RefCounted, e: Dictionary, fired: Dictionary = {}) 
 		var melee := is_melee(e)
 		if melee and max(abs(int(e.x) - int(p.x)), abs(int(e.y) - int(p.y))) > 1: continue
 		var info: Dictionary = Shot.calculate(m, e, p, melee)
-		if not bool(info.range_ok): continue
+		if not bool(info.los) or not bool(info.range_ok): continue
 		var score := float(info.hit)
 		if bool(p.get("taunt", false)) and Shot.distance(Shot.pos(e), Shot.pos(p)) <= 8.0: score += 60.0
 		if int(p.hp) <= int(e.damage[1]): score += 18.0
-		if bool(info.flanked): score += 12.0
+		if Tactics38.legal_flank(info): score += 12.0
 		if melee and str(p.class_name) in ["Guardian", "Consular"]: score += 30.0
 		if str(p.class_name) in ["Medic", "Consular"] and int(p.get("medpacs", 0)) > 0: score += 8.0
 		# Keep pressure on an exposed target for a pair; retain the repeat-fire brake.
@@ -65,12 +65,18 @@ static func destination_score(m: RefCounted, e: Dictionary, q: Vector2i, retreat
 		if not Shot.los(m, pp, q): continue
 		var cv := Shot.cover(m, q, pp)
 		cover_score += float(cv) * (0.24 if melee else 0.42)
-		if bool(m.modern) and Shot.in_cover(m, q) and cv == 0 and d <= float(p.range): danger += 16.0
+		# A current legal flank cannot originate beyond the player's shot range.
+		# Avoid full shot breakdowns for distant approach tiles (the W38 safety
+		# planner still evaluates move-then-fire threats separately).
+		if bool(m.modern) and d <= float(p.range) and Tactics38.credible(m, p, q):
+			var defender := e.duplicate(); defender.x = q.x; defender.y = q.y
+			if Tactics38.legal_flank(Shot.calculate(m, p, defender)): danger += 16.0
 		if not melee and d <= float(e.range) and Shot.los(m, q, pp):
 			var probe := e.duplicate()
 			probe.x = q.x; probe.y = q.y
 			var info: Dictionary = Shot.calculate(m, probe, p)
-			attack_score = max(attack_score, float(info.hit) * 0.27 + (22.0 if bool(info.flanked) and bool(m.modern) else 11.0 if bool(info.flanked) else 0.0))
+			if bool(info.los) and bool(info.range_ok):
+				attack_score = max(attack_score, float(info.hit) * 0.27 + (22.0 if Tactics38.legal_flank(info) and bool(m.modern) else 11.0 if Tactics38.legal_flank(info) else 0.0))
 	var distance_score: float = -abs(nearest - ideal) * (6.5 if melee else 2.0)
 	if melee and jedi_nearest < 999.0: distance_score = -jedi_nearest * 7.5
 	if retreat: distance_score = nearest * 4.0
@@ -90,7 +96,7 @@ static func choose_destination(m: RefCounted, e: Dictionary, budget: int = -1, r
 	var best: Vector2i = Shot.pos(e)
 	var best_score := Tactics38.safety(m, e, best) if retreat else destination_score(m, e, best)
 	for q in reach.costs:
-		if retreat and float(risks.get(q, {}).get("worst", 0.0)) >= float(e.hp): continue
+		if float(risks.get(q, {}).get("worst", 0.0)) >= float(e.hp): continue
 		var score := Tactics38.safety(m, e, q) if retreat else destination_score(m, e, q)
 		score -= Tactics38.penalty(risks, q)
 		if retreat: score -= Shot.distance(Shot.pos(e), q) * 0.2
@@ -144,34 +150,34 @@ static func _shot24(m: RefCounted, e: Dictionary, target: Dictionary, mode: Stri
 	var first: int = m.action_events.size()
 	var ok: bool = m.shot(int(e.id), int(target.id), mode)
 	if ok:
-		var reason := "Flanking" if bool(info.get("flanked", false)) else "Holding cover" if Shot.cover(m, Shot.pos(e), Shot.pos(target)) > 0 else "Threat in sight"
+		var reason := "Flanking" if Tactics38.legal_flank(info) else "Holding cover" if Shot.cover(m, Shot.pos(e), Shot.pos(target)) > 0 else "Threat in sight"
 		_reason24(m, first, e, reason)
 	return ok
 
-static func _move24(m: RefCounted, e: Dictionary, destination: Vector2i, reason: String) -> bool:
+static func _move24(m: RefCounted, e: Dictionary, destination: Vector2i, reason: String, planned_target: Dictionary = {}, fired: Dictionary = {}) -> bool:
 	var first: int = m.action_events.size()
 	var ok: bool = m.move(int(e.id), destination)
 	if ok:
-		for target in m.living("player"):
-			var info: Dictionary = Shot.calculate(m, e, target)
-			if not bool(info.los) or not bool(info.range_ok) or not bool(info.flanked): continue
-			for i in range(first, m.action_events.size()):
-				if int(m.action_events[i].get("actor", -1)) == int(e.id) and str(m.action_events[i].get("kind", "")) == "move":
-					m.action_events[i].target = int(target.id)
-					m.action_events[i].flanked = true
-			break
+		# Metadata must describe the same target the following shot will choose,
+		# not the first flankable player in unit order.
+		var target := planned_target if not planned_target.is_empty() else choose_target(m, e, fired)
+		if not target.is_empty():
+			var info: Dictionary = Shot.calculate(m, e, target, is_melee(e))
+			if Tactics38.legal_flank(info):
+				for i in range(first, m.action_events.size()):
+					if int(m.action_events[i].get("actor", -1)) == int(e.id) and str(m.action_events[i].get("kind", "")) == "move":
+						m.action_events[i].target = int(target.id)
+						m.action_events[i].flanked = true
 		_reason24(m, first, e, reason)
 	return ok
 
-static func _position_reason(m: RefCounted, e: Dictionary, destination: Vector2i) -> String:
+static func _position_reason(m: RefCounted, e: Dictionary, destination: Vector2i, fired: Dictionary = {}) -> String:
 	var probe := e.duplicate()
 	probe.x = destination.x; probe.y = destination.y
-	for target in m.living("player"):
-		var info: Dictionary = Shot.calculate(m, probe, target)
-		if bool(info.los) and bool(info.range_ok) and bool(info.flanked): return "Flank route"
+	var target := choose_target(m, probe, fired)
+	if not target.is_empty() and Tactics38.legal_flank(Shot.calculate(m, probe, target, is_melee(e))): return "Flank route"
 	if Shot.elevation(m, destination) > Shot.elevation(m, Shot.pos(e)): return "Taking high ground"
-	for target in m.living("player"):
-		if Shot.in_cover(m, Shot.pos(e)) and Shot.cover(m, Shot.pos(e), Shot.pos(target)) == 0 and Shot.cover(m, destination, Shot.pos(target)) > 0: return "Escaping flank"
+	if Tactics38.incoming_flank(m, e, Shot.pos(e)) and not Tactics38.incoming_flank(m, e, destination): return "Escaping flank"
 	return "Better position"
 
 static func _flank_route(m: RefCounted, e: Dictionary, target: Dictionary) -> Vector2i:
@@ -181,11 +187,11 @@ static func _flank_route(m: RefCounted, e: Dictionary, target: Dictionary) -> Ve
 	var reach: Dictionary = m.paths(e, int(e.mob))
 	var risks := Tactics38.route_risks(m, e, reach)
 	for q in reach.costs:
-		if q == origin: continue
+		if q == origin or float(risks.get(q, {}).get("worst", 0.0)) >= float(e.hp): continue
 		var probe := e.duplicate()
 		probe.x = q.x; probe.y = q.y
 		var info: Dictionary = Shot.calculate(m, probe, target)
-		if not bool(info.los) or not bool(info.range_ok) or not bool(info.flanked): continue
+		if not Tactics38.legal_flank(info): continue
 		var value := destination_score(m, e, q) - Tactics38.penalty(risks, q)
 		if value > score: score = value; best = q
 	return best
@@ -242,6 +248,17 @@ static func act(m: RefCounted, e: Dictionary, fired: Dictionary) -> void:
 					_reason24(m, first, e, "Target in cover")
 					e.pushed = true
 					return
+	# Leave compromised cover while keeping one AP to answer. Open-ground
+	# approachers retain their role; a geometric/out-of-range threat is not enough.
+	if bool(m.modern) and not is_melee(e) and not bool(e.get("disarmed", false)) and int(e.ap) >= 2 and Shot.in_cover(m, Shot.pos(e)) and Tactics38.incoming_flank(m, e, Shot.pos(e)):
+		var safe := choose_destination(m, e, int(e.mob), true)
+		var safe_probe := e.duplicate(); safe_probe.x = safe.x; safe_probe.y = safe.y
+		var answer := choose_target(m, safe_probe, fired)
+		if not answer.is_empty() and safe != Shot.pos(e) and not Tactics38.incoming_flank(m, e, safe) and Tactics38.safety(m, e, safe) > Tactics38.safety(m, e, Shot.pos(e)) + 8.0:
+			if _move24(m, e, safe, "Escaping flank", answer, fired):
+				if int(e.hp) > 0 and int(e.ap) > 0 and _shot24(m, e, answer, "shoot", Shot.calculate(m, e, answer)):
+					fired[int(answer.id)] = int(fired.get(int(answer.id), 0)) + 1
+				return
 	var target := choose_target(m, e, fired)
 	var focus_opportunity := not target.is_empty() and Tactics38.focus_target(e, target, int(Shot.calculate(m, e, target, is_melee(e)).cover))
 	# A pair's setup should not postpone a clear vulnerable/high-threat shot.
@@ -254,7 +271,7 @@ static func act(m: RefCounted, e: Dictionary, fired: Dictionary) -> void:
 					ally.w38_flank = {"turn":m.turn, "target":setup29.target, "watcher":setup29.watcher}
 				return
 		elif setup29.role == "exploit":
-			if _move24(m, e, setup29.destination, "Flanking after Overwatch"):
+			if _move24(m, e, setup29.destination, "Flanking after Overwatch", {}, fired):
 				if int(e.hp) <= 0: return
 				var exposed := choose_target(m, e, fired)
 				if not exposed.is_empty() and _shot24(m, e, exposed, "shoot", Shot.calculate(m, e, exposed)):
@@ -279,7 +296,7 @@ static func act(m: RefCounted, e: Dictionary, fired: Dictionary) -> void:
 		var info: Dictionary = Shot.calculate(m, e, target, is_melee(e))
 		if bool(m.modern) and not is_melee(e) and int(e.ap) >= 2 and int(info.cover) > 0:
 			var flank := _flank_route(m, e, target)
-			if flank != Shot.pos(e) and _move24(m, e, flank, "Flank route"):
+			if flank != Shot.pos(e) and _move24(m, e, flank, "Flank route", target, fired):
 				info = Shot.calculate(m, e, target)
 				if _shot24(m, e, target, mode, info):
 					fired[int(target.id)] = int(fired.get(int(target.id), 0)) + 1
@@ -294,7 +311,7 @@ static func act(m: RefCounted, e: Dictionary, fired: Dictionary) -> void:
 			if dash != Shot.pos(e) and destination_score(m, e, dash) > destination_score(m, e, dest) + 0.01:
 				_move24(m, e, dash, _position_reason(m, e, dash))
 				return
-		if dest != Shot.pos(e): _move24(m, e, dest, _position_reason(m, e, dest))
+		if dest != Shot.pos(e): _move24(m, e, dest, _position_reason(m, e, dest, fired), {}, fired)
 	if int(e.hp) <= 0: return
 	if int(e.ap) >= 1 and not bool(e.get("disarmed", false)):
 		target = choose_target(m, e, fired)
