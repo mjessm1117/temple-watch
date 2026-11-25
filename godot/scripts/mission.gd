@@ -71,7 +71,9 @@ func _init(seed_value: int = 1, data_path: String = "res://data/rescue.json") ->
 			if _destructible(p): cover_hp[p] = 8 if tile(p) == "#" else 4
 	prisoner = spec.prisoner.duplicate(true)
 	prisoner["freed"] = false
-	for entry in spec.squad: _spawn(str(entry[0]), int(entry[1]), int(entry[2]), -1)
+	for entry in spec.squad:
+		_spawn(str(entry[0]), int(entry[1]), int(entry[2]), -1)
+		units.back().w40_deployed = true
 	for group_index in range(spec.groups.size()):
 		for entry in spec.groups[group_index]: _spawn(str(entry[0]), int(entry[1]), int(entry[2]), group_index)
 		for extra in range(int(difficulty.get("extra_per_group", 0))):
@@ -326,6 +328,8 @@ func shot(id: int, target_id: int, mode: String = "shoot") -> bool:
 	if melee and max(abs(int(a.x) - int(t.x)), abs(int(a.y) - int(t.y))) > 1: return false
 	var info: Dictionary = Shot.calculate(self, a, t, melee, int(a.get("leap_aim", 0)) if melee else 0)
 	if not bool(info.los) or not bool(info.range_ok): return false
+	# Explicit origin: abilities, reactions and helper shots cannot trigger backup.
+	info.w40_direct_shot = mode == "shoot" and str(a.side) == "player"
 	Rules12.spend(a, abilities[mode])
 	_apply_attack(a, t, info, mode)
 	if melee: a.leap_aim = 0
@@ -334,20 +338,22 @@ func shot(id: int, target_id: int, mode: String = "shoot") -> bool:
 	return true
 
 func _apply_attack(a: Dictionary, t: Dictionary, info: Dictionary, mode: String) -> void:
-	if str(a.side) == "player" and mode != "strike": _activate_opening_contact26("shot")
-	if modern and str(a.side) == "player": break_concealment("Attack")
+	var followup := bool(info.get("w40_followup", false))
+	var guaranteed := bool(info.get("w40_guaranteed_hit", false))
+	if not followup and str(a.side) == "player" and mode != "strike": _activate_opening_contact26("shot")
+	if not followup and modern and str(a.side) == "player": break_concealment("Attack")
 	var before_hp := int(t.hp)
 	var roll := rng.randf_range(0.0, 100.0)
 	var damage := 0
 	var outcome := "misses"
-	if roll < int(info.hit):
+	if guaranteed or roll < int(info.hit):
 		damage = rng.randi_range(int(a.damage[0]), int(a.damage[1]))
 		if rng.randf_range(0.0, 100.0) < int(info.crit): damage += 2; outcome = "crits"
 		else: outcome = "hits"
 	elif mode == "shoot" and roll < int(info.hit) + Shot.GRAZE:
 		damage = ceili(float(rng.randi_range(int(a.damage[0]), int(a.damage[1]))) / 2.0)
 		outcome = "grazes"
-	if damage > 0 and str(a.side) == "enemy" and str(t.side) == "player" and (str(t.get("class_name", "")) in ["Guardian", "Consular"] or bool(t.get("guard", false))):
+	if not guaranteed and damage > 0 and str(a.side) == "enemy" and str(t.side) == "player" and (str(t.get("class_name", "")) in ["Guardian", "Consular"] or bool(t.get("guard", false))):
 		var deflect_chance := int(t.get("guard_deflect", 0)) if bool(t.get("guard", false)) else int(t.get("deflect", 0))
 		if rng.randi_range(1, 100) <= deflect_chance:
 			damage = 0; outcome = "is deflected by"
@@ -357,6 +363,8 @@ func _apply_attack(a: Dictionary, t: Dictionary, info: Dictionary, mode: String)
 					if Shot.distance(Shot.pos(t), Shot.pos(e)) <= 6.0 and (weakest.is_empty() or int(e.hp) < int(weakest.hp)): weakest = e
 				if not weakest.is_empty(): apply_damage(weakest, 2, t)
 	if damage > 0:
+		# A one-shot support bonus affects this roll only, before normal armor.
+		damage += int(info.get("w40_damage_bonus", 0))
 		var armor: int = int(t.get("armor", 0))
 		damage = max(1, damage - armor)
 		apply_damage(t, damage, a)

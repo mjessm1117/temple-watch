@@ -778,12 +778,28 @@
   "backup": {
     "name": "Call Backup",
     "ap": 0,
-    "target": "enemy",
+    "target": "backup_helper",
     "effect": "backup",
     "range": "weapon",
-    "squad_once": true,
     "cost": 0,
-    "ends_turn": false
+    "ends_turn": false,
+    "description": "Select an ally, then take your ordinary shot. Helper: zero AP, one round, guaranteed hit; both actors need line of sight.",
+    "modes": {
+      "shoot": {
+        "label": "Follow-up shot \u00b7 1 round \u00b7 0 AP \u00b7 guaranteed hit",
+        "effect": "shot",
+        "ammo_cost": 1
+      },
+      "damage_boost": {
+        "label": "Officer support \u00b7 +1 shot damage \u00b7 0 AP (proposed)",
+        "effect": "damage_bonus",
+        "helper_classes": [
+          "officer"
+        ],
+        "ammo_cost": 0,
+        "damage_bonus": 1
+      }
+    }
   },
   "moSurge": {
     "name": "Momentum Surge",

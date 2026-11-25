@@ -3,6 +3,7 @@ const Data = preload("res://scripts/campaign/data.gd")
 const Progression = preload("res://scripts/campaign/progression.gd")
 const Classes = preload("res://scripts/class_registry.gd")
 const Base = preload("res://scripts/campaign/strat_base.gd")
+const BasicGear = preload("res://scripts/campaign/w40_basic_gear.gd")
 
 static func patient_actions25(c, soldier_id: String) -> Array:
 	return load("res://scripts/w25_roster_people.gd").patient_actions(c, soldier_id)
@@ -77,6 +78,7 @@ static func hire(c, id: String) -> bool:
 		c.state.nid = next_id + 1
 		var r := {"id":"u%d" % next_id, "n":candidate.n, "cls":candidate.cls, "title":"Padawan" if jedi else "Recruit", "tier":"Padawan" if jedi else "Recruit", "rank":1, "xp":0, "dark":0, "picks":[], "pick":1, "classes":[Classes.class_id(str(candidate.cls))], "cross_picks":[], "trained_padawans":[], "legacies":[], "wound":0, "status":"active", "kills":0, "missions":0, "stress":0, "scars":[], "assign":"", "bonus":{}, "fatigue":0, "extra_picks":[], "ability_slots":0,
 			"col":"#72e0a4" if jedi else "#d9a05b", "gear":{"w":0 if jedi else 1,"armor":"robes" if jedi else "light","mods":[],"amods":[],"smods":[],"saber":1 if jedi else 0,"trait":"","util":"none","form":"shiiCho","mk":{"w":1,"a":1,"s":1}}}
+		BasicGear.ensure(r)
 		c.state.roster.append(r); c.state.cands.erase(candidate); c.ensure_teams(); c.Identity.ensure(c)
 		c.state.news.append("%s joined the Order." % r.n)
 		return true

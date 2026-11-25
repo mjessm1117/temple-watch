@@ -5,6 +5,8 @@ const Soldier = preload("res://scripts/effects_soldier.gd")
 
 static func setup(m: RefCounted, state: Dictionary) -> void:
 	for u in m.living("player"):
+		# Backup is a squad schedule, not a zero-Focus class ability.
+		if bool(u.get("w40_deployed", false)) and "backup" not in u.kit: u.kit.append("backup")
 		var active: Array = []
 		var passive: Array = u.get("passives", []).duplicate()
 		var class_row := Classes.class_data(str(u.class_name))
@@ -19,7 +21,7 @@ static func setup(m: RefCounted, state: Dictionary) -> void:
 			"Shieldbearer": active = ["shieldWall","taunt","hunker"]
 			"Gunslinger": active = ["fanFire","runGun","hunker"]
 		if int(u.get("focus", 0)) == 0:
-			active += ["grenade", "backup", "coverFire", "handoff", "moSurge", "moRally", "moStrike"]
+			active += ["grenade", "coverFire", "handoff", "moSurge", "moRally", "moStrike"]
 		if bool(u.get("master_action_available", false)): active.append("masterAction")
 		for r in state.get("roster", []):
 			if str(r.get("id", "")) != str(u.get("rid", "-")): continue
@@ -48,7 +50,7 @@ static func setup(m: RefCounted, state: Dictionary) -> void:
 		u.passives = passive
 		if "pathfinder" in passive: u.mob = int(u.mob) + 1
 		if "wildBond" in passive: u.focus_left = int(u.focus)
-		if str(u.class_name) == "Heavy": u.grenades = 2
+		if str(u.class_name) == "Heavy" and not u.has("rid"): u.grenades = 2
 		# Legacy drills apply for living roster partners, even when the partner stays home.
 		for key in state.get("bonds", {}):
 			var ids: PackedStringArray = str(key).split("|")
