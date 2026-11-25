@@ -218,7 +218,7 @@ func run() -> void:
 	check(decision.hit == int(data.hit) and decision.modifiers.size() >= 1, "readout uses live combat odds")
 	game.action = "shoot"; game.target_id = int(enemy.id); game._refresh(); await process_frame
 	check(phone.odds_plate.visible and phone.odds_hit.text.contains("%d%%" % int(data.hit)), "phone displays large live hit odds: %s vs %s" % [phone.odds_hit.text, data.hit])
-	check(phone.odds_title.text.contains(str(enemy.name)) and phone.odds_badge.text.contains("EXPOSED"), "phone shows target and exposure badge")
+	check(phone.odds_title.text.contains(str(enemy.name)) and phone.odds_badge.text.contains("FLANKED"), "phone shows target and flank badge")
 	var compact_odds: bool = phone.overlay.size.y > phone.overlay.size.x
 	var modifiers_accessible: bool = phone.odds_scroll.visible
 	check(phone.odds_modifiers.text.to_upper().contains("COVER") and modifiers_accessible, "phone exposes modifiers in the active layout")

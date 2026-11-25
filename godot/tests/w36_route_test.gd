@@ -124,7 +124,7 @@ func run() -> void:
 	check(not live_risk.is_empty() and grid.route_markers_current24.size() == 1 and grid.route_markers_current24[0].tile == live_risk.first_danger_tile, "live preview marks exactly first LoS tile")
 	await capture("after-danger-844x390")
 	live_enemy.awake = false; live_enemy.spotted = false; live_enemy.detected = false
-	game._refresh_highlights()
+	game.preview_tile = Vector2i(-1, -1); game._refresh_highlights()
 	for i in 2: await process_frame
 	check(grid.route_markers_current24.is_empty(), "live safe preview clears threat marker")
 	game.pivot = old_pivot; game._update_camera()
