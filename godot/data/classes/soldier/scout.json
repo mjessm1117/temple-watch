@@ -4,15 +4,45 @@
   "name": "Scout",
   "side": "soldier",
   "role": "Sneak and damage",
-  "signature": "scout_concealment",
+  "signature": "w40_spot",
+  "legacy_signature": "scout_concealment",
   "branches": ["Infiltrator", "Saboteur"],
   "implemented": true,
   "unit_kind": "scout",
-  "kit": ["shoot", "overwatch", "mark", "runGun", "deadeye"],
+  "kit": [
+    "shoot",
+    "overwatch",
+    "hunker",
+    "w40_spot",
+    "w40_reposition"
+  ],
+  "legacy_kit": ["shoot", "overwatch", "mark", "runGun", "deadeye"],
   "passives": ["spotter", "ghost"],
-  "bonus_kit": ["snipe", "hunker"],
+  "bonus_kit": [],
+  "legacy_bonus_kit": ["snipe", "hunker"],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": []
+  },
+  "legacy_tree": {
     "trunk": {
       "1": ["scout_concealment"],
       "2": ["mark", "runGun"]
@@ -36,6 +66,10 @@
       }
     }
   },
+  "starter_kit": [
+    "w40_spot",
+    "w40_reposition"
+  ],
   "abilities": {
     "scout_concealment": {
       "name": "Concealment",
@@ -595,6 +629,35 @@
         }
       ],
       "description": "Spend SHIELDED; gain READY for your next move."
+    },
+    "w40_spot": {
+      "name": "Spot",
+      "description": "Mark a visible enemy within 10 tiles. The next allied direct attack gains +15 aim and consumes the mark even on a miss. An unused mark expires at the end of this player turn.",
+      "effect": "w40_class_action",
+      "action": "spot",
+      "target": "enemy",
+      "range": 10,
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 2,
+      "ends_turn": false,
+      "setup": true
+    },
+    "w40_reposition": {
+      "name": "Reposition",
+      "description": "Move up to 3 walkable tiles without triggering overwatch. Confirm the landing tile.",
+      "effect": "w40_class_action",
+      "action": "reposition",
+      "target": "tile",
+      "range": 3,
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 2,
+      "ends_turn": false,
+      "movement": true,
+      "ignore_overwatch": true
     }
   },
   "base_stats": {

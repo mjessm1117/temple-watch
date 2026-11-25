@@ -7,11 +7,14 @@ static func tags(unit: Dictionary) -> Dictionary:
 	return unit.get("combo_tags", {})
 
 static func has_tag(unit: Dictionary, tag: String) -> bool:
-	return tags(unit).has(tag)
+	# W40 direct attack resolution owns timed marks and exposures. The original
+	# chain system still handles the integer records used by veteran powers.
+	var held := tags(unit)
+	return held.has(tag) and not held[tag] is Dictionary
 
 static func consume(m: RefCounted, unit: Dictionary, tag: String, preserve: bool = false) -> bool:
 	var held := tags(unit)
-	if not held.has(tag): return false
+	if not has_tag(unit, tag): return false
 	if not preserve: held.erase(tag)
 	unit.combo_tags = held
 	if tag == "LIFTED" and not preserve: m.apply_damage(unit, 2)
@@ -21,6 +24,7 @@ static func consume(m: RefCounted, unit: Dictionary, tag: String, preserve: bool
 static func apply_tag(unit: Dictionary, tag: String, source: int = -1, amount: int = 0) -> bool:
 	if tag not in ENEMY_TAGS and tag not in ALLY_TAGS: return false
 	var held := tags(unit)
+	if held.get(tag) is Dictionary: return false
 	# A new application refreshes the source without stacking duplicate tags.
 	held[tag] = source
 	unit.combo_tags = held

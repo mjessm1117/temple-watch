@@ -4,7 +4,8 @@
   "name": "Heavy",
   "side": "soldier",
   "role": "Tank and explosives",
-  "signature": "heavy_rocket",
+  "signature": "w40_rocket",
+  "legacy_signature": "heavy_rocket",
   "branches": [
     "Demolition",
     "Juggernaut"
@@ -12,14 +13,43 @@
   "implemented": true,
   "unit_kind": "heavy_soldier",
   "kit": [
+    "shoot",
+    "overwatch",
+    "hunker",
+    "w40_rocket",
+    "w40_pinning_fire"
+  ],
+  "legacy_kit": [
     "heavy_rocket",
     "heavy_breaching_shell",
     "heavy_shield_wall"
   ],
   "passives": [],
   "bonus_kit": [],
+  "legacy_bonus_kit": [],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": []
+  },
+  "legacy_tree": {
     "trunk": {
       "1": [
         "heavy_rocket"
@@ -64,6 +94,10 @@
       }
     }
   },
+  "starter_kit": [
+    "w40_rocket",
+    "w40_pinning_fire"
+  ],
   "abilities": {
     "heavy_rocket": {
       "name": "Rocket",
@@ -651,6 +685,41 @@
       "charges": "soldier_capstone",
       "once_per_mission": true,
       "capstone_template": "heavy"
+    },
+    "w40_rocket": {
+      "name": "Rocket",
+      "description": "Fire up to 7 tiles. The 1-tile blast deals 5 damage, removes 1 armor, and destroys nearby destructible cover. It can harm allies. One class charge per mission.",
+      "effect": "w40_class_action",
+      "action": "rocket",
+      "target": "tile_area",
+      "range": 7,
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 0,
+      "ends_turn": false,
+      "damage": 5,
+      "radius": 1,
+      "armor_shred": 1,
+      "cover_damage": 8,
+      "charges_per_mission": 1,
+      "setup": true,
+      "charges": "w40_rocket_charges"
+    },
+    "w40_pinning_fire": {
+      "name": "Pinning Fire",
+      "description": "Make a normal shot at weapon range. If it hits, the target cannot move on its next turn and can still attack.",
+      "effect": "w40_class_action",
+      "action": "pinning_fire",
+      "target": "enemy",
+      "range": "weapon",
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 2,
+      "ends_turn": false,
+      "attack": "weapon",
+      "ammo_cost": 1
     }
   },
   "base_stats": {

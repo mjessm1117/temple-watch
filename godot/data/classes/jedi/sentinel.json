@@ -4,7 +4,8 @@
   "name": "Sentinel",
   "side": "jedi",
   "role": "Infiltrator",
-  "signature": "sentinel_force_cloak",
+  "signature": "w40_cloak",
+  "legacy_signature": "sentinel_force_cloak",
   "branches": [
     "Shadow",
     "Watchman"
@@ -12,6 +13,12 @@
   "implemented": true,
   "unit_kind": "sentinel",
   "kit": [
+    "strike",
+    "guard",
+    "w40_cloak",
+    "w40_ambush"
+  ],
+  "legacy_kit": [
     "strike",
     "guard",
     "meditate",
@@ -25,8 +32,32 @@
     "executioner"
   ],
   "bonus_kit": [],
+  "legacy_bonus_kit": [],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": [
+      "sentinel_grand_eclipse"
+    ]
+  },
+  "legacy_tree": {
     "trunk": {
       "1": [
         "sentinel_force_cloak"
@@ -116,6 +147,10 @@
     "deflect": 35,
     "guard_deflect": 70
   },
+  "starter_kit": [
+    "w40_cloak",
+    "w40_ambush"
+  ],
   "abilities": {
     "strike": {"name":"Strike","ap":1,"target":"enemy","effect":"attack","melee":true,"weapon":true,"range":1.5,"cost":1,"ends_turn":true, "chain": {"consume":[{"tag":"MARKED","target":"target","bonus":[{"type":"damage","target":"target","amount":2}]}],"apply":[{"tag":"EXPOSED","target":"target"}]}, "description": "Hit MARKED foes; EXPOSED primes the next attack."},
     "guard": {"name":"Guard","ap":1,"target":"self","effect":"guard","defense":25,"cost":1,"ends_turn":false, "chain": {"consume":[{"tag":"ATTUNED","target":"self","bonus":[{"type":"shield","target":"self","amount":2}]}],"apply":[{"tag":"SHIELDED","target":"self"}]}, "description": "Spend ATTUNED; apply SHIELDED to yourself."},
@@ -139,6 +174,39 @@
     "sentinel_relentless_watch": {"name":"Relentless Watch","rank":6,"ap":1,"target":"self","effect":"aura","cost":1,"ends_turn":false,"range":6,"aim":15,"enemy_aim":-8,"duration":1,"focus":3,"chain":{"consume":[{"tag":"INSPIRED","target":"self","bonus":[{"type":"focus","target":"self","amount":3}]}],"apply":[{"tag":"READY","target":"all_allies"}]},"effects":[{"type":"reveal","target":"all_enemies"},{"type":"aim_boost","target":"all_allies","amount":6}],"description":"Spend INSPIRED; gain READY for your next move."},
     "sentinel_midnight_verdict": {"name":"Midnight Verdict","rank":7,"ap":1,"target":"enemy","effect":"attack","cost":1,"ends_turn":true,"capstone":true,"range":6.1,"damage":[8,11],"chance":93,"focus":2,"chain":{"consume":[{"tag":"PINNED","target":"target","bonus":[{"type":"damage","target":"target","amount":3}]}],"apply":[{"tag":"STAGGERED","target":"target"}]},"effects":[{"type":"damage","target":"target","amount":5},{"type":"disarm","target":"target"},{"type":"reveal","target":"target"}],"pierce":true,"description":"Exploit PINNED prey; apply STAGGERED for allies."},
     "sentinel_unseen_tribunal": {"name":"Unseen Tribunal","rank":7,"ap":1,"target":"enemy","effect":"attack","cost":1,"ends_turn":true,"capstone":true,"range":6.1,"damage":[7,9],"chance":93,"focus":2,"chain":{"consume":[{"tag":"MARKED","target":"target","bonus":[{"type":"damage","target":"target","amount":3}]}],"apply":[{"tag":"EXPOSED","target":"target"},{"tag":"STAGGERED","target":"target"}]},"effects":[{"type":"damage","target":"target","amount":4},{"type":"tag","target":"all_enemies","tag":"EXPOSED"},{"type":"reveal","target":"all_enemies"}],"description":"Exploit MARKED prey; apply EXPOSED and STAGGERED for allies."},
-    "sentinel_grand_eclipse": {"name":"Eye Once per mission","rank":8,"ap":1,"target":"self","effect":"aura","cost":1,"ends_turn":true,"capstone":true,"cooldown":1000000000,"range":8,"damage":[7,9],"cover_damage":9,"focus":4,"chain":{"consume":[{"tag":"EXPOSED","target":"area_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"IONIZED","target":"area_enemies"}]},"effects":[{"type":"reveal","target":"all_enemies"},{"type":"tag","target":"all_enemies","tag":"MARKED"},{"type":"aim_boost","target":"all_allies","amount":15},{"type":"disarm","target":"all_enemies"}],"aim":0,"enemy_aim":0,"once_per_mission":true,"description":"Spend EXPOSED; gain IONIZED for your next move.","promotion_name":"Eclipse · Once per mission"}
+    "sentinel_grand_eclipse": {"name":"Eye Once per mission","rank":8,"ap":1,"target":"self","effect":"aura","cost":1,"ends_turn":true,"capstone":true,"cooldown":1000000000,"range":8,"damage":[7,9],"cover_damage":9,"focus":4,"chain":{"consume":[{"tag":"EXPOSED","target":"area_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"IONIZED","target":"area_enemies"}]},"effects":[{"type":"reveal","target":"all_enemies"},{"type":"tag","target":"all_enemies","tag":"MARKED"},{"type":"aim_boost","target":"all_allies","amount":15},{"type":"disarm","target":"all_enemies"}],"aim":0,"enemy_aim":0,"once_per_mission":true,"description":"Spend EXPOSED; gain IONIZED for your next move.","promotion_name":"Eclipse · Once per mission"},
+    "w40_cloak": {
+      "name": "Cloak",
+      "description": "Move up to 3 walkable tiles without triggering overwatch and gain 2 shield. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "effect": "w40_class_action",
+      "action": "cloak",
+      "target": "tile",
+      "range": 3,
+      "ap": 1,
+      "cost": 1,
+      "focus": 1,
+      "cooldown": 2,
+      "ends_turn": false,
+      "movement": true,
+      "ignore_overwatch": true,
+      "shield": 2,
+      "setup": true
+    },
+    "w40_ambush": {
+      "name": "Ambush",
+      "description": "Make a melee attack against an adjacent enemy. Against an Exposed target, gain +2 weapon damage. The next successful allied direct hit deals +2 damage after armor and consumes the exposure. A miss leaves it in place until the end of this player turn.",
+      "effect": "w40_class_action",
+      "action": "ambush",
+      "target": "enemy",
+      "range": 1,
+      "ap": 1,
+      "cost": 1,
+      "focus": 1,
+      "cooldown": 2,
+      "ends_turn": false,
+      "attack": "weapon",
+      "melee": true,
+      "exposed_bonus": 2
+    }
   }
 }

@@ -1,5 +1,17 @@
 {
   "RESEARCH": {
+    "r2_reliable_fire": {"n": "Reliable Fire", "days": 3, "cost": {"credits": 25}, "desc": "Each troop’s first ordinary shot per player turn gains +5 aim. Backup is unchanged."},
+    "r2_survival_pack": {"n": "Survival Pack", "days": 3, "cost": {"credits": 25}, "desc": "Basic medkits heal +1 HP. Assign one extra squad medkit charge per mission in Loadout.", "next": "loadout"},
+    "r2_clear_orders": {"n": "Clear Orders", "days": 2, "cost": {"credits": 20}, "desc": "See remaining objective locations, conditions and the extraction route from mission start."},
+    "r2_jedi_drills": {"n": "Jedi Drills", "days": 3, "cost": {"credits": 25}, "desc": "All Jedi gain +1 maximum Focus and access to Ataru and Djem So.", "next": "forms"},
+    "r2_blaster_package": {"n": "Blaster Package", "days": 6, "cost": {"credits": 60}, "desc": "Refit a troop’s equipped blaster to Mk II for +1 base damage.", "follow_on": "First refit included. Further refits 25 Cr each.", "next": "blaster"},
+    "r2_armor_package": {"n": "Armor Package", "days": 6, "cost": {"credits": 60}, "desc": "Refit equipped armor to Mk II for +2 maximum HP. Existing wounds are preserved.", "follow_on": "First refit included. Further refits 25 Cr each.", "next": "armor"},
+    "r2_rescue_network": {"n": "Rescue Network", "days": 5, "cost": {"credits": 50}, "desc": "Each Medic gains one class healing charge. Downed allies have one extra bleed-out turn each time they fall."},
+    "r2_signal_analysis": {"n": "Signal Analysis", "days": 5, "cost": {"credits": 50}, "desc": "Tactical victories grant +1 Intel, shown in debrief."},
+    "r2_precision_logistics": {"n": "Precision Logistics", "days": 10, "cost": {"credits": 100, "intel": 1}, "desc": "Once per troop per player turn, a hit against an enemy already damaged by a different ally that turn ignores 1 armor. Backup can benefit."},
+    "r2_hardened_evacuation": {"n": "Hardened Evacuation", "days": 8, "cost": {"credits": 90}, "desc": "Each unit gains 3 shield the first time it survives a hit that drops it below half HP per mission."},
+    "r2_jedi_coordination": {"n": "Jedi Coordination", "days": 10, "cost": {"credits": 100, "kyber": 1}, "desc": "Once per Jedi per player turn, consuming another ally’s Mark or Exposure restores 1 Focus, up to maximum."},
+    "r2_supply_agreements": {"n": "Supply Agreements", "days": 8, "cost": {"credits": 90, "intel": 1}, "desc": "Gear and refit prices fall by 15%. Choose one free basic utility module in debrief after each completed story mission."},
     "ataru": {"n": "Ataru katas", "days": 15, "cost": {"credits": 40}, "desc": "Unlocks the Ataru saber form."},
     "djemSo": {"n": "Djem So drills", "days": 15, "cost": {"credits": 40}, "desc": "Unlocks the Djem So saber form."},
     "niman": {
@@ -200,6 +212,11 @@
       "desc": "+1 Intel after every won mission."
     }
   },
+  "R2_TIERS": [
+    {"n": "Tier A", "missions": 0, "projects": 0, "ids": ["r2_reliable_fire", "r2_survival_pack", "r2_clear_orders", "r2_jedi_drills"]},
+    {"n": "Tier B", "missions": 2, "projects": 2, "ids": ["r2_blaster_package", "r2_armor_package", "r2_rescue_network", "r2_signal_analysis"]},
+    {"n": "Tier C", "missions": 5, "projects": 2, "ids": ["r2_precision_logistics", "r2_hardened_evacuation", "r2_jedi_coordination", "r2_supply_agreements"]}
+  ],
   "RES_TREE": [
     {
       "n": "Weapons",
