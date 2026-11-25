@@ -257,19 +257,19 @@ func _layout_landscape39() -> void:
 	# Preserve 44 CSS-point touch targets even with web's extra HUD scale.
 	details.hide(); aim_momentum.hide()
 	target_row.offset_left = -280 / scale39 - safe.z; target_row.offset_right = -12 / scale39 - safe.z
-	target_row.offset_top = 64 / scale39 + safe.y; target_row.offset_bottom = 118 / scale39 + safe.y
+	target_row.offset_top = 72 / scale39 + safe.y; target_row.offset_bottom = 126 / scale39 + safe.y
 	for control in targets.get_parent().get_children():
 		if control is Button:
-			control.custom_minimum_size = Vector2(44, 44) / scale39
-			control.add_theme_font_size_override("font_size", roundi(14 / scale39))
+			control.custom_minimum_size = Vector2(44, 44)
+			control.add_theme_font_size_override("font_size", maxi(14, roundi(14 / scale39)))
 	for chip in targets.get_children():
 		chip.custom_minimum_size = Vector2(80, 44) / scale39
-		chip.add_theme_font_size_override("font_size", roundi(12 / scale39))
+		chip.add_theme_font_size_override("font_size", maxi(14, roundi(12 / scale39)))
 	panel.offset_left = -368 / scale39 - safe.z; panel.offset_right = -12 / scale39 - safe.z
 	panel.offset_top = -62 / scale39 - safe.w; panel.offset_bottom = -4 / scale39 - safe.w
 	confirm.custom_minimum_size = Vector2(105 / scale39, maxf(44.0, 50 / scale39))
 	cancel.custom_minimum_size = Vector2(76 / scale39, maxf(44.0, 50 / scale39))
-	for button in [confirm, cancel]: button.add_theme_font_size_override("font_size", roundi(14 / scale39))
+	for button in [confirm, cancel]: button.add_theme_font_size_override("font_size", maxi(14, roundi(14 / scale39)))
 	odds.get_parent().custom_minimum_size.x = 148 / scale39
 	odds.add_theme_font_size_override("font_size", roundi(21 / scale39))
 	odds_detail.add_theme_font_size_override("font_size", roundi(12 / scale39))
