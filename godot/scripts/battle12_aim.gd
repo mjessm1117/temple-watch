@@ -267,8 +267,8 @@ func _layout_landscape39() -> void:
 		chip.add_theme_font_size_override("font_size", roundi(12 / scale39))
 	panel.offset_left = -368 / scale39 - safe.z; panel.offset_right = -12 / scale39 - safe.z
 	panel.offset_top = -62 / scale39 - safe.w; panel.offset_bottom = -4 / scale39 - safe.w
-	confirm.custom_minimum_size = Vector2(105, 50) / scale39
-	cancel.custom_minimum_size = Vector2(76, 50) / scale39
+	confirm.custom_minimum_size = Vector2(105 / scale39, maxf(44.0, 50 / scale39))
+	cancel.custom_minimum_size = Vector2(76 / scale39, maxf(44.0, 50 / scale39))
 	for button in [confirm, cancel]: button.add_theme_font_size_override("font_size", roundi(14 / scale39))
 	odds.get_parent().custom_minimum_size.x = 148 / scale39
 	odds.add_theme_font_size_override("font_size", roundi(21 / scale39))
