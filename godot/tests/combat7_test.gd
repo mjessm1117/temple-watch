@@ -64,7 +64,12 @@ func rules() -> void:
 	var info := Shot.calculate(m, shooter, enemy)
 	var armor := int(enemy.get("armor",0)); enemy.armor = 2
 	var preview := Shot.damage_preview(shooter, enemy)
-	check(preview.normal == [1,4] and preview.critical == [3,6] and preview.graze == [1,1], "normal crit graze bands include armor")
+	var low := int(shooter.damage[0]); var high := int(shooter.damage[1])
+	var tested_armor := int(enemy.armor)
+	var expected_normal := [maxi(1, low - tested_armor), maxi(1, high - tested_armor)]
+	var expected_critical := [maxi(1, low + 2 - tested_armor), maxi(1, high + 2 - tested_armor)]
+	var expected_graze := [maxi(1, ceili(low * 0.5) - tested_armor), maxi(1, ceili(high * 0.5) - tested_armor)]
+	check(preview.normal == expected_normal and preview.critical == expected_critical and preview.graze == expected_graze, "normal crit graze bands include armor")
 	var force_hit := info.duplicate(); force_hit.hit = 100; force_hit.crit = 0
 	m._apply_attack(shooter, enemy, force_hit, "shoot")
 	check(int(enemy.armor) == 1 and int(m.action_events.back().armor_lost) == 1, "hit shreds armor and event reports actual shred")
