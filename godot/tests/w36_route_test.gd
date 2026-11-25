@@ -107,8 +107,8 @@ func run() -> void:
 		game._refresh_highlights(); game._refresh()
 		for i in 3: await process_frame
 		check(grid.route_markers_current24.size() <= 1, "real preview contains at most one risk marker")
-		check(grid.cover_focus_text36.visible and grid.cover_focus_text36.text.contains("COVER"), "destination cover is focal")
-		check(grid.cover_full33.material_override.albedo_color.a < 0.5 and grid.reach_view28.multimesh.mesh.size.y == 1.0, "general cover glyphs dimmed and border batched")
+		check((game.hud_controls.preview_text26.text + game.path_label.text).contains("COVER"), "destination cover is focal")
+		check(grid.cover_full33.multimesh.instance_count <= 4 and grid.cover_half33.multimesh.instance_count <= 4 and grid.reach_view28.multimesh.mesh.size.y == 1.0, "cover glyphs limited and border batched")
 		if DisplayServer.get_name() != "headless": check(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)) <= 150, "move preview within W33 draw budget")
 		await capture("after-preview-844x390")
 	var live_enemy: Dictionary = game.mission.living("enemy")[0]
@@ -123,7 +123,8 @@ func run() -> void:
 	var live_risk: Dictionary = Controls.move_preview(game.mission, actor, game.preview_tile)
 	check(not live_risk.is_empty() and grid.route_markers_current24.size() == 1 and grid.route_markers_current24[0].tile == live_risk.first_danger_tile, "live preview marks exactly first LoS tile")
 	await capture("after-danger-844x390")
-	live_enemy.awake = false
+	live_enemy.awake = false; live_enemy.spotted = false; live_enemy.detected = false
+	game._refresh_highlights()
 	for i in 2: await process_frame
 	check(grid.route_markers_current24.is_empty(), "live safe preview clears threat marker")
 	game.pivot = old_pivot; game._update_camera()

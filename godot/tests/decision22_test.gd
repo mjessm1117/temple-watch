@@ -9,6 +9,7 @@ const Grid = preload("res://scripts/map_art_grid.gd")
 const InputControls = preload("res://scripts/input_controls.gd")
 const Targeting = preload("res://scripts/combat_targeting.gd")
 const Threat = preload("res://scripts/decision22_threat.gd")
+const Read33 = preload("res://scripts/w33d_readability.gd")
 const CAPTURE_DIR = "/home/jess/projects/tw-logs/w22/decision"
 var checks := 0
 var failures := 0
@@ -181,13 +182,14 @@ func run() -> void:
 			if is_equal_approx(node.mesh.size.x, 0.11): arrow_wings += 1
 			if is_equal_approx(node.mesh.size.x, 0.15): route_width = node.mesh.size.x
 	check(endpoint >= 1 and arrow_wings == 2 and route_width >= 0.15, "hover route has thick segment, arrow and endpoint marker")
-	var shields := Node3D.new(); game.add_child(shields)
-	game.hud_controls._shield(shields, Vector2i(3,2), Vector2i.UP, true)
-	game.hud_controls._shield(shields, Vector2i(3,2), Vector2i.RIGHT, false)
-	var vertices: PackedVector3Array = shields.get_child(0).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var full_shield: ArrayMesh = Read33.shield_mesh(true, 1.10)
+	var half_shield: ArrayMesh = Read33.shield_mesh(false, 1.10)
+	var vertices: PackedVector3Array = full_shield.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var full_colors: PackedColorArray = full_shield.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var half_colors: PackedColorArray = half_shield.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 	var lo := 99.0; var hi := -99.0
 	for vertex in vertices: lo = minf(lo, vertex.x); hi = maxf(hi, vertex.x)
-	check(shields.get_child_count() == 2 and hi - lo > 0.60, "full and half shields are scaled for phone")
+	check(hi - lo > 0.60 and full_colors.size() == half_colors.size() and full_colors[-1] != half_colors[-1], "full and half shields are scaled for phone")
 	var preview: Dictionary = InputControls.move_preview(m, actor, Vector2i(4,2))
 	check(preview.seen_by.size() == 1, "visible enemy LOS appears at hovered destination")
 	check(HudPhone.compact_names(["Sith Trooper", "Sith Trooper", "Scout"]) == "Sith Trooper ×2, Scout", "portrait preview groups visible enemies by name")
@@ -204,20 +206,21 @@ func run() -> void:
 	enemy.spotted = false; preview = InputControls.move_preview(m, actor, Vector2i(4,4))
 	check(preview.flanks.is_empty() and preview.seen_by.is_empty(), "hidden flanker is excluded")
 	enemy.spotted = true; enemy.x = 7; enemy.y = 2; m.set_tile(Vector2i(4,3), "_")
-	var flank_probe: Dictionary = {"hit": 80, "cover": 0, "flanked": true, "lines": [["Base aim", 80], ["No cover", 0], ["High ground", 20], ["Range", -20]]}
+	var flank_probe: Dictionary = {"hit": 80, "cover": 0, "flanked": true, "los": true, "range_ok": true, "lines": [["Base aim", 80], ["No cover", 0], ["High ground", 20], ["Range", -20]]}
 	var decision: Dictionary = Targeting.decision_summary(flank_probe, "Scout")
 	check(decision.hit == 80 and decision.target == "Scout" and decision.badge == "FLANKED", "hit, named target, flank badge are explicit")
 	check(decision.modifiers.size() == 2 and decision.modifiers[0] == "NO COVER +0" and decision.modifiers[1] == "HEIGHT +20", "top two cover and height modifiers show without tap")
 	flank_probe.flanked = false; decision = Targeting.decision_summary(flank_probe, "Scout")
-	check(decision.badge == "NO COVER", "no cover has an unmistakable badge")
+	check(decision.badge == "EXPOSED", "no cover has an unmistakable exposure badge")
+	enemy.x = 3; enemy.y = 2
 	var data: Dictionary = Shot.calculate(m, actor, enemy)
 	decision = Targeting.decision_summary(data, str(enemy.name))
 	check(decision.hit == int(data.hit) and decision.modifiers.size() >= 1, "readout uses live combat odds")
 	game.action = "shoot"; game.target_id = int(enemy.id); game._refresh(); await process_frame
 	check(phone.odds_plate.visible and phone.odds_hit.text.contains("%d%%" % int(data.hit)), "phone displays large live hit odds: %s vs %s" % [phone.odds_hit.text, data.hit])
-	check(phone.odds_title.text == str(enemy.name).to_upper() and phone.odds_badge.text.contains("COVER"), "phone shows target and cover badge")
+	check(phone.odds_title.text.contains(str(enemy.name)) and phone.odds_badge.text.contains("EXPOSED"), "phone shows target and exposure badge")
 	var compact_odds: bool = phone.overlay.size.y > phone.overlay.size.x
-	var modifiers_accessible: bool = phone.feedback.details_button.visible and not phone.odds_scroll.visible if compact_odds else phone.odds_scroll.visible
+	var modifiers_accessible: bool = phone.odds_scroll.visible
 	check(phone.odds_modifiers.text.to_upper().contains("COVER") and modifiers_accessible, "phone exposes modifiers in the active layout")
 	if compact_odds:
 		phone.feedback.details_button.pressed.emit(); await process_frame

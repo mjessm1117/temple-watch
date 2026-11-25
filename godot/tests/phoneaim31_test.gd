@@ -85,14 +85,13 @@ func run() -> void:
 					else: actual_box = actual_box.expand(screen)
 		check(Rect2(Vector2.ZERO, actual_size).intersects(actual_box), "live portrait aim shooter box intersects screen")
 		check(game.views[int(actor.id)].model.visible and game.cam.preview_source_model == null, "portrait keeps world shooter figure visible")
-		var headers := 0
-		if phone.odds_plate.visible and phone.odds_hit.visible and phone.odds_hit.text.contains("% HIT"): headers += 1
-		if aim.panel.visible and aim.odds.is_visible_in_tree() and aim.odds.text.contains("% HIT"): headers += 1
-		for chip in aim.targets.get_children():
-			if chip is Button and chip.is_visible_in_tree() and chip.text.contains("% HIT"): headers += 1
-		if aim.confirm.text.contains("% HIT"): headers += 1
-		check(headers == 1, "portrait aim hierarchy has one hit odds header")
-		check(phone.odds_hit.text.contains("% CRIT") and not aim.confirm.text.contains("HIT"), "crit shares odds header and confirm has no duplicate")
+		var shot: Dictionary = Shot.calculate(game.mission, actor, enemy)
+		if bool(shot.legal):
+			check(phone.odds_hit.text == "%d%% FINAL HIT" % int(shot.hit), "portrait aim shows the final hit odds")
+			check(phone.odds_modifiers.text.contains("CRIT ") and not aim.confirm.text.contains("HIT"), "crit appears in readout and confirm has no duplicate")
+		else:
+			check(phone.odds_hit.text in ["OUT OF RANGE", "LINE BLOCKED"], "portrait aim labels an illegal shot")
+			check(phone.odds_modifiers.text.contains("No legal shot") and not aim.confirm.text.contains("HIT"), "illegal shot omits odds and confirm has no duplicate")
 		var grid: Node = game.highlights.get_node_or_null("MapArtGrid")
 		if grid == null:
 			for child in game.highlights.get_children():

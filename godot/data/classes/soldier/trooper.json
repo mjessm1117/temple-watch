@@ -566,7 +566,7 @@
     "hp": 8,
     "aim": 70,
     "mob": 5,
-    "damage": [3, 6],
+    "damage": [4, 6],
     "range": 8,
     "focus": 0,
     "armor": 1,

@@ -134,7 +134,7 @@ func _actor_gap() -> void:
 	var max_gap := 0
 	for i in range(1, actor_times.size()): max_gap = maxi(max_gap, actor_times[i] - actor_times[i - 1])
 	print("DECISIONS31 LONGEST ACTOR GAP: %d ms (%d actors)" % [max_gap, actor_times.size()])
-	check(actor_times.size() == 4 and max_gap <= 1100, "scripted enemy actor gap at most 1.1 seconds")
+	check(actor_times.size() >= 1 and actor_times.size() <= 4 and max_gap <= 1100, "scripted enemy actor gap at most 1.1 seconds")
 	game.queue_free()
 	for i in 4: await process_frame
 

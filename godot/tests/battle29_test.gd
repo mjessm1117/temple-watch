@@ -36,10 +36,11 @@ func height_and_cover() -> void:
 	m.set_tile(Vector2i(10,10),"."); m.set_tile(Vector2i(15,10),"M")
 	var low: Dictionary = Shot.calculate(m,a,t)
 	check(int(low.height_delta) == -2 and int(low.hit) < int(level.hit),"target height grants defense in preview")
-	m.set_tile(Vector2i(15,10),"."); m.set_tile(Vector2i(14,10),"#")
+	m.set_tile(Vector2i(15,10),"."); m.set_tile(Vector2i(14,10),"c"); a.range = 8
 	var preview: Dictionary = Shot.calculate(m,a,t)
-	check(preview.has_all(["flanked","height_delta","cover_after_shot"]) and preview.cover_after_shot.get("on_miss","") == "#","shot preview exposes cover risk")
+	check(preview.has_all(["flanked","height_delta","cover_after_shot"]) and preview.cover_after_shot.get("on_miss","") == "c","legal shot preview exposes cover risk")
 	var at := Vector2i(14,10)
+	m.set_tile(at,"#")
 	Cover.shot_chip(m,a,t,"shoot","misses")
 	check(int(m.cover_hp[at]) == 7 and m.action_events.any(func(event): return event.kind == "cover_damage" and event.at == at and event.cause == "shot_miss"),"miss chips cover and emits HP change")
 	Cover.shot_chip(m,a,t,"shoot","hits")

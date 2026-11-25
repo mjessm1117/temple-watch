@@ -338,7 +338,7 @@ func _layout_readout39() -> void:
 	odds_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	odds_title.custom_minimum_size.x = (width - 12) / scale39
 	odds_title.add_theme_font_size_override("font_size", roundi(14 / scale39))
-	odds_hit.add_theme_font_size_override("font_size", roundi(22 / scale39))
+	odds_hit.add_theme_font_size_override("font_size", ceili(24 / scale39))
 	odds_badge.show()
 	odds_badge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	odds_badge.custom_minimum_size.x = (width - 12) / scale39
@@ -347,7 +347,7 @@ func _layout_readout39() -> void:
 	odds_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	odds_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	odds_modifiers.custom_minimum_size.x = (width - 16) / scale39
-	odds_modifiers.add_theme_font_size_override("font_size", roundi(14 / scale39))
+	odds_modifiers.add_theme_font_size_override("font_size", ceili(14 / scale39))
 	odds_modifiers.add_theme_constant_override("line_spacing", 0)
 	feedback.details_button.hide()
 
