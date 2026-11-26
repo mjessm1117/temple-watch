@@ -10,6 +10,12 @@ var compact := false
 var phone_icon := false
 var chain_marks: Array[Dictionary] = []
 var combo_ready := false
+var disabled_reason := ""
+var touch_start40 := Vector2.ZERO
+var touch_drag40 := false
+var touch_down40 := false
+var last_touch40 := -100000
+
 
 static func phone_badge_rect(button_size: Vector2) -> Rect2:
 	return Rect2(button_size.x - 30, 0, 30, 14)
@@ -44,6 +50,7 @@ func configure(id: String, name: String, key: String, ap_cost: String, turns: in
 	cost = ap_cost
 	cooldown = turns
 	active = is_active
+	disabled_reason = reason
 	disabled = reason != ""
 	tooltip_text = "%s · %s AP%s" % [name, cost, " · cooldown %d" % turns if turns > 0 else ""]
 	if reason != "": tooltip_text += " · " + reason
@@ -61,7 +68,25 @@ func set_chain(def: Dictionary, target: Dictionary) -> void:
 			if kind == "consume" and target.get("combo_tags", {}).has(tag): combo_ready = true
 	queue_redraw()
 
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		last_touch40 = Time.get_ticks_msec()
+		if event.pressed:
+			touch_start40 = event.position; touch_drag40 = false; touch_down40 = true
+		else:
+			var activate := touch_down40 and not touch_drag40 and Rect2(Vector2.ZERO,size).has_point(event.position)
+			touch_down40 = false
+			if activate and not disabled: pressed.emit()
+		accept_event()
+	elif event is InputEventScreenDrag and touch_down40:
+		if event.position.distance_to(touch_start40) >= 10: touch_drag40 = true
+	elif event is InputEventMouseButton and Time.get_ticks_msec() - last_touch40 < 700:
+		accept_event()
+
 func _draw() -> void:
+	if bool(get_meta("w40_row", false)):
+		_draw_row40()
+		return
 	if phone_icon and bool(get_meta("shared_phone_art", false)): return
 	var gold := Color("f5d68b") if active else Color("b69b65") if not disabled else Color("67737d")
 	var blue := Color("7ecde7") if not disabled else Color("67737d")
@@ -139,3 +164,22 @@ func _draw() -> void:
 		draw_arc(at, 7.0, 0, TAU, 12, color, 1.5)
 		var glyph: String = preload("res://scripts/hud18_icon.gd").GLYPHS.get(str(mark.tag), "•")
 		draw_string(ThemeDB.fallback_font, at + Vector2(-4, 4), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, color)
+
+func _draw_row40() -> void:
+	var color := Color("e4edf1") if not disabled else Color("9cabb5")
+	var edge := Color("f5d68b") if active else Color("435a67")
+	draw_rect(Rect2(1,1,size.x-2,size.y-2), Color("152c39") if not button_pressed else Color("345768"))
+	draw_rect(Rect2(1,1,size.x-2,size.y-2),edge,false,1)
+	var title := display_name
+	if ability_id == "medpac": title = "Medkit"
+	if ability_id == "grenade": title = "Frag"
+	var font := ThemeDB.fallback_font
+	var font_size := 12
+	while font_size > 10 and font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x > size.x-6: font_size -= 1
+	draw_string(font,Vector2(3,14 if disabled_reason != "" else 17),title,HORIZONTAL_ALIGNMENT_CENTER,size.x-6,font_size,color)
+	var detail := "%s AP" % cost
+	var charges := int(get_meta("w34a_charges",-1))
+	if charges >= 0: detail += " · ×%d" % charges
+	if cooldown > 0: detail = "%d turn CD" % cooldown
+	draw_string(font,Vector2(3,27 if disabled_reason != "" else 34),detail,HORIZONTAL_ALIGNMENT_CENTER,size.x-6,10,color)
+	if disabled_reason != "": draw_string(font,Vector2(3,40),disabled_reason,HORIZONTAL_ALIGNMENT_CENTER,size.x-6,10,color)

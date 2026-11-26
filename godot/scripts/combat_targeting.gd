@@ -120,3 +120,42 @@ func trace(actor: Dictionary, target: Dictionary) -> void:
 		var label := Label3D.new(); label.text = "LINE BLOCKED"; label.font_size = 36
 		label.position = to + Vector3.UP * 0.7; label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.modulate = color; trace_root.add_child(label)
+
+static func choose_action40(game, mode: String) -> void:
+	if mode == "backup":
+		if game.hud_controls != null and game.hud_controls.backup_picker40 != null:
+			game.hud_controls.backup_picker40.open_picker()
+		return
+	# HUD-only preparation: resource mutation stays in the existing game/mission API.
+	if game.player_attack_pending or game.playing_enemy_events or game.mission.phase != "player" or game.mission.result != "": return
+	game.set_meta("w40_preview_serial", int(game.get_meta("w40_preview_serial", 0)) + 1)
+	var definition: Dictionary = game.mission.abilities.get(mode, {})
+	if str(definition.get("target", "")) != "self" and mode not in ["overwatch", "hunker"]:
+		game._choose_action(mode)
+		if game.action == mode and mode not in ["move", "free"] and str(definition.get("target", "")).begins_with("tile"):
+			game.warning_label.text = "Choose a legal tile, then CONFIRM. CANCEL is free."
+		return
+	var reason: String = game.mission.ability_reason(game.selected_id, mode)
+	if reason != "":
+		game.warning_label.text = reason; game._refresh(); return
+	game.action = mode; game.target_id = -1; game.preview_tile = Vector2i(-1, -1)
+	game.end_turn_armed = false
+	game.warning_label.text = "Preview only · CONFIRM to use %s · CANCEL is free" % str(definition.get("name", mode))
+	game._refresh_highlights(); game._show_shot(); game._refresh()
+
+static func preview_kind40(game) -> String:
+	if game.action in ["move", "free"]: return ""
+	var definition: Dictionary = game.mission.abilities.get(game.action, {})
+	return "self" if game.action in ["overwatch", "hunker"] else str(definition.get("target", "enemy"))
+
+static func preview_cost40(game) -> String:
+	var definition: Dictionary = game.mission.abilities.get(game.action, {})
+	var actor: Dictionary = game.mission.unit_by_id(game.selected_id)
+	var ap := str(preload("res://scripts/abilities_engine.gd").cost(definition, actor))
+	var text := "%s AP" % ap
+	if int(definition.get("focus", 0)) > 0: text += " · %d Focus" % int(definition.focus)
+	if definition.has("heal"): text += " · Heal %s HP" % str(definition.heal)
+	elif definition.has("damage"): text += " · Damage %s" % str(definition.damage)
+	elif definition.has("effect"): text += " · " + str(definition.effect).replace("_", " ")
+	if bool(definition.get("ends_turn", false)): text += " · ends unit turn"
+	return text
