@@ -209,6 +209,10 @@
     "warden": {"n": "Guardian", "mod": {"guardDef": 10}, "tip": "+10 deflect while on Guard"}
   },
   "CRYSTALS": {"blue": "#62b3ff", "green": "#72e0a4", "yellow": "#f2d36b", "violet": "#c58cff", "white": "#e6eef6"},
+  "BASIC": {
+    "medpac": {"n": "Medkit", "charges": 2, "pool": "medpacs", "ability": "medpac"},
+    "frag": {"n": "Frag grenade", "charges": 1, "pool": "grenades", "ability": "grenade"}
+  },
   "UTIL": {
     "none": {"n": "Empty", "cost": 0, "desc": "No utility item."},
     "frag": {

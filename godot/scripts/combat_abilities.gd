@@ -11,6 +11,11 @@ static func _b30_key(m: RefCounted, u: Dictionary, id: String) -> String:
 	return "%d:%d:%s" % [m.get_instance_id(), int(u.get("id", -1)), id]
 
 static func reason(m: RefCounted, u: Dictionary, id: String, def: Dictionary) -> String:
+	if id == "backup":
+		if not m.has_method("w40_backup_state"): return "Backup requires deployed combat squad"
+		var state: Dictionary = m.w40_backup_state()
+		if int(state.caller_id) != int(u.get("id", -1)): return "Not the scheduled caller"
+		return str(state.reason)
 	if id in ["shoot", "overwatch", "holdLine"] or int(def.get("ammo_cost", 0)) > 0:
 		if bool(u.get("disarmed", false)): return "Disarmed"
 		if int(u.get("ammo", 99)) < int(def.get("ammo_cost", 1)): return "Reload first"
@@ -80,23 +85,6 @@ static func effect(m: RefCounted, u: Dictionary, t: Dictionary, tile: Vector2i, 
 		"taunt": u.taunt = true; u.taunt_until = m.turn + 1
 		"bond_aid": Bonds.assist(m, u, t)
 		"bond_strike": Bonds.strike(m, u, t)
-		"backup":
-			var helper := best_helper(m, u, t)
-			if not helper.is_empty():
-				var info := Shot.calculate(m, helper, t, false, -10)
-				var old: Array = helper.damage
-				helper.damage = [maxi(1, int(old[0])-1), maxi(1, int(old[1])-1)]
-				m._apply_attack(helper, t, info, "shoot")
-				helper.damage = old
-
-static func best_helper(m: RefCounted, u: Dictionary, t: Dictionary) -> Dictionary:
-	var best: Dictionary = {}
-	var score := -1
-	for ally in m.living("player"):
-		if bool(ally.get("disarmed",false)) or int(ally.id) == int(u.id) or "shoot" not in ally.get("kit", []) or int(ally.get("ammo", 1)) <= 0: continue
-		var info := Shot.calculate(m, ally, t)
-		if bool(info.los) and bool(info.range_ok) and int(info.hit) > score: best = ally; score = int(info.hit)
-	return best
 
 static func _blast(m: RefCounted, u: Dictionary, tile: Vector2i, def: Dictionary) -> void:
 	for target in m.units:

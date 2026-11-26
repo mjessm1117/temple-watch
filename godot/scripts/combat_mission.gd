@@ -1,5 +1,6 @@
 extends "res://scripts/mission.gd"
 ## Combat extension stays separate from the missions lane's objective implementation.
+const Backup40 = preload("res://scripts/w40_backup.gd")
 const Round = preload("res://scripts/combat_round.gd")
 const ThreatRoute24 = preload("res://scripts/w24_threat_route.gd")
 const DecisionPreview27 = preload("res://scripts/w27b_decision_preview.gd")
@@ -17,6 +18,29 @@ var identity: RefCounted
 var mercy_events: Array = []
 var action_serial := 0
 var cover_source24: Dictionary = {}
+# Plain mission-owned values; no static turn caches or activation-time rerolls.
+var w40_backup_data: Dictionary = {}
+var w40_intent_serial := 0
+var w40_pending_intents: Dictionary = {}
+var w40_resolved_intents: Dictionary = {}
+var w40_attack_history: Array = []
+
+func w40_backup_state() -> Dictionary:
+	return Backup40.state(self)
+
+func w40_backup_helpers(caller_id: int, target_id: int) -> Array:
+	return Backup40.helpers(self, caller_id, target_id)
+
+func w40_arm_backup(caller_id: int, helper_id: int, mode: String, target_id: int = -1) -> Dictionary:
+	return Backup40.arm(self, caller_id, helper_id, mode, target_id)
+
+func w40_cancel_backup(caller_id: int) -> Dictionary:
+	return Backup40.cancel(self, caller_id)
+
+func finish_enemy_turn() -> void:
+	super.finish_enemy_turn()
+	Backup40.begin_turn(self)
+
 
 func route_segments24(path: Array, actor_id: int = -1) -> Array:
 	var actor := unit_by_id(actor_id) if actor_id >= 0 else {}
@@ -129,6 +153,7 @@ func setup_combat(campaign_state: Dictionary = {}) -> void:
 	preload("res://scripts/combat_loadout.gd").setup(self, campaign_state)
 	Bonds.setup(self, campaign_state)
 	if squad_concealed: Concealment.observe(self)
+	Backup40.setup(self, campaign_state)
 	combat_initialized = true
 
 func break_concealment(reason: String) -> void:
@@ -145,6 +170,7 @@ func _spawn(kind: String, x: int, y: int, group: int) -> void:
 
 func shot(id: int, target_id: int, mode: String = "shoot") -> bool:
 	var u := unit_by_id(id)
+	if u.is_empty() or (str(u.get("side", "")) == "player" and not w40_pending_intents.is_empty()): return false
 	if mode == "shoot" and (int(u.get("ammo", 1)) <= 0 or bool(u.get("disarmed", false))): return false
 	return super.shot(id, target_id, mode)
 
@@ -152,8 +178,17 @@ func _apply_attack(a: Dictionary, t: Dictionary, info: Dictionary, mode: String)
 	if int(a.hp) <= 0 or int(t.hp) <= 0: return
 	if mode == "shoot" and int(a.get("ammo", 1)) <= 0: return
 	if defer_resolution:
-		action_events.append({"kind":"intent", "actor":int(a.id), "target":int(t.id), "mode":mode, "info":info.duplicate(true), "reaction":resolving_reaction, "from":Shot.pos(a), "to":Shot.pos(t)})
+		w40_intent_serial += 1
+		var token := str(w40_intent_serial)
+		if bool(info.get("w40_direct_shot", false)) and not resolving_reaction: w40_pending_intents[token] = true
+		var preview := info.duplicate(true)
+		preview.erase("w40_direct_shot")
+		action_events.append({"kind":"intent", "w40_intent_id":token, "w40_direct_shot":bool(info.get("w40_direct_shot", false)), "actor":int(a.id), "target":int(t.id), "mode":mode, "info":preview, "reaction":resolving_reaction, "from":Shot.pos(a), "to":Shot.pos(t)})
 		return
+	var call := Backup40.commit(self, a, t, info, mode)
+	if not call.is_empty() and str(call.effect) == "damage_bonus":
+		info = info.duplicate(true)
+		info.w40_damage_bonus = int(call.damage_bonus)
 	if mode == "shoot" and a.has("ammo"): a.ammo = int(a.ammo) - 1
 	var was_concealed := bool(a.get("concealed", false))
 	var ghost_used := bool(a.get("ghost_used", false))
@@ -167,26 +202,47 @@ func _apply_attack(a: Dictionary, t: Dictionary, info: Dictionary, mode: String)
 	if not action_events.is_empty():
 		action_events.back().reaction = resolving_reaction
 		action_events.back().armor_lost = armor - int(t.get("armor", 0))
+		action_events.back().w40_followup = bool(info.get("w40_followup", false))
+		action_events.back().w40_guaranteed_hit = bool(info.get("w40_guaranteed_hit", false))
+		if not call.is_empty(): action_events.back().w40_backup = call.duplicate(true)
+		w40_attack_history.append(action_events.back().duplicate(true))
+		if w40_attack_history.size() > 32: w40_attack_history.pop_front()
 	if int(t.hp) < before and mode == "strike" and bool(t.get("counter",{}).get("melee_interrupts_siphon",false)): t.siphon_stopped = turn+1
 	if a.get("rival","") == "veyra" and int(t.hp) == before: a.buff_defense = -10; a.buff_until = turn+2
 	if int(t.hp) < before and str(a.side) == "player" and str(t.side) == "enemy": momentum = mini(10, momentum + 1 + (1 if int(t.hp) <= 0 else 0))
-	if str(a.side) == "player":
+	# Finish caller accounting before helper damage; both paths emit caller then helper.
+	Backup40.follow_up(self, a, t, call)
+	if str(a.side) == "player" and not bool(info.get("w40_followup", false)):
 		var ghost_triggered := not ghost_used and bool(a.get("ghost_used", false))
 		a.concealed = was_concealed
 		Concealment.break_squad(self, a)
 		if ghost_triggered: a.concealed = true
 
 func resolve_intent(event: Dictionary) -> Dictionary:
+	# Presentation replay is read-only after the first resolution, including duplicate copies.
+	var token := str(event.get("w40_intent_id", ""))
+	if token != "":
+		if w40_resolved_intents.has(token): return {}
+		w40_resolved_intents[token] = true
+		w40_pending_intents.erase(token)
+	elif bool(event.get("w40_resolved", false)): return {}
+	event.w40_resolved = true
 	var old_defer := defer_resolution
 	defer_resolution = false
 	resolving_reaction = bool(event.get("reaction", false))
 	var a := unit_by_id(int(event.actor))
 	var t := unit_by_id(int(event.target))
+	if a.is_empty() or t.is_empty():
+		resolving_reaction = false; defer_resolution = old_defer
+		return {}
 	var destination := Shot.pos(t)
 	if resolving_reaction: t.x = event.to.x; t.y = event.to.y
 	var count := action_events.size()
 	if event.mode == "push": push(int(a.id), int(t.id))
-	else: _apply_attack(a, t, event.info, str(event.mode))
+	else:
+		var resolution_info: Dictionary = event.info.duplicate(true)
+		resolution_info.w40_direct_shot = bool(event.get("w40_direct_shot", false))
+		_apply_attack(a, t, resolution_info, str(event.mode))
 	if resolving_reaction and int(t.hp) > 0: t.x = destination.x; t.y = destination.y
 	resolving_reaction = false
 	defer_resolution = old_defer
@@ -279,12 +335,17 @@ func overwatch(id: int) -> bool:
 	if int(unit_by_id(id).get("ammo", 1)) <= 0: return false
 	return super.overwatch(id)
 
-func end_turn() -> void:
+func begin_enemy_turn() -> void:
 	if phase != "player" or result != "": return
+	# Live playback calls Round.begin directly; status damage must share that boundary.
 	for unit in units:
 		if preload("res://scripts/ability_chains.gd").has_tag(unit, "BURNING") and int(unit.get("hp", 0)) > 0:
 			if not bool(unit.get("droid", false)) and not preload("res://scripts/ability_chains.gd").has_tag(unit, "INSPIRED"): unit.panicked = true
 			apply_damage(unit, 1)
+	super.begin_enemy_turn()
+
+func end_turn() -> void:
+	if phase != "player" or result != "": return
 	Round.begin(self)
 	var fired: Dictionary = {}
 	for e in living("enemy"):

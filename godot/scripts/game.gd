@@ -82,9 +82,54 @@ var camera_drag_serial24 := 0
 var camera_sensitivity24 := 1.0
 var clutch_turn24 := -1
 var _reported_busy24 := false
+var _w40_probe_enabled := false
+var _w40_probe_tick := 0
+
+# HUD owns the picker/badge. These wrappers are the only game-level mutations it needs.
+func w40_backup_state() -> Dictionary:
+	return mission.w40_backup_state() if mission != null else {}
+
+func w40_backup_helpers(caller_id: int, enemy_id: int) -> Array:
+	return mission.w40_backup_helpers(caller_id, enemy_id) if mission != null else []
+
+func w40_arm_backup(caller_id: int, helper_id: int, mode: String, enemy_id: int = -1) -> Dictionary:
+	if mission == null or player_attack_pending or playing_enemy_events: return {"ok":false, "reason":"Action in progress"}
+	var response: Dictionary = mission.w40_arm_backup(caller_id, helper_id, mode, enemy_id)
+	_refresh()
+	return response
+
+func w40_cancel_backup(caller_id: int) -> Dictionary:
+	if mission == null or player_attack_pending or playing_enemy_events: return {"ok":false, "reason":"Action in progress"}
+	var response: Dictionary = mission.w40_cancel_backup(caller_id)
+	_refresh()
+	return response
+
+func _w40_publish_probe() -> void:
+	if not _w40_probe_enabled or mission == null or Time.get_ticks_msec() - _w40_probe_tick < 40: return
+	_w40_probe_tick = Time.get_ticks_msec()
+	var rows: Array = []
+	for u in mission.units:
+		rows.append({"id":int(u.id), "name":str(u.name), "side":str(u.side), "ap":int(u.ap), "ammo":int(u.get("ammo", -1)),
+			"hp":int(u.hp), "medpacs":int(u.get("medpacs", 0)), "grenades":int(u.get("grenades", 0)), "kit":u.get("kit", []), "x":int(u.x), "y":int(u.y)})
+	var controls: Array = []
+	for button in find_children("*", "Button", true, false):
+		if not button.is_visible_in_tree(): continue
+		var rect: Rect2 = button.get_global_rect()
+		controls.append({"name":str(button.name), "text":str(button.text), "disabled":button.disabled,
+			"rect":[rect.position.x, rect.position.y, rect.size.x, rect.size.y]})
+	var data := {"state":mission.w40_backup_state(), "units":rows, "controls":controls,
+		"root":[get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y],
+		"camera":[pivot.x, pivot.y, pivot.z], "camera_position":[camera.position.x, camera.position.y, camera.position.z],
+		"selected":selected_id, "target":target_id, "turn":mission.turn, "phase":mission.phase,
+		"events":mission.w40_attack_history, "log":mission.log_lines,
+		"player_attack_pending":player_attack_pending, "playing_enemy_events":playing_enemy_events}
+	JavaScriptBridge.eval("window.w40BackupProof = " + JSON.stringify(data))
+
 func impact_budget27() -> Dictionary:
 	return fx.impact_budget27() if fx != null and fx.has_method("impact_budget27") else {"draws_per_beat": 4, "particles_max": 12}
 func _ready() -> void:
+	if OS.has_feature("web"):
+		_w40_probe_enabled = bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('w40_backup_probe') === '1'"))
 	scene_view.g = self
 	cam.g = self
 	add_child(cam)
@@ -322,6 +367,7 @@ func preview_route24(path: Array) -> void:
 	var end := Vector3(last.x, 0.0, last.y) if last is Vector2i or last is Vector2 else Vector3(last.x, 0.0, last.z) if last is Vector3 else pivot
 	_glide_to(pivot.lerp(end, 0.22), 0.22)
 func _process(_delta: float) -> void:
+	_w40_publish_probe()
 	_sync_input_busy24()
 	if mission != null:
 		scene_view.arrange_labels()
@@ -449,9 +495,13 @@ func _attack(id: int, mode: String) -> void:
 	var flank_info: Dictionary = Shot.calculate(mission, actor, target, mode == "strike") if mode != "push" else {}
 	var success: bool = mission.push(selected_id, id) if mode == "push" else mission.shot(selected_id, id, mode)
 	if success and not mission.action_events.is_empty():
-		var event: Dictionary = mission.action_events.pop_front(); event.framed = true
-		event.flanked = bool(flank_info.get("flanked", false))
-		await AttackPresentation.play(self, event)
+		# Activation/cover events can precede the caller shot. Preserve that queue order;
+		# only an actual caller attack has the geometry required by the shot camera.
+		var first: Dictionary = mission.action_events.front()
+		if str(first.get("kind", "")) in ["attack", "push"] and int(first.get("actor", -1)) == selected_id:
+			var event: Dictionary = mission.action_events.pop_front(); event.framed = true
+			event.flanked = bool(flank_info.get("flanked", false))
+			await AttackPresentation.play(self, event)
 	await EnemyPresentation.drain(self)
 	var result_focus := BattleCamera.phone_focus(Vector3(target.x, 0, target.y), yaw, 1.55)
 	cam.finish(result_focus)

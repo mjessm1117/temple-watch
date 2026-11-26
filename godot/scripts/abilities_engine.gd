@@ -69,7 +69,6 @@ static func targets(m: RefCounted, u: Dictionary, id: String) -> Array[Dictionar
 			if not bool(t.get("awake", false)) and not bool(t.get("spotted", false)): continue
 			if Shot.distance(Shot.pos(u), Shot.pos(t)) > radius: continue
 			if kind == "enemy_creature" and not bool(t.get("horror", false)) and not "creature" in t.get("tags", []): continue
-			if id == "backup" and Combat.best_helper(m, u, t).is_empty(): continue
 			if id == "bondStrike" and not _bond_can_shoot(m, u, t): continue
 			if kind == "enemy_droid" and not bool(t.get("droid", false)): continue
 			if id == "mindTrick" and (str(t.get("class_name", "")) == "Sith Warrior" or bool(t.get("droid", false))): continue
@@ -112,6 +111,9 @@ static func tiles(m: RefCounted, u: Dictionary, id: String) -> Array[Vector2i]:
 	return out
 
 static func use(m: RefCounted, actor_id: int, id: String, target_id: int = -1, tile: Vector2i = Vector2i(-1, -1)) -> bool:
+	# Backup requires explicit helper/mode selection through the stable mission API.
+	# The old enemy-targeted ability must never auto-select or fire a helper.
+	if id == "backup": return false
 	var u: Dictionary = m.unit_by_id(actor_id)
 	if reason(m, u, id) != "": return false
 	var def: Dictionary = m.abilities[id].duplicate(true)
