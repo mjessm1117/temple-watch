@@ -14,9 +14,7 @@
   "unit_kind": "duelist",
   "kit": [
     "strike",
-    "guard",
-    "w40_lunge",
-    "w40_finish"
+    "guard"
   ],
   "legacy_kit": [
     "strike",
@@ -161,7 +159,7 @@
     "duelist_grand_thousand_cuts": {"name":"Cuts Once per mission","rank":8,"ap":1,"target":"enemy","effect":"attack","cost":1,"ends_turn":true,"capstone":true,"cooldown":1000000000,"range":1.5,"damage":[5,7],"focus":4,"chain":{"consume":[{"tag":"EXPOSED","target":"area_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"STAGGERED","target":"area_enemies"}]},"effects":[{"type":"jump_strikes","target":"target","amount":9,"jumps":4,"range":4}],"chance":95,"melee":true,"once_per_mission":true,"description":"Exploit EXPOSED prey; apply STAGGERED for allies.","promotion_name":"Thousand Cuts · Once per mission"},
     "w40_lunge": {
       "name": "Lunge",
-      "description": "Move up to 3 walkable tiles into melee, then make one normal weapon attack. Preview the route and hit chance.",
+      "description": "Leap to a foe and strike it in melee.",
       "effect": "w40_class_action",
       "action": "lunge",
       "target": "enemy",
@@ -173,11 +171,14 @@
       "ends_turn": false,
       "attack": "weapon",
       "melee": true,
-      "movement": true
+      "movement": true,
+      "details": "Move up to 3 walkable tiles into melee, then make one normal weapon attack. Preview the route and hit chance.",
+      "chain": {},
+      "chain_name": "duelist_w40"
     },
     "w40_finish": {
       "name": "Finish",
-      "description": "Make a melee attack against an adjacent enemy. Gain +2 weapon damage if it has half HP or less. A kill refunds 1 AP once per turn.",
+      "description": "Strike harder against a wounded foe.",
       "effect": "w40_class_action",
       "action": "finish",
       "target": "enemy",
@@ -190,7 +191,10 @@
       "attack": "weapon",
       "melee": true,
       "wounded_bonus": 2,
-      "setup": true
+      "setup": true,
+      "details": "Make a melee attack against an adjacent enemy. Gain +2 weapon damage if it has half HP or less. A kill refunds 1 AP once per turn.",
+      "chain": {},
+      "chain_name": "duelist_w40"
     }
   }
 }

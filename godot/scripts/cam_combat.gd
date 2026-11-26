@@ -64,7 +64,12 @@ func await_return24() -> void:
 		await g.get_tree().process_frame
 
 func _process(_delta: float) -> void:
-	if g == null or g.camera == null or g.cinematic or preview_active: return
+	if g == null or g.camera == null: return
+	# An explicit selection/aim has already framed the battle. Do not apply the
+	# opening squad frame later and overwrite the player's zoom after aiming.
+	if g.cinematic or preview_active:
+		initial_frame40 = true
+		return
 	if not initial_frame40 and g.mission != null and g.hud_controls != null:
 		initial_frame40 = true
 		if g.hud_controls.phone != null or preload("res://scripts/phone_layout.gd").touch_device():
@@ -88,8 +93,9 @@ func _process(_delta: float) -> void:
 		if not actor.is_empty() and g.action == "move":
 			var location := Vector2i(int(actor.x), int(actor.y))
 			if framed_move_actor28 != g.selected_id or framed_move_position28 != location:
-				framed_move_actor28 = g.selected_id; framed_move_position28 = location
-				frame_selected_move28.call_deferred()
+				if g.camera_tween == null or not g.camera_tween.is_running():
+					framed_move_actor28 = g.selected_id; framed_move_position28 = location
+					frame_selected_move28.call_deferred()
 	if g.playing_enemy_events and not skip_requested and g.quiet_motions.is_empty():
 		for enemy in g.mission.living("enemy"):
 			var view = g.views.get(int(enemy.id))
@@ -139,6 +145,9 @@ func _ground_at28(screen: Vector2) -> Vector3:
 
 func frame_selected_safe29() -> void:
 	if g != null and is_instance_valid(g) and g.camera != null:
+		# HUD relayout may request framing during a rotate, pinch or selection.
+		# Let that intentional camera transition finish before correcting framing.
+		if g.camera_tween != null and g.camera_tween.is_running(): return
 		preload("res://scripts/w29a_phone_frame.gd").frame(g, _map_rect28())
 
 func center_selected_safe40() -> void:
@@ -157,7 +166,9 @@ func frame_selected_move28() -> void:
 	if g == null or not is_instance_valid(g) or g.camera == null or g.cinematic: return
 	var actor: Dictionary = g.mission.unit_by_id(g.selected_id)
 	if actor.is_empty(): return
-	if g.camera_tween != null and g.camera_tween.is_running(): g.camera_tween.kill()
+	if g.camera_tween != null and g.camera_tween.is_running():
+		framed_move_actor28 = -1
+		return
 	var reach: Dictionary = g.mission.reach_tiles(actor, mini(2, int(actor.get("ap", 0))))
 	var bounds := Rect2()
 	var first := true

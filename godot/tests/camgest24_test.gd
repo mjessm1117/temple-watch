@@ -91,6 +91,7 @@ func run() -> void:
 	game._select(int(unit.id))
 	await create_timer(0.5).timeout
 	game.pivot = Vector3(float(unit.x),0,float(unit.y))
+	game.zoom = CameraRules.selected_zoom(game.mission)
 	game._update_camera()
 	var unit_at: Vector2 = game.camera.unproject_position(Vector3(float(unit.x), 0.8, float(unit.y)))
 	check(Rect2(Vector2.ZERO,Vector2(root.size)).has_point(unit_at), "unit drag begins on visible unit")
@@ -115,7 +116,7 @@ func run() -> void:
 		print("CAMGEST24 LATENCY ", entry[0], "=", latency_ms, "ms")
 		if entry[0] == "unit": await capture("drag-frame1")
 		touch(t,0,point + Vector2(36,0),false)
-		check(game.pivot.distance_to(before) < 0.05 if entry[0] == "unit" else game.pivot.distance_to(before) > 0.05, "%s finger drag respects starting point" % entry[0])
+		check(game.pivot.distance_to(before) > 0.05, "%s finger drag pans the board" % entry[0])
 		var released: Vector3 = game.pivot
 		for i in 20: await process_frame
 		var drift: float = game.pivot.distance_to(released)
@@ -126,6 +127,8 @@ func run() -> void:
 		var control := find_control(game.overlay,name)
 		check(control != null and control.is_visible_in_tree(), name + " exists")
 		if control == null: continue
+		# Empty action-column space passes through; its actual buttons own touches.
+		if name == "AbilityTray": control = game.hud_controls.phone.more_button
 		var point := control.get_global_rect().get_center()
 		var before: Vector3 = game.pivot
 		touch(t,0,point,true)

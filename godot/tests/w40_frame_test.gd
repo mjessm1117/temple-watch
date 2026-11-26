@@ -22,7 +22,7 @@ func run() -> void:
 		check(not Phone.narrow(Vector2i(1366, 768)), "headless desktop fixture")
 	Phone.test_touch = 0
 	Phone.test_mobile = 0
-	check(not Phone.narrow(Vector2i(844, 390)), "explicit mouse device preserves FRAME layout on a small window")
+	check(Phone.narrow(Vector2i(844, 390)), "compact window keeps phone layout without a touch device")
 	Phone.test_touch = 1
 	Phone.test_mobile = 0
 	for entry in [[Vector2i(1426, 1003), 2.0], [Vector2i(844, 390), 3.0],

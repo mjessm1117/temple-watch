@@ -13,11 +13,9 @@
   "implemented": true,
   "unit_kind": "sniper",
   "kit": [
-    "shoot",
-    "overwatch",
-    "hunker",
-    "w40_spotter_shot",
-    "w40_deadeye"
+    "sniper_squadsight",
+    "sniper_spotter_round",
+    "sniper_quickdraw"
   ],
   "legacy_kit": [
     "sniper_squadsight",
@@ -658,7 +656,7 @@
     },
     "w40_spotter_shot": {
       "name": "Spotter Shot",
-      "description": "Make a normal shot at weapon range. If the target survives a hit, it becomes Marked. The next allied direct attack gains +15 aim and consumes the mark even on a miss. An unused mark expires at the end of this player turn.",
+      "description": "Shoot and mark a foe for an allied follow-up.",
       "effect": "w40_class_action",
       "action": "spotter_shot",
       "target": "enemy",
@@ -669,11 +667,14 @@
       "cooldown": 2,
       "ends_turn": false,
       "attack": "weapon",
-      "ammo_cost": 1
+      "ammo_cost": 1,
+      "details": "Make a normal shot at weapon range. If the target survives a hit, it becomes Marked. The next allied direct attack gains +15 aim and consumes the mark even on a miss. An unused mark expires at the end of this player turn.",
+      "chain": {},
+      "chain_name": "sniper_w40"
     },
     "w40_deadeye": {
       "name": "Deadeye",
-      "description": "Make a normal shot at weapon range with +2 weapon damage and −10 aim.",
+      "description": "Shoot with +2 damage and -10 aim.",
       "effect": "w40_class_action",
       "action": "deadeye",
       "target": "enemy",
@@ -687,7 +688,10 @@
       "ammo_cost": 1,
       "damage_mod": 2,
       "aim_mod": -10,
-      "setup": true
+      "setup": true,
+      "details": "Make a normal shot at weapon range with +2 weapon damage and \u221210 aim.",
+      "chain": {},
+      "chain_name": "sniper_w40"
     }
   },
   "base_stats": {

@@ -85,11 +85,35 @@ func scroll_drag(at: Vector2) -> void:
 	await frames(3)
 func button(id: String) -> Button:
 	return game.action_buttons.get(id) as Button
+# The fixed battle column keeps camera gestures free. All remaining equipped
+# actions are reached through More, including disabled rows under Other.
+func displayed_action(id: String) -> Button:
+	if hud.open_card != "": hud._close(); await frames()
+	var source := button(id)
+	if source != null and source.is_visible_in_tree(): return source
+	await tap(hud.more_button.get_global_rect().get_center())
+	check(hud.open_card == "more", "More opens for " + id)
+	var row: Button = hud.popup.find_child("MoreAbility_" + id, true, false) as Button
+	if row == null and hud.more_other_button.visible:
+		await tap(hud.more_other_button.get_global_rect().get_center())
+		row = hud.popup.find_child("MoreAbility_" + id, true, false) as Button
+	if row != null:
+		hud.detail_scroll.ensure_control_visible(row); await frames(3)
+	return row
+
+func action_clip(row: Button) -> Rect2:
+	var ancestor := row.get_parent()
+	while ancestor != null:
+		if ancestor is ScrollContainer: return ancestor.get_global_rect()
+		ancestor = ancestor.get_parent()
+	return hud.popup.get_global_rect() if hud.open_card == "more" else hud.ability_tray.get_global_rect()
+
 func readout() -> String:
 	return hud.unit_card_readout.text if hud != null else game.hud_controls.night.vitals_label.text
 func resources(actor: Dictionary) -> Array:
 	return [actor.ap,actor.get("ammo",-1),actor.get("focus_left",0),actor.get("medpacs",0),actor.get("grenades",0),actor.get("cooldowns",{}).duplicate(true)]
 func select(actor: Dictionary) -> void:
+	if hud != null and hud.open_card != "": hud._close()
 	game.selected_id = int(actor.id); game.action="move"; game.target_id=-1; game.preview_tile=Vector2i(-1,-1)
 	game._refresh(); await frames()
 func configure_fixture() -> void:
@@ -131,14 +155,14 @@ func kit_checks(size: Vector2i) -> void:
 		check(stale_ids.is_empty(), "%s %s excludes previous kit metadata: %s" % [size,actor.name,stale_ids])
 		for id in actor.kit:
 			if not game.mission.abilities.has(id) or bool(game.mission.abilities[id].get("passive",false)): continue
-			var source := button(str(id))
-			check(source != null and source.visible and source.get_parent() == hud.ability_scroll.get_node("ActionColumn"), "%s %s equipped %s in persistent list" % [size,actor.name,id])
+			var source := await displayed_action(str(id))
+			check(source != null and source.is_visible_in_tree(), "%s %s equipped %s reachable in column or More" % [size,actor.name,id])
 			if source == null: continue
-			hud.ability_scroll.ensure_control_visible(source); await frames(2)
 			var box := source.get_global_rect()
 			var css_ratio: Vector2 = Vector2(size) / game.get_viewport().get_visible_rect().size
 			check(box.size.x*css_ratio.x >= 43.9 and box.size.y*css_ratio.y >= 43.9, "%s %s target >=44 CSS px" % [size,id])
-			check(hud.ability_scroll.get_global_rect().grow(1).encloses(box), "%s %s reachable by list scroll" % [size,id])
+			check(action_clip(source).grow(1).encloses(box), "%s %s entire action reachable after scrolling" % [size,id])
+		hud._close(); await frames()
 		check(readout().contains(str(actor.name)) and readout().contains("HP") and readout().contains("ARM"), "%s selected %s status shows name/HP/armor" % [size,actor.name])
 		var hp_before: int=actor.hp; actor.hp-=2; game._refresh(); await frames()
 		check(readout().contains("%d/%d" % [actor.hp,actor.max_hp]), "%s status updates damage" % size)
@@ -214,9 +238,9 @@ func targeting_checks(size: Vector2i) -> void:
 	# A legal ordinary melee attack remains available independently of empty Shoot/Momentum.
 	actor.ap=8; actor.ammo=0; actor.kit.append("strike"); enemy.x=actor.x; enemy.y=actor.y+1
 	game._refresh(); await frames()
-	var strike:=button("strike")
-	check(strike.visible and not strike.disabled and game.mission.chain_momentum==0, "%s ordinary Strike available without Shoot/Momentum" % size)
-	Targeting.choose_action40(game,"strike"); await frames()
+	var strike := await displayed_action("strike")
+	check(strike != null and strike.is_visible_in_tree() and not strike.disabled and game.mission.chain_momentum==0, "%s ordinary Strike available without Shoot/Momentum" % size)
+	hud._close(); Targeting.choose_action40(game,"strike"); await frames()
 	check(hud.odds_badge.is_visible_in_tree() and hud.odds_badge.text.contains("ENDS UNIT TURN"), "%s Strike preview warns it ends the unit turn" % size)
 	check(game.shot_label.text.contains("1 AP") and game.shot_label.text.contains("ends unit turn") and not game.shot_label.text.contains("2 AP"), "%s detailed Strike cost agrees with compact preview" % size)
 	var before_attacks: int=game.attack_requests
@@ -227,14 +251,17 @@ func targeting_checks(size: Vector2i) -> void:
 
 func reload_edges() -> void:
 	var actor: Dictionary=squad[1]; await select(actor)
-	var row:=button("reload")
 	for after_scroll in [false,true]:
 		for edge in ["center","left","right","top","bottom"]:
 			actor.ap=8; actor.ammo=0; actor.cooldowns={}; game._refresh(); await frames()
+			var row := await displayed_action("reload")
+			check(row != null, "Reload has an overflow row")
+			if row == null: continue
 			if after_scroll:
-				hud.ability_scroll.scroll_vertical=0; await frames()
-				await scroll_drag(hud.ability_scroll.get_global_rect().get_center())
-			hud.ability_scroll.ensure_control_visible(row); await frames(3)
+				hud.detail_scroll.scroll_vertical=0; await frames()
+				await scroll_drag(hud.detail_scroll.get_global_rect().get_center())
+				hud.detail_scroll.ensure_control_visible(row); await frames(3)
+			check(action_clip(row).encloses(row.get_global_rect()), "Reload row fully exposed before edge tap")
 			var box:=row.get_global_rect(); var at:=box.get_center()
 			if edge=="left": at.x=box.position.x+6
 			if edge=="right": at.x=box.end.x-6
@@ -423,6 +450,23 @@ func rebuild_checks() -> void:
 		check(lighting_owners==1,"rotation cycle %d has one aim-lighting owner (%d)" % [iteration,lighting_owners])
 		check(game.overlay.find_children("HudMonitor40","Timer",true,false).size()==1,"rotation cycle %d has one refresh timer" % iteration)
 
+func radio_checks() -> void:
+	game._cancel_order()
+	for size in [Vector2i(844,390), Vector2i(390,844)]:
+		await resize_to(size,3)
+		var comms = game.get_meta("story_comms")
+		if hud.alerts != null: hud.alerts.queue.clear(); hud.alerts.remaining = 0
+		comms.show_radio("Kira", "Kira", "Hold here. The squad has a clear path to the extraction zone.", 2)
+		await frames(6)
+		var card: Control = hud.alerts.card if size.y > size.x and hud.alerts != null else comms.card
+		check(card.is_visible_in_tree(), "%s radio stays visible" % size)
+		check(game.get_viewport().get_visible_rect().encloses(card.get_global_rect()), "%s radio fits viewport after orientation change" % size)
+		for control in [hud.ability_tray,hud.unit_plate,hud.end_button,hud.camera_rail]:
+			check(not card.get_global_rect().intersects(control.get_global_rect()), "%s radio clears %s" % [size,control.name])
+		for label in card.find_children("*","Label",true,false):
+			check(card.get_global_rect().encloses(label.get_global_rect()), "%s radio text remains inside its card" % size)
+		card.hide()
+
 func run() -> void:
 	for connection in root.size_changed.get_connections():
 		if connection.callable.get_object()==root.get_node_or_null("Graphics"): root.size_changed.disconnect(connection.callable)
@@ -444,7 +488,7 @@ func run() -> void:
 		await kit_checks(size);await targeting_checks(size)
 		if size.x in [1426,844]: await decision_checks(size)
 	await resize_to(Vector2i(844,390),3)
-	await reload_edges();await end_turn_check();await rebuild_checks();objective_marker_checks();await backup_checks()
+	await reload_edges();await end_turn_check();await rebuild_checks();objective_marker_checks();await backup_checks();await radio_checks()
 	game.queue_free();hud=null;game=null;squad.clear();enemy={};await frames()
 	print("W40 HUD: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)

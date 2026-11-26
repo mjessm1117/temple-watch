@@ -30,6 +30,18 @@ static func starter_rows(r: Dictionary) -> Array:
 		out.append(row)
 	return out
 
+static func _icon(ability: Dictionary) -> String:
+	match str(ability.get("effect", "")):
+		"attack", "backup": return "strike" if bool(ability.get("melee", false)) else "shoot"
+		"blast", "wave", "area_attack": return "grenade"
+		"heal", "mass_heal": return "stabilize"
+		"buff", "area_buff", "aura", "guard", "hunker", "hold_line": return "barrier"
+		"status": return "mark"
+		"displace": return "push"
+		"ap", "handoff", "leap", "shadow": return "dash"
+		"focus": return "meditate"
+	return "sense"
+
 func _label(text: String, font_size: int = 13, color: Color = S.TEXT) -> Label:
 	var label := UI.label(text, font_size, color)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -67,6 +79,7 @@ func build() -> void:
 		if bool(row.get("once_turn", false)): limit = "Once per turn"
 		contents.add_child(_label("%d AP · %d Focus · %s" % [int(row.get("ap", row.get("cost", 1))), int(row.get("focus", 0)), limit], 13, S.CYAN))
 		contents.add_child(_label(str(row.get("description", row.get("desc", "")))))
+		if row.has("details"): contents.add_child(_label(str(row.details)))
 	var grid := GridContainer.new(); grid.name = "ComboGrid"; grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 6); grid.add_theme_constant_override("v_separation", 8)
 	grid.size_flags_horizontal = SIZE_EXPAND_FILL; add_child(grid)
@@ -75,10 +88,9 @@ func build() -> void:
 		title.size_flags_horizontal = SIZE_EXPAND_FILL; grid.add_child(title); columns[column] = title
 	var nodes := Progression.nodes()
 	for tier in range(1, 4):
-		rows[tier] = []
 		for column in ["setup", "finish", "rescue"]:
 			var id := "%s_%d" % [column, tier]
-			var cell := _node_card(r, id, nodes[id]); grid.add_child(cell); rows[tier].append(cell)
+			var cell := _node_card(r, id, nodes[id]); grid.add_child(cell)
 	add_child(_node_card(r, "partner_mastery", nodes.partner_mastery))
 	var capstones: Array = Classes.class_data(str(r.cls)).get("tree", {}).get("capstones", [])
 	var retained := Progression.effective_picks(r)
@@ -91,6 +103,32 @@ func build() -> void:
 	respec.name = "RespecSkills"; respec.custom_minimum_size.y = 44; add_child(respec)
 	if blocker != "" and not r.s2_nodes.is_empty(): add_child(_label(blocker, 12, S.MUTED))
 	add_child(_label("Respec refunds S2 training points. Free through rank 3, then 30 Cr and 1 day. Between missions only; veteran powers are retained.", 12, S.MUTED))
+	_rank_overview(r)
+
+func _rank_overview(r: Dictionary) -> void:
+	var ranks := S.column(6)
+	ranks.name = "RankColumns"
+	add_child(ranks)
+	ranks.add_child(_label("RANK PROGRESSION", 14, S.CYAN))
+	var side := "jedi" if Progression.is_jedi(r) else "soldier"
+	for definition in Classes.ranks(side):
+		var rank := int(definition.level)
+		var row := S.column(4)
+		row.name = "Rank%d" % rank
+		row.custom_minimum_size.y = 44
+		ranks.add_child(row); rows[rank] = row
+		var title := _label("RANK %d · %s" % [rank, str(definition.tier).to_upper()], 13, S.GOLD)
+		title.name = "Tier"; row.add_child(title)
+		var benefit := "Automatic class actions" if rank == 1 else "+1 training point"
+		match rank:
+			2: benefit += " · Tier 1 upgrades"
+			3: benefit += " · Tier 2 upgrades"
+			5: benefit += " · Tier 3 upgrades"
+			7: benefit += " · Partner Mastery"
+		var description := _label(benefit, 12)
+		description.name = "Description"; row.add_child(description)
+		var state := _label("REACHED" if rank <= int(r.rank) else "Reach rank %d" % rank, 12, S.MUTED)
+		state.name = "LockReason"; row.add_child(state)
 
 func _node_card(r: Dictionary, id: String, node: Dictionary) -> PanelContainer:
 	var panel := S.panel(); panel.name = "Node_" + id; panel.size_flags_horizontal = SIZE_EXPAND_FILL

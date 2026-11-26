@@ -177,7 +177,14 @@ func refresh() -> void:
 	sight.visible = active
 	cine_toggle.text = "Cinematics: On" if g.action_camera else "Cinematics: Off"
 	if phone and g.hud_controls.phone != null:
-		g.hud_controls.phone.ability_tray.show()
+		var phone_hud = g.hud_controls.phone
+		phone_hud.ability_tray.show()
+		var column: Rect2 = preload("res://scripts/w34a_action_column.gd").box(phone_hud.overlay.size, phone_hud.unit_plate.get_rect())
+		if active and phone_hud.overlay.size.y > phone_hud.overlay.size.x:
+			column.position.y = 126
+			column.size.y = minf(column.size.y, phone_hud.unit_plate.position.y - column.position.y - 8)
+		preload("res://scripts/hud_phone_layout.gd").place(phone_hud.ability_tray, column)
+		preload("res://scripts/hud_phone_layout.gd").place(phone_hud.action_art, column)
 		g.hud_controls.phone.camera_rail.visible = not active
 		g.hud_controls.phone.camera_art.visible = not active
 		g.hud_controls.phone.end_button.visible = not active
@@ -276,10 +283,10 @@ func _layout_landscape39() -> void:
 	var safe := preload("res://scripts/phone_layout.gd").safe_margins(root_size)
 	if css.y > css.x:
 		panel.anchor_left = 0; panel.anchor_right = 1; panel.anchor_top = 1; panel.anchor_bottom = 1
-		panel.offset_left = safe.x + 6; panel.offset_right = -safe.z - 6
+		panel.offset_left = safe.x + 12 / scale39; panel.offset_right = -safe.z - 12 / scale39
 		panel.offset_top = -safe.w - 68 / scale39; panel.offset_bottom = -safe.w - 6 / scale39
 		target_row.anchor_left = 0; target_row.anchor_right = 1; target_row.anchor_top = 0; target_row.anchor_bottom = 0
-		target_row.offset_left = safe.x + 6; target_row.offset_right = -safe.z - 6
+		target_row.offset_left = safe.x + 12 / scale39; target_row.offset_right = -safe.z - 12 / scale39
 		target_row.offset_top = safe.y + 64 / scale39; target_row.offset_bottom = safe.y + 118 / scale39
 		for button in [confirm, cancel]: button.custom_minimum_size = Vector2(44, 44) / scale39
 		for button in targets.get_parent().get_children():

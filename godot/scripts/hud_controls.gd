@@ -454,7 +454,7 @@ func _refresh() -> void:
 		g.log_label.visible = false
 	if phone != null: phone.refresh(true)
 	if bar != null: bar.refresh()
-	# All equipped actions have stable positions; a combo hint must not displace one.
+	_pulse_chain_hint31(u)
 	if aim_ui != null: aim_ui.refresh()
 	_sync_aim_confirm31()
 	if phone != null: night.chips.visible = false
@@ -645,7 +645,7 @@ func _rebuild40() -> void:
 func _monitor40() -> void:
 	_resize40()
 	if phone != null:
-		phone.refresh_status40()
+		if phone.has_method("refresh_status40"): phone.refresh_status40()
 		if backup_picker40 != null: backup_picker40.refresh()
 	elif is_instance_valid(night): night.refresh()
 	_publish40()

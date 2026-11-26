@@ -85,7 +85,9 @@ func check_catalog() -> void:
 		var names: Array = STARTERS[class_id]
 		var expected := names.map(skill_id)
 		check(row.get("starter_kit", []) == expected, "%s has its two ordered signatures" % class_id)
-		check(row.get("kit", []).has("strike" if row.get("side") == "jedi" else "shoot"), "%s retains its ordinary attack" % class_id)
+		var deployed := {"kit": row.get("kit", []).duplicate(), "passives": []}
+		Progression.apply_to_battle_unit(deployed, {"cls": class_id, "rank": 1})
+		check(deployed.kit.has("strike" if row.get("side") == "jedi" else "shoot"), "%s deployment retains its ordinary attack" % class_id)
 		var starter_cards := SkillScreen.starter_rows({"cls": class_id})
 		check(starter_cards.size() == 2, "%s tree lists two automatic actions" % class_id)
 		for index in names.size():
@@ -93,7 +95,7 @@ func check_catalog() -> void:
 			var id := skill_id(name)
 			var definition: Dictionary = catalog.get(id, {})
 			var expected_focus := 1 if row.get("side") == "jedi" and id not in ["w40_protect", "w40_form_switch"] else 0
-			check(id in row.get("kit", []) and definition == row.get("abilities", {}).get(id, {}), "%s resolves through the class-owned catalog" % name)
+			check(id in row.get("starter_kit", []) and definition == row.get("abilities", {}).get(id, {}), "%s resolves through the class-owned catalog" % name)
 			check(definition.get("name") == name, "%s exact engine name" % name)
 			check(Ability.cost(definition, {"ap": 2}) == (0 if id == "w40_form_switch" else 1), "%s engine AP cost" % name)
 			check(int(definition.get("focus", 0)) == expected_focus, "%s engine Focus cost" % name)
@@ -119,6 +121,7 @@ func arena(classes: Array, positions: Array[Vector2i]) -> RefCounted:
 		m._spawn(kind, positions[i].x, positions[i].y, -1)
 		var actor: Dictionary = m.units[-1]
 		if actor.side == "player":
+			Progression.apply_to_battle_unit(actor, {"cls": classes[i], "rank": 1})
 			if float(actor.range) >= 2.0:
 				actor.ammo = 4
 			Skills.start_mission(actor, m.abilities)
@@ -527,7 +530,9 @@ func check_meditation_backup() -> void:
 	check(m.shot(caller_id, foe_id), "Caller confirms the ordinary attack")
 	var followups: Array = m.w40_attack_history.filter(func(event): return bool(event.get("w40_followup", false)))
 	check(followups.size() == 1 and bool(followups[0].get("w40_guaranteed_hit", false)), "A missed caller shot still gets one guaranteed helper hit")
-	check(hp - int(foe.hp) == 2 and int(helper.ap) == helper_ap and int(helper.ammo) == helper_ammo - 1,
+	# Guaranteed accuracy still allows an ordinary critical hit (+2 damage).
+	var expected_damage := 4 if followups.size() == 1 and str(followups[0].outcome) == "crits" else 2
+	check(hp - int(foe.hp) == expected_damage and int(helper.ap) == helper_ap and int(helper.ammo) == helper_ammo - 1,
 		"Guaranteed helper follows for no AP, uses one round, and respects two armor")
 
 func check_rescue_protect() -> void:

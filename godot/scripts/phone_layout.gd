@@ -77,11 +77,10 @@ static func safe_rect(view_size: Vector2) -> Rect2:
 static func narrow(size: Vector2i) -> bool:
 	var logical := logical_size(size)
 	if logical.x <= 0.0 or logical.y <= 0.0: return false
-	# Headless layout fixtures have no input device; retain their size contract.
-	# Explicit device overrides still exercise FRAME's touch/mouse behavior.
-	if DisplayServer.get_name() == "headless" and test_touch < 0 and test_mobile < 0:
-		return minf(logical.x, logical.y) < 900.0 and maxf(logical.x, logical.y) < 1200.0
-	return mobile_device() or touch_device()
+	# Compact windows need phone controls even before a touch device is detected.
+	# FRAME also keeps touch controls reachable on larger tablets and laptops.
+	var compact := minf(logical.x, logical.y) < 900.0 and maxf(logical.x, logical.y) < 1200.0
+	return compact or mobile_device() or touch_device()
 
 static func battle_board_fraction(size: Vector2) -> float:
 	# Conservative area budget for the scaled top, tray and two collapsed cards.

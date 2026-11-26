@@ -15,8 +15,11 @@
   "kit": [
     "strike",
     "guard",
-    "w40_cloak",
-    "w40_ambush"
+    "meditate",
+    "shadowStep",
+    "disarm",
+    "pull",
+    "breach"
   ],
   "legacy_kit": [
     "strike",
@@ -177,7 +180,7 @@
     "sentinel_grand_eclipse": {"name":"Eye Once per mission","rank":8,"ap":1,"target":"self","effect":"aura","cost":1,"ends_turn":true,"capstone":true,"cooldown":1000000000,"range":8,"damage":[7,9],"cover_damage":9,"focus":4,"chain":{"consume":[{"tag":"EXPOSED","target":"area_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"IONIZED","target":"area_enemies"}]},"effects":[{"type":"reveal","target":"all_enemies"},{"type":"tag","target":"all_enemies","tag":"MARKED"},{"type":"aim_boost","target":"all_allies","amount":15},{"type":"disarm","target":"all_enemies"}],"aim":0,"enemy_aim":0,"once_per_mission":true,"description":"Spend EXPOSED; gain IONIZED for your next move.","promotion_name":"Eclipse · Once per mission"},
     "w40_cloak": {
       "name": "Cloak",
-      "description": "Move up to 3 walkable tiles without triggering overwatch and gain 2 shield. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "description": "Move 3 tiles safely and gain 2 shield.",
       "effect": "w40_class_action",
       "action": "cloak",
       "target": "tile",
@@ -190,11 +193,14 @@
       "movement": true,
       "ignore_overwatch": true,
       "shield": 2,
-      "setup": true
+      "setup": true,
+      "details": "Move up to 3 walkable tiles without triggering overwatch and gain 2 shield. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "sentinel_w40"
     },
     "w40_ambush": {
       "name": "Ambush",
-      "description": "Make a melee attack against an adjacent enemy. Against an Exposed target, gain +2 weapon damage. The next successful allied direct hit deals +2 damage after armor and consumes the exposure. A miss leaves it in place until the end of this player turn.",
+      "description": "Strike from concealment for bonus damage.",
       "effect": "w40_class_action",
       "action": "ambush",
       "target": "enemy",
@@ -206,7 +212,10 @@
       "ends_turn": false,
       "attack": "weapon",
       "melee": true,
-      "exposed_bonus": 2
+      "exposed_bonus": 2,
+      "details": "Make a melee attack against an adjacent enemy. Against an Exposed target, gain +2 weapon damage. The next successful allied direct hit deals +2 damage after armor and consumes the exposure. A miss leaves it in place until the end of this player turn.",
+      "chain": {},
+      "chain_name": "sentinel_w40"
     }
   }
 }

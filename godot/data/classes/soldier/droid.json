@@ -17,11 +17,10 @@
   "implemented": true,
   "unit_kind": "droid",
   "kit": [
-    "shoot",
-    "overwatch",
-    "hunker",
-    "w40_self_repair",
-    "w40_covering_fire"
+    "droid_rebuild",
+    "droid_repeater_module",
+    "droid_shield_module",
+    "droid_sensor_module"
   ],
   "legacy_kit": [
     "droid_rebuild",
@@ -689,7 +688,7 @@
     },
     "w40_self_repair": {
       "name": "Self Repair",
-      "description": "Heal yourself for 4 HP. Two class charges per mission.",
+      "description": "Repair yourself using a limited mission charge.",
       "effect": "w40_class_action",
       "action": "self_repair",
       "target": "self",
@@ -701,11 +700,14 @@
       "ends_turn": false,
       "heal": 4,
       "charges_per_mission": 2,
-      "charges": "w40_self_repair_charges"
+      "charges": "w40_self_repair_charges",
+      "details": "Heal yourself for 4 HP. Two class charges per mission.",
+      "chain": {},
+      "chain_name": "droid_w40"
     },
     "w40_covering_fire": {
       "name": "Covering Fire",
-      "description": "Make a normal shot at weapon range. Give 2 shield to the closest living ally within 3 tiles of you, even if you miss. Ties use roster order. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "description": "Shoot and grant 2 shield to your closest nearby ally.",
       "effect": "w40_class_action",
       "action": "covering_fire",
       "target": "enemy",
@@ -719,7 +721,10 @@
       "ammo_cost": 1,
       "shield": 2,
       "shield_range": 3,
-      "setup": true
+      "setup": true,
+      "details": "Make a normal shot at weapon range. Give 2 shield to the closest living ally within 3 tiles of you, even if you miss. Ties use roster order. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "droid_w40"
     }
   },
   "base_stats": {

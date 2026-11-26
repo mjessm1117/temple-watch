@@ -175,6 +175,10 @@ static func apply_to_battle_unit(unit: Dictionary, roster_row: Dictionary) -> vo
 	# BACKUP bridge calls once after its final rank-one kit/Focus override.
 	migrate(roster_row)
 	unit.s2_nodes = roster_row.s2_nodes.duplicate()
+	# Legacy class kits for newly playable classes may be empty. Ordinary
+	# attacks belong to deployment; class starters are merged below.
+	var attack := "strike" if is_jedi(roster_row) else "shoot"
+	if attack not in unit.kit: unit.kit.append(attack)
 	var catalog := Classes.ability_catalog()
 	for ability in battle_abilities(roster_row):
 		if ability not in unit.get("kit", []): unit.kit.append(ability)

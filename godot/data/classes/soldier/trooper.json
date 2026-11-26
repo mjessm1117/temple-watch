@@ -13,8 +13,9 @@
     "shoot",
     "overwatch",
     "hunker",
-    "w40_suppress",
-    "w40_breach_grenade"
+    "suppress",
+    "rapidFire",
+    "rally"
   ],
   "legacy_kit": ["shoot", "overwatch", "hunker", "suppress", "rapidFire", "rally"],
   "passives": [],
@@ -586,7 +587,7 @@
     },
     "w40_suppress": {
       "name": "Suppress",
-      "description": "Make a normal shot at weapon range. Even on a miss, cancel the target’s overwatch and give it −30 aim for the next enemy turn.",
+      "description": "Suppress an enemy to reduce its next attack.",
       "effect": "w40_class_action",
       "action": "suppress",
       "target": "enemy",
@@ -599,11 +600,14 @@
       "attack": "weapon",
       "ammo_cost": 1,
       "enemy_aim": -30,
-      "setup": true
+      "setup": true,
+      "details": "Make a normal shot at weapon range. Even on a miss, cancel the target\u2019s overwatch and give it \u221230 aim for the next enemy turn.",
+      "chain": {},
+      "chain_name": "trooper_w40"
     },
     "w40_breach_grenade": {
       "name": "Breach Grenade",
-      "description": "Throw up to 6 tiles. The 1-tile blast deals 3 damage and removes 1 armor. It can harm allies. One class charge per mission.",
+      "description": "Blast for 3 damage and remove 1 armor.",
       "effect": "w40_class_action",
       "action": "breach_grenade",
       "target": "tile_area",
@@ -617,7 +621,10 @@
       "radius": 1,
       "armor_shred": 1,
       "charges_per_mission": 1,
-      "charges": "w40_breach_grenade_charges"
+      "charges": "w40_breach_grenade_charges",
+      "details": "Throw up to 6 tiles. The 1-tile blast deals 3 damage and removes 1 armor. It can harm allies. One class charge per mission.",
+      "chain": {},
+      "chain_name": "trooper_w40"
     }
   },
   "base_stats": {

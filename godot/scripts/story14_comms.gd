@@ -246,7 +246,7 @@ func _show(g: Node, event: String, players: Array) -> void:
 func show_radio(speaker: String, portrait_key: String, text: String, priority: int) -> void:
 	var g: Node = game.get_ref()
 	if g == null or not is_instance_valid(g) or text.is_empty(): return
-	if g.get("hud_controls") != null and g.hud_controls.phone != null and g.hud_controls.phone.has_method("queue_radio") and g.get_viewport().get_visible_rect().size.y > g.get_viewport().get_visible_rect().size.x:
+	if g.get("hud_controls") != null and g.hud_controls.phone != null and g.hud_controls.phone.has_method("queue_radio") and g.hud_controls.phone.get("alerts") != null and g.get_viewport().get_visible_rect().size.y > g.get_viewport().get_visible_rect().size.x:
 		g.hud_controls.phone.queue_radio(speaker, text, priority)
 		return
 	if layer == null: _build(g)
@@ -272,6 +272,8 @@ func show_radio(speaker: String, portrait_key: String, text: String, priority: i
 	card.position = Vector2(maxf(12.0,width-card.custom_minimum_size.x-12.0) if selected_x < width*0.5 else 12.0, 12.0)
 	if selected_x >= card.position.x-24.0 and selected_x <= card.position.x+card.custom_minimum_size.x+24.0 and selected_y >= 0.0 and selected_y < 130.0:
 		card.position.y = maxf(12.0,minf(150.0,height-190.0))
+	if g.get("hud_controls") != null and g.hud_controls.phone != null and g.hud_controls.phone.has_method("place_radio40"):
+		g.hud_controls.phone.place_radio40(card)
 	if fade != null and fade.is_running(): fade.kill()
 	fade = g.create_tween()
 	fade.tween_interval(2.2 if priority < 2 else 3.0)

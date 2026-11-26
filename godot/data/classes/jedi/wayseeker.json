@@ -15,8 +15,12 @@
   "kit": [
     "strike",
     "guard",
-    "w40_tremor",
-    "w40_shelter"
+    "meditate",
+    "beastCalm",
+    "pull",
+    "push",
+    "breach",
+    "tremor"
   ],
   "legacy_kit": [
     "strike",
@@ -179,7 +183,7 @@
     "wayseeker_grand_living_mountain": {"name":"Root Once per mission","rank":8,"ap":1,"target":"tile_area","effect":"blast","cost":1,"ends_turn":true,"capstone":true,"cooldown":1000000000,"range":7,"damage":[8,10],"cover_damage":10,"focus":4,"chain":{"consume":[{"tag":"LIFTED","target":"area_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"STAGGERED","target":"area_enemies"}]},"effects":[{"type":"damage","target":"area_enemies","amount":3},{"type":"hold","target":"all_enemies"},{"type":"shield","target":"all_allies","amount":12},{"type":"tag","target":"all_enemies","tag":"PINNED"}],"once_per_mission":true,"description":"Exploit LIFTED foes; apply STAGGERED across the area.","promotion_name":"Living Mountain · Once per mission"},
     "w40_tremor": {
       "name": "Tremor",
-      "description": "Target a tile within 5 tiles. Enemies in the 1-tile blast take 3 damage and lose 2 movement through their next turn.",
+      "description": "Blast enemies for 3 damage and slow their movement.",
       "effect": "w40_class_action",
       "action": "tremor",
       "target": "tile_area",
@@ -191,11 +195,14 @@
       "ends_turn": false,
       "damage": 3,
       "radius": 1,
-      "slow": 2
+      "slow": 2,
+      "details": "Target a tile within 5 tiles. Enemies in the 1-tile blast take 3 damage and lose 2 movement through their next turn.",
+      "chain": {},
+      "chain_name": "wayseeker_w40"
     },
     "w40_shelter": {
       "name": "Shelter",
-      "description": "Place a zone within 4 tiles. Allies in sight of its center and within 2 tiles gain 2 shield once on placement. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "description": "Shield nearby allies from incoming damage.",
       "effect": "w40_class_action",
       "action": "shelter",
       "target": "tile_area",
@@ -207,7 +214,10 @@
       "ends_turn": false,
       "shield": 2,
       "radius": 2,
-      "setup": true
+      "setup": true,
+      "details": "Place a zone within 4 tiles. Allies in sight of its center and within 2 tiles gain 2 shield once on placement. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "wayseeker_w40"
     }
   }
 }

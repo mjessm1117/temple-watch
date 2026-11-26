@@ -147,7 +147,9 @@ func run() -> void:
 	check(not screen.deploy.disabled, "swapped squad deploys")
 	var gear_api: Script = Gear
 	if gear_api.has_method("basic_gear"):
+		check(not c.select_mission(0, screen.selected).is_empty(), "selected squad enters a mission before deployment")
 		var battle = Bridge.create(c, 8)
+		check(battle != null, "battle bridge deploys selected squad")
 		if battle != null:
 			for unit in battle.living("player"):
 				var kit: Dictionary = gear_api.call("basic_gear", c.soldier(str(unit.rid)))

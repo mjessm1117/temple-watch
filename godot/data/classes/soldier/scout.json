@@ -12,9 +12,9 @@
   "kit": [
     "shoot",
     "overwatch",
-    "hunker",
-    "w40_spot",
-    "w40_reposition"
+    "mark",
+    "runGun",
+    "deadeye"
   ],
   "legacy_kit": ["shoot", "overwatch", "mark", "runGun", "deadeye"],
   "passives": ["spotter", "ghost"],
@@ -632,7 +632,7 @@
     },
     "w40_spot": {
       "name": "Spot",
-      "description": "Mark a visible enemy within 10 tiles. The next allied direct attack gains +15 aim and consumes the mark even on a miss. An unused mark expires at the end of this player turn.",
+      "description": "Mark an enemy for your squad.",
       "effect": "w40_class_action",
       "action": "spot",
       "target": "enemy",
@@ -642,11 +642,14 @@
       "focus": 0,
       "cooldown": 2,
       "ends_turn": false,
-      "setup": true
+      "setup": true,
+      "details": "Mark a visible enemy within 10 tiles. The next allied direct attack gains +15 aim and consumes the mark even on a miss. An unused mark expires at the end of this player turn.",
+      "chain": {},
+      "chain_name": "scout_w40"
     },
     "w40_reposition": {
       "name": "Reposition",
-      "description": "Move up to 3 walkable tiles without triggering overwatch. Confirm the landing tile.",
+      "description": "Move to a better firing position.",
       "effect": "w40_class_action",
       "action": "reposition",
       "target": "tile",
@@ -657,7 +660,10 @@
       "cooldown": 2,
       "ends_turn": false,
       "movement": true,
-      "ignore_overwatch": true
+      "ignore_overwatch": true,
+      "details": "Move up to 3 walkable tiles without triggering overwatch. Confirm the landing tile.",
+      "chain": {},
+      "chain_name": "scout_w40"
     }
   },
   "base_stats": {

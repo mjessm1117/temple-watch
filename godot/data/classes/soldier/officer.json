@@ -13,11 +13,9 @@
   "implemented": true,
   "unit_kind": "officer",
   "kit": [
-    "shoot",
-    "overwatch",
-    "hunker",
-    "w40_rally",
-    "w40_designate"
+    "officer_take_that_shot",
+    "officer_command_mark",
+    "officer_rally_line"
   ],
   "legacy_kit": [
     "officer_take_that_shot",
@@ -675,7 +673,7 @@
     },
     "w40_rally": {
       "name": "Rally",
-      "description": "Give a visible ally within 5 tiles +15 aim on its next direct attack this player turn and 2 shield. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "description": "Rally an ally to improve its next attack.",
       "effect": "w40_class_action",
       "action": "rally",
       "target": "ally_other",
@@ -686,11 +684,14 @@
       "cooldown": 2,
       "ends_turn": false,
       "aim": 15,
-      "shield": 2
+      "shield": 2,
+      "details": "Give a visible ally within 5 tiles +15 aim on its next direct attack this player turn and 2 shield. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "officer_w40"
     },
     "w40_designate": {
       "name": "Designate",
-      "description": "Mark a visible enemy at weapon range. The next allied direct attack gains +15 aim and consumes the mark even on a miss. An unused mark expires at the end of this player turn. An ally that consumes the mark with a hit gains 1 shield once per turn. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "description": "Mark an enemy for allied follow-up attacks.",
       "effect": "w40_class_action",
       "action": "designate",
       "target": "enemy",
@@ -701,7 +702,10 @@
       "cooldown": 2,
       "ends_turn": false,
       "shield_on_consume": 1,
-      "setup": true
+      "setup": true,
+      "details": "Mark a visible enemy at weapon range. The next allied direct attack gains +15 aim and consumes the mark even on a miss. An unused mark expires at the end of this player turn. An ally that consumes the mark with a hit gains 1 shield once per turn. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "officer_w40"
     }
   },
   "base_stats": {

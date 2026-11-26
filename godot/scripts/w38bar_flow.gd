@@ -88,7 +88,7 @@ func end_turn() -> void:
 		var ready := 0
 		for unit in g.mission.living("player"):
 			if int(unit.get("ap", 0)) > 0: ready += 1
-		end_notice.text = "%d ready\nEnd turn?" % ready
+		end_notice.text = "%d squad members still have actions. End turn?" % ready
 		hud.end_button.text = "END TURN?"; hud.end_button.set_pressed_no_signal(true)
 	else: reset_end()
 	sync()

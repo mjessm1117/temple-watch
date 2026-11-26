@@ -65,9 +65,12 @@ func run() -> void:
 		var z: float = game.zoom
 		touch(t, 9, a, true); touch(t, 2, b, true)
 		drag(t, 2, b, b + Vector2(24, 0))
+		check(t.pinch_target < z, "spread starts eased zoom")
+		await create_timer(0.16).timeout
 		check(game.zoom < z, "spread zooms in")
 		var inward: float = game.zoom
 		drag(t, 2, b + Vector2(24, 0), b - Vector2(14, 0))
+		await create_timer(0.16).timeout
 		check(game.zoom > inward, "pinch inward zooms out")
 		check(game.zoom >= 9.0 and game.zoom <= 65.0, "zoom stays bounded")
 		var yaw: float = game.yaw
@@ -76,6 +79,7 @@ func run() -> void:
 		check(absf(game.yaw - yaw) <= 0.25001, "large twist events keep the rotation bound")
 		var both_zoom: float = game.zoom; var both_yaw: float = game.yaw
 		drag(t, 2, b + Vector2(0, 24), b + Vector2(24, 42))
+		await create_timer(0.16).timeout
 		check(absf(game.zoom - both_zoom) > 0.01 and absf(game.yaw - both_yaw) > 0.01, "combined pinch and twist")
 		touch(t, 2, b + Vector2(24, 42), false)
 		check(t.pinching, "remaining finger cannot tap")

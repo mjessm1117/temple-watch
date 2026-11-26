@@ -45,6 +45,11 @@ func setup(game, root: Control, badge_parent: Control = null) -> void:
 	badge.expand_icon = true; badge.add_theme_constant_override("icon_max_width", 28)
 	badge.clip_text = true; badge.size = Vector2(132,44); badge.pressed.connect(open_picker)
 	UI.style_button(badge)
+	badge.add_theme_font_size_override("font_size", 12)
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var style := badge.get_theme_stylebox(state).duplicate()
+		style.content_margin_top = 4; style.content_margin_bottom = 4
+		badge.add_theme_stylebox_override(state, style)
 	(badge_parent if badge_parent != null else host).add_child(badge)
 	panel = PanelContainer.new(); panel.name = "BackupHelperSheet40"
 	panel.z_index = 35; panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -105,11 +110,10 @@ func refresh() -> void:
 	badge.tooltip_text = caller_name + " · " + str(value.get("reason", ""))
 	badge.set_meta("caller_id", caller_id); badge.set_meta("backup_state", value.duplicate(true))
 	badge.visible = caller_id >= 0
-	if badge.visible and g.hud_controls != null and g.hud_controls.phone != null:
+	if badge.visible and g.hud_controls != null and g.hud_controls.phone != null and g.hud_controls.phone.get("threat_chip") != null:
 		var phone = g.hud_controls.phone
 		var portrait_layout := host.size.y > host.size.x
-		badge.position = Vector2(8, 2); badge.size = Vector2(88 if portrait_layout else 132, 44)
-		phone.threat_chip.hide()
+		badge.position = Vector2(60, 2); badge.size = Vector2(88 if portrait_layout else 132, 44)
 		var left := badge.position.x + badge.size.x + 8
 		preload("res://scripts/hud_phone_layout.gd").place(phone.objective_summary, Rect2(left,2,maxf(44,host.size.x-left-72),44))
 	if not is_open: return

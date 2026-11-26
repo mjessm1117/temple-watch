@@ -30,9 +30,14 @@ static func apply(game: Node, label: Label3D) -> int:
 	var best := -INF
 	var chosen := Vector3(tile.x, Shot.elevation(game.mission,tile)*0.7+2.6, tile.y)
 	var viewport_size: Vector2 = game.get_viewport().get_visible_rect().size
+	# Search an equivalent screen distance at wide opening zooms. Fixed world
+	# offsets collapse beside the squad as the camera pulls back.
+	var projected_origin: Vector2 = game.camera.unproject_position(chosen)
+	var pixels_per_tile := minf(projected_origin.distance_to(game.camera.unproject_position(chosen + Vector3.RIGHT)), projected_origin.distance_to(game.camera.unproject_position(chosen + Vector3.BACK)))
+	var search_radius := maxf(2.4, 60.0 / maxf(1.0, pixels_per_tile))
 	for point in spec.evac:
 		tile = Maps.point(point)
-		for radius in [0.0, 0.9, 1.8, 2.4]:
+		for radius in [0.0, 0.9, 1.8, 2.4, search_radius]:
 			for direction in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN, Vector2(-0.7,-0.7), Vector2(0.7,-0.7), Vector2(-0.7,0.7), Vector2(0.7,0.7)]:
 				var at := Vector3(tile.x + direction.x*radius, Shot.elevation(game.mission,tile)*0.7+2.6, tile.y + direction.y*radius)
 				if not game.mission.in_bounds(Vector2i(roundi(at.x),roundi(at.z))) or game.camera.is_position_behind(at): continue

@@ -12,9 +12,14 @@
   "kit": [
     "shoot",
     "overwatch",
-    "hunker",
-    "w40_bacta_spray",
-    "w40_rescue_stim"
+    "heal",
+    "smoke",
+    "hack",
+    "reviveStim",
+    "protocol",
+    "shieldDrone",
+    "hackDroid",
+    "scan"
   ],
   "legacy_kit": [
     "shoot",
@@ -496,7 +501,7 @@
     },
     "w40_bacta_spray": {
       "name": "Bacta Spray",
-      "description": "Heal yourself and visible allies within 2 tiles for 3 HP. Two class charges per mission.",
+      "description": "Heal nearby allies with a limited bacta charge.",
       "effect": "w40_class_action",
       "action": "bacta_spray",
       "target": "self",
@@ -508,11 +513,14 @@
       "ends_turn": false,
       "heal": 3,
       "charges_per_mission": 2,
-      "charges": "w40_bacta_spray_charges"
+      "charges": "w40_bacta_spray_charges",
+      "details": "Heal yourself and visible allies within 2 tiles for 3 HP. Two class charges per mission.",
+      "chain": {},
+      "chain_name": "medic_w40"
     },
     "w40_rescue_stim": {
       "name": "Rescue Stim",
-      "description": "Revive a visible, recoverable downed ally within 3 tiles at 3 HP. Reviving grants no AP. One class charge per mission.",
+      "description": "Revive a fallen ally with a limited stim charge.",
       "effect": "w40_class_action",
       "action": "rescue_stim",
       "target": "ally_down",
@@ -525,7 +533,10 @@
       "revive": 3,
       "charges_per_mission": 1,
       "setup": true,
-      "charges": "w40_rescue_stim_charges"
+      "charges": "w40_rescue_stim_charges",
+      "details": "Revive a visible, recoverable downed ally within 3 tiles at 3 HP. Reviving grants no AP. One class charge per mission.",
+      "chain": {},
+      "chain_name": "medic_w40"
     }
   },
   "base_stats": {

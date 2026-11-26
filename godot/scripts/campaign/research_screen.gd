@@ -122,15 +122,22 @@ static func _header(view, data: Dictionary, tiers: Array) -> void:
 		var error := str(view.get_meta("w40_archive_error", ""))
 		if error != "": top.add_child(UI.label(error, 14, UI.DANGER))
 	_first_study(top, view, data, tiers)
+	var workers := []
+	for worker in c.state.facility.workers:
+		if str(worker.wing) == "archives": workers.append(str(worker.n))
+	if c.state.staff.has("archives"):
+		var soldier: Dictionary = c.soldier(str(c.state.staff.archives))
+		if not soldier.is_empty(): workers.append(str(soldier.n))
+	var team := ", ".join(workers) if not workers.is_empty() else "No archivist assigned"
 	var active := str(c.state.research.cur)
 	if data.has(active):
 		var project: Dictionary = data[active]
 		top.add_child(UI.label("Active · %s" % project.n, 17, UI.ACCENT))
 		if archive == "":
-			top.add_child(UI.label("%d campaign days left · Paid" % Queue.eta(c, active), 14, UI.GOLD))
+			top.add_child(UI.label("Working: %s · %d campaign days left · Paid" % [team, Queue.eta(c, active)], 14, UI.GOLD))
 		else:
-			top.add_child(UI.label("Paused · %s · Paid" % archive, 14, UI.DANGER))
-		top.add_child(UI.label(str(project.desc), 14))
+			top.add_child(UI.label("Paused · %s · %s · Paid" % [team, archive], 14, UI.DANGER))
+		top.add_child(UI.label("Unlocks: " + str(project.desc), 14))
 	elif c.state.research.queue.is_empty():
 		top.add_child(UI.label("No active study", 14, UI.MUTED))
 	var waiting: Array = c.state.research.queue
@@ -169,7 +176,7 @@ static func _details(view, data: Dictionary) -> void:
 	var c = view.campaign
 	var project: Dictionary = data[id]
 	var done := Rules.has_unlock(c.state, id)
-	var panel: VBoxContainer = view._card(("Completed · " if done else "Review · ") + str(project.n), str(project.desc))
+	var panel: VBoxContainer = view._card(("Completed · " if done else "CONFIRM RESEARCH · ") + str(project.n), str(project.desc))
 	panel.get_parent().name = "ResearchDetails"
 	if done:
 		_outcome_options(panel, view, str(project.get("next", "")))

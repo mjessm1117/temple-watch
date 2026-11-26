@@ -13,6 +13,7 @@ var pinch_distance := 0.0
 var pinch_target := 0.0
 var twist_angle := 0.0
 var board_start := false
+var unit_preview_start := false
 var pressed_control: Control
 var start_on_scroll := false
 var gesture := ""
@@ -99,7 +100,7 @@ func _trace40(kind: String) -> void:
 func reset40() -> void:
 	fingers.clear(); pair_ids.clear()
 	moved = false; pinching = false; gesture = ""; blocked_until_release = false
-	pressed_control = null; board_start = false; pinch_distance = 0.0
+	pressed_control = null; board_start = false; unit_preview_start = false; pinch_distance = 0.0
 	if g != null and is_instance_valid(g): g.set_process_unhandled_input.call_deferred(true)
 
 func _pair_points() -> Array[Vector2]:
@@ -119,6 +120,7 @@ func _center_soldier40(id: int) -> void:
 	if unit.is_empty(): return
 	g.cam.framed_move_actor28 = id
 	g.cam.framed_move_position28 = Vector2i(int(unit.x), int(unit.y))
+	if g.preview_tile.x >= 0: g._cancel_order()
 	if g.selected_id != id: g._select(id)
 	g._recenter()
 	if g.camera_tween != null and g.camera_tween.is_running(): g.camera_tween.kill()
@@ -150,6 +152,7 @@ func handle(event: InputEvent) -> void:
 				pressed_control = _control_at(g.get_viewport(), event.position)
 				start_on_scroll = _in_scroll(pressed_control)
 				board_start = pressed_control == null
+				unit_preview_start = g.preview_tile.x >= 0 and not MoveInput28.unit_at(g, event.position).is_empty()
 				# The board input owner must not see the emulated press.
 				g.set_process_unhandled_input(false)
 			elif fingers.size() == 2:
@@ -158,6 +161,7 @@ func handle(event: InputEvent) -> void:
 				pair_ids.sort()
 				pinch_distance = _distance()
 				pair_start_distance = pinch_distance
+				pinch_target = g.zoom
 				twist_angle = _angle(); pair_start_angle = twist_angle
 				pair_center = _center(); pair_start_center = pair_center
 				if _pair_allowed(): _cancel_glide()
@@ -180,17 +184,17 @@ func handle(event: InputEvent) -> void:
 					g.cam.skip_preview_transition()
 					reset40()
 					return
-				var picked: Dictionary = MoveInput28.unit_at(g, event.position, UNIT_PICK_RADIUS27) if tap and board_start and g.action in ["free", "move"] else {}
-				if tap and board_start and not _modal_open28() and not (g.has_method("is_input_busy24") and g.is_input_busy24()) and not picked.is_empty() and preload("res://scripts/input_controls.gd").unit_screen_distance(g, event.position, picked) < 24.0:
+				var picked: Dictionary = MoveInput28.unit_at(g, start, UNIT_PICK_RADIUS27) if tap and board_start and g.action in ["free", "move"] else {}
+				if tap and board_start and not _modal_open28() and not (g.has_method("is_input_busy24") and g.is_input_busy24()) and not picked.is_empty() and preload("res://scripts/input_controls.gd").unit_screen_distance(g, start, picked) < 10.0:
 					_center_soldier40(int(picked.id))
-				elif tap and board_start and not _modal_open28() and not (g.has_method("is_input_busy24") and g.is_input_busy24()) and MoveInput28.tap(g, event.position):
+				elif tap and board_start and not _modal_open28() and not (g.has_method("is_input_busy24") and g.is_input_busy24()) and MoveInput28.tap(g, start):
 					pass
-				elif tap and board_start and not _modal_open28() and not (g.has_method("is_input_busy24") and g.is_input_busy24()) and g.get_viewport().gui_get_hovered_control() == null and g._screen_tile(event.position).x >= 0:
+				elif tap and board_start and not _modal_open28() and not (g.has_method("is_input_busy24") and g.is_input_busy24()) and g.get_viewport().gui_get_hovered_control() == null and g._screen_tile(start).x >= 0:
 					# In Move mode, a tap on an empty board tile is a destination even
 					# when the larger ally pick halo reaches into that tile.
-					if (g.action == "move" and _empty_board(event.position)) or not _pick_unit27(event.position):
+					if (g.action == "move" and _empty_board(start)) or not _pick_unit27(start):
 						var click := InputEventMouseButton.new()
-						click.button_index = MOUSE_BUTTON_LEFT; click.pressed = true; click.position = event.position
+						click.button_index = MOUSE_BUTTON_LEFT; click.pressed = true; click.position = start
 						g.input_controls.handle_event(click)
 				reset40()
 			else:
@@ -204,11 +208,23 @@ func handle(event: InputEvent) -> void:
 			var next_angle := _angle()
 			var next_center := _center()
 			if _pair_allowed():
-				if pinch_distance > 1.0 and next_distance > 1.0:
-					g.zoom = pinched_zoom(g.zoom, pinch_distance, lerpf(pinch_distance, next_distance, cam_sensitivity))
-				g.yaw = rotate_delta24(g.yaw, wrapf(next_angle - twist_angle, -PI, PI) * cam_sensitivity * (-1.0 if invert_rotate else 1.0))
-				_pan(next_center - pair_center)
-				_trace40("two_move")
+				if gesture == "two":
+					var spread := absf(next_distance - pair_start_distance)
+					var rotation := absf(wrapf(next_angle - pair_start_angle, -PI, PI))
+					var travel := next_center.distance_to(pair_start_center)
+					if rotation >= 0.1 or spread >= 12.0 or travel >= 12.0:
+						gesture = "rotate" if rotation / 0.1 >= maxf(spread / 12.0, travel / 12.0) else "pinch" if spread >= travel else "pan"
+				# Keep the first deliberate mode for feedback, while supporting W40's
+				# combined pinch/twist once the gesture clears the jitter threshold.
+				if gesture != "two":
+					if pinch_distance > 1.0 and next_distance > 1.0:
+						pinch_target = pinched_zoom(pinch_target, pinch_distance, lerpf(pinch_distance, next_distance, cam_sensitivity))
+						if g.camera_tween != null and g.camera_tween.is_running(): g.camera_tween.kill()
+						g.camera_tween = g.create_tween()
+						g.camera_tween.tween_property(g, "zoom", pinch_target, 0.12 / cam_sensitivity).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+					g.yaw = rotate_delta24(g.yaw, wrapf(next_angle - twist_angle, -PI, PI) * cam_sensitivity * (-1.0 if invert_rotate else 1.0))
+					_pan(next_center - pair_center)
+					_trace40("two_move")
 			twist_angle = next_angle
 			pinch_distance = next_distance
 			pair_center = next_center
@@ -216,12 +232,16 @@ func handle(event: InputEvent) -> void:
 			if not moved and start.distance_to(event.position) > THRESHOLD:
 				moved = true
 				if board_start: _cancel_glide()
-			if moved and board_start:
+			if moved and board_start and not unit_preview_start:
 				_pan(event.position - previous)
 				_trace40("pan")
 
 func _control_at(node: Node, point: Vector2) -> Control:
 	if node == null or not node.is_inside_tree(): return null
+	# Descendants outside a clipping container are neither visible nor targets.
+	if node is Control:
+		if not node.is_visible_in_tree(): return null
+		if node.clip_contents and not node.get_global_rect().has_point(point): return null
 	var children := node.get_children()
 	for i in range(children.size() - 1, -1, -1):
 		var hit := _control_at(children[i], point)

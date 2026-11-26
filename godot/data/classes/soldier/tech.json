@@ -13,11 +13,9 @@
   "implemented": true,
   "unit_kind": "tech",
   "kit": [
-    "shoot",
-    "overwatch",
-    "hunker",
-    "w40_ion_pulse",
-    "w40_shield_drone"
+    "tech_probe_droid",
+    "tech_emp_burst",
+    "tech_remote_shield"
   ],
   "legacy_kit": [
     "tech_probe_droid",
@@ -702,7 +700,7 @@
     },
     "w40_ion_pulse": {
       "name": "Ion Pulse",
-      "description": "Hit a visible enemy within 6 tiles and cancel its overwatch. Deals 3 guaranteed damage to droids or 1 to others before armor.",
+      "description": "Disrupt enemies with an ion burst.",
       "effect": "w40_class_action",
       "action": "ion_pulse",
       "target": "enemy",
@@ -715,11 +713,14 @@
       "attack": "guaranteed",
       "damage": 1,
       "droid_damage": 3,
-      "setup": true
+      "setup": true,
+      "details": "Hit a visible enemy within 6 tiles and cancel its overwatch. Deals 3 guaranteed damage to droids or 1 to others before armor.",
+      "chain": {},
+      "chain_name": "tech_w40"
     },
     "w40_shield_drone": {
       "name": "Shield Drone",
-      "description": "Give a visible ally within 5 tiles 3 shield. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "description": "Send a drone to shield an ally.",
       "effect": "w40_class_action",
       "action": "shield_drone",
       "target": "ally_other",
@@ -729,7 +730,10 @@
       "focus": 0,
       "cooldown": 2,
       "ends_turn": false,
-      "shield": 3
+      "shield": 3,
+      "details": "Give a visible ally within 5 tiles 3 shield. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "tech_w40"
     }
   },
   "base_stats": {

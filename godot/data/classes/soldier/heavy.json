@@ -13,11 +13,9 @@
   "implemented": true,
   "unit_kind": "heavy_soldier",
   "kit": [
-    "shoot",
-    "overwatch",
-    "hunker",
-    "w40_rocket",
-    "w40_pinning_fire"
+    "heavy_rocket",
+    "heavy_breaching_shell",
+    "heavy_shield_wall"
   ],
   "legacy_kit": [
     "heavy_rocket",
@@ -688,7 +686,7 @@
     },
     "w40_rocket": {
       "name": "Rocket",
-      "description": "Fire up to 7 tiles. The 1-tile blast deals 5 damage, removes 1 armor, and destroys nearby destructible cover. It can harm allies. One class charge per mission.",
+      "description": "Fire a limited rocket into an enemy group.",
       "effect": "w40_class_action",
       "action": "rocket",
       "target": "tile_area",
@@ -704,11 +702,14 @@
       "cover_damage": 8,
       "charges_per_mission": 1,
       "setup": true,
-      "charges": "w40_rocket_charges"
+      "charges": "w40_rocket_charges",
+      "details": "Fire up to 7 tiles. The 1-tile blast deals 5 damage, removes 1 armor, and destroys nearby destructible cover. It can harm allies. One class charge per mission.",
+      "chain": {},
+      "chain_name": "heavy_w40"
     },
     "w40_pinning_fire": {
       "name": "Pinning Fire",
-      "description": "Make a normal shot at weapon range. If it hits, the target cannot move on its next turn and can still attack.",
+      "description": "Pin an enemy with sustained fire.",
       "effect": "w40_class_action",
       "action": "pinning_fire",
       "target": "enemy",
@@ -719,7 +720,10 @@
       "cooldown": 2,
       "ends_turn": false,
       "attack": "weapon",
-      "ammo_cost": 1
+      "ammo_cost": 1,
+      "details": "Make a normal shot at weapon range. If it hits, the target cannot move on its next turn and can still attack.",
+      "chain": {},
+      "chain_name": "heavy_w40"
     }
   },
   "base_stats": {

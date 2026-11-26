@@ -98,7 +98,7 @@ static func validate() -> Array[String]:
 			var starters: Array = row.get("starter_kit", [])
 			if starters.size() != 2: errors.append("%s needs two automatic signature actions" % id)
 			for ability in starters:
-				if ability not in row.get("kit", []) or not row.abilities.has(ability): errors.append("%s invalid starter %s" % [id, ability])
+				if not row.abilities.has(ability): errors.append("%s invalid starter %s" % [id, ability])
 			for column in ["setup", "finish", "rescue"]:
 				if row.get("tree", {}).get("columns", {}).get(column, []).size() != 3: errors.append("%s missing S2 column %s" % [id, column])
 			for ability in row.abilities:

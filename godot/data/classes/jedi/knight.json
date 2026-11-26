@@ -14,9 +14,7 @@
   "unit_kind": "knight",
   "kit": [
     "strike",
-    "guard",
-    "w40_form_switch",
-    "w40_sweeping_strike"
+    "guard"
   ],
   "legacy_kit": [
     "strike",
@@ -161,7 +159,7 @@
     "knight_grand_convergence": {"name":"Forms Once per mission","rank":8,"ap":1,"target":"self","effect":"focus","cost":1,"ends_turn":false,"capstone":true,"cooldown":1000000000,"focus":4,"chain":{"consume":[{"tag":"INSPIRED","target":"self","bonus":[{"type":"focus","target":"self","amount":4}]}],"apply":[{"tag":"ATTUNED","target":"all_allies"}]},"effects":[{"type":"action","target":"all_allies","amount":1},{"type":"focus","target":"all_allies","amount":2},{"type":"tag","target":"all_allies","tag":"INSPIRED"}],"amount":2,"once_per_mission":true,"description":"Spend INSPIRED; gain ATTUNED for your next move.","promotion_name":"Convergence · Once per mission"},
     "w40_form_switch": {
       "name": "Form Switch",
-      "description": "Choose +10 aim or 2 shield for yourself through the next enemy turn. Costs 0 AP and 0 Focus. Choose once per turn. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "description": "Choose +10 aim or 2 shield once per turn for no AP.",
       "effect": "w40_class_action",
       "action": "form_switch",
       "target": "self",
@@ -177,11 +175,14 @@
       "options": [
         "aim",
         "shield"
-      ]
+      ],
+      "details": "Choose +10 aim or 2 shield for yourself through the next enemy turn. Costs 0 AP and 0 Focus. Choose once per turn. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "knight_w40"
     },
     "w40_sweeping_strike": {
       "name": "Sweeping Strike",
-      "description": "Make a melee attack against an adjacent enemy. Other enemies next to that target take 2 damage.",
+      "description": "Strike nearby enemies with a saber sweep.",
       "effect": "w40_class_action",
       "action": "sweeping_strike",
       "target": "enemy",
@@ -194,7 +195,10 @@
       "attack": "weapon",
       "melee": true,
       "splash_damage": 2,
-      "setup": true
+      "setup": true,
+      "details": "Make a melee attack against an adjacent enemy. Other enemies next to that target take 2 damage.",
+      "chain": {},
+      "chain_name": "knight_w40"
     }
   }
 }

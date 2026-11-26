@@ -134,8 +134,13 @@ func run() -> void:
 				for button in hud.ability_buttons:
 					if button.ability_id == "overwatch": overwatch = button
 				if overwatch != null and not overwatch.disabled:
+					var actor: Dictionary = game.mission.unit_by_id(game.selected_id)
+					var ap_before := int(actor.ap)
 					await tap(overwatch.get_global_rect().get_center())
-					check(bool(game.mission.unit_by_id(game.selected_id).get("overwatch", false)), "%s Overwatch works by touch" % size)
+					var aim = game.hud_controls.aim_ui
+					check(game.action == "overwatch" and aim.panel.is_visible_in_tree() and not bool(actor.get("overwatch", false)) and int(actor.ap) == ap_before, "%s Overwatch touch opens a free preview" % size)
+					await tap(aim.confirm.get_global_rect().get_center())
+					check(bool(actor.get("overwatch", false)) and int(actor.ap) < ap_before, "%s Overwatch confirm commits the action by touch" % size)
 		game.queue_free(); await frames(4)
 	print("W34A: %d checks, %d failures" % [checks, failures])
 	quit(failures)

@@ -15,8 +15,14 @@
   "kit": [
     "strike",
     "guard",
-    "w40_protect",
-    "w40_force_push"
+    "push",
+    "meditate",
+    "saberThrow",
+    "leap",
+    "sweep",
+    "choke",
+    "subdue",
+    "collapse"
   ],
   "legacy_kit": [
     "strike",
@@ -189,7 +195,7 @@
     "guardian_grand_aegis": {"name":"Ward Once per mission","rank":8,"ap":1,"target":"self","effect":"guard","cost":1,"ends_turn":false,"capstone":true,"cooldown":1000000000,"focus":4,"chain":{"consume":[{"tag":"SHIELDED","target":"self","bonus":[{"type":"focus","target":"self","amount":4}]}],"apply":[{"tag":"SHIELDED","target":"all_allies","amount":4}]},"effects":[{"type":"shield","target":"all_allies","amount":14},{"type":"tag","target":"all_enemies","tag":"TAUNTED"},{"type":"defense_boost","target":"all_allies","amount":10}],"once_per_mission":true,"description":"Spend SHIELDED; gain SHIELDED for your next move.","promotion_name":"Aegis · Once per mission"},
     "w40_protect": {
       "name": "Protect",
-      "description": "Give a visible ally within 3 tiles and yourself 3 shield each. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "description": "Give yourself and a nearby ally 3 shield.",
       "effect": "w40_class_action",
       "action": "protect",
       "target": "ally_other",
@@ -199,11 +205,14 @@
       "focus": 0,
       "cooldown": 2,
       "ends_turn": false,
-      "shield": 3
+      "shield": 3,
+      "details": "Give a visible ally within 3 tiles and yourself 3 shield each. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "guardian_w40"
     },
     "w40_force_push": {
       "name": "Force Push",
-      "description": "Push a visible enemy within 4 tiles up to 2 walkable tiles away, deal 2 damage, and leave it Exposed. The next successful allied direct hit deals +2 damage after armor and consumes the exposure. A miss leaves it in place until the end of this player turn.",
+      "description": "Push a foe 2 tiles, deal 2 damage and expose it.",
       "effect": "w40_class_action",
       "action": "force_push",
       "target": "enemy",
@@ -215,7 +224,10 @@
       "ends_turn": false,
       "damage": 2,
       "distance": 2,
-      "setup": true
+      "setup": true,
+      "details": "Push a visible enemy within 4 tiles up to 2 walkable tiles away, deal 2 damage, and leave it Exposed. The next successful allied direct hit deals +2 damage after armor and consumes the exposure. A miss leaves it in place until the end of this player turn.",
+      "chain": {},
+      "chain_name": "guardian_w40"
     }
   }
 }

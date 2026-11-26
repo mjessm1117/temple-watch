@@ -26,7 +26,7 @@ static func make(c, r: Dictionary, slot: Button, phone: bool) -> PanelContainer:
 		cropped.atlas = source
 		cropped.region = source.get_image().get_used_rect()
 		icon.texture = cropped
-	icon.custom_minimum_size = Vector2(66, 66) if phone else Vector2(200, 200)
+	icon.custom_minimum_size = Vector2(120, 120) if phone else Vector2(200, 200)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	col.add_child(icon)

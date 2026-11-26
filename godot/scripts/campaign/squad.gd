@@ -249,7 +249,7 @@ func _layout() -> void:
 				drawer.size = Vector2(size.x - safe.x - safe.z - 16, size.y - safe.w - 90 - (stage_container.position.y + stage_container.size.y + 4))
 			else:
 				stage_container.position = Vector2(0, safe.y + 4)
-				stage_container.size = Vector2(clampf(size.x * 0.23, 130.0, 250.0), size.y - safe.y - safe.w - 72.0)
+				stage_container.size = Vector2(clampf(size.x * 0.23, 130.0, 250.0), size.y - safe.y - safe.w - 148.0)
 				stage.camera.v_offset = 0.0
 				card_scroll.visible = true
 				card_scroll.process_mode = Node.PROCESS_MODE_INHERIT
@@ -326,7 +326,7 @@ func _layout_drawer_children() -> void:
 		if child is ScrollContainer:
 			child.size = Vector2(drawer_content.size.x, maxf(44, drawer_content.size.y - top - (56 if review_bar.visible else 0)))
 		else:
-			var height := 28.0 if short_landscape and child.name == "SelectedSoldier" else 24.0 if short_landscape and child.name == "KitSummary" else 44.0
+			var height := 28.0 if (short_landscape or not S.phone()) and child.name == "SelectedSoldier" else 24.0 if short_landscape and child.name == "KitSummary" else 44.0
 			child.size = Vector2(drawer_content.size.x, height)
 			top += height + (4.0 if short_landscape else 8.0 if S.phone() else 2.0)
 

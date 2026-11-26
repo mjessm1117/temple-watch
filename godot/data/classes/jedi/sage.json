@@ -14,9 +14,7 @@
   "unit_kind": "sage",
   "kit": [
     "strike",
-    "guard",
-    "w40_telekinetic_throw",
-    "w40_lift"
+    "guard"
   ],
   "legacy_kit": [
     "strike",
@@ -161,7 +159,7 @@
     "sage_grand_maelstrom": {"name":"Force Once per mission","rank":8,"ap":1,"target":"tile_area","effect":"blast","cost":1,"ends_turn":true,"capstone":true,"cooldown":1000000000,"range":8,"damage":[10,13],"cover_damage":10,"focus":4,"chain":{"consume":[{"tag":"PINNED","target":"area_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"LIFTED","target":"area_enemies"}]},"effects":[{"type":"damage","target":"area_enemies","amount":8},{"type":"tag","target":"area_enemies","tag":"LIFTED"},{"type":"hold","target":"area_enemies"}],"once_per_mission":true,"description":"Exploit PINNED foes; apply LIFTED across the area.","promotion_name":"Force Maelstrom · Once per mission"},
     "w40_telekinetic_throw": {
       "name": "Telekinetic Throw",
-      "description": "Deal 3 guaranteed damage to a visible enemy within 6 tiles. Cover does not reduce the hit chance. Armor still absorbs damage.",
+      "description": "Deal 3 damage to an enemy, ignoring cover.",
       "effect": "w40_class_action",
       "action": "telekinetic_throw",
       "target": "enemy",
@@ -173,11 +171,14 @@
       "ends_turn": false,
       "attack": "guaranteed",
       "damage": 3,
-      "ignore_cover": true
+      "ignore_cover": true,
+      "details": "Deal 3 guaranteed damage to a visible enemy within 6 tiles. Cover does not reduce the hit chance. Armor still absorbs damage.",
+      "chain": {},
+      "chain_name": "sage_w40"
     },
     "w40_lift": {
       "name": "Lift",
-      "description": "Cancel the overwatch of a visible enemy within 5 tiles and Mark it. It can still act. The next allied direct attack gains +15 aim and consumes the mark even on a miss. An unused mark expires at the end of this player turn.",
+      "description": "Lift an enemy to set up an allied attack.",
       "effect": "w40_class_action",
       "action": "lift",
       "target": "enemy",
@@ -187,7 +188,10 @@
       "focus": 1,
       "cooldown": 2,
       "ends_turn": false,
-      "setup": true
+      "setup": true,
+      "details": "Cancel the overwatch of a visible enemy within 5 tiles and Mark it. It can still act. The next allied direct attack gains +15 aim and consumes the mark even on a miss. An unused mark expires at the end of this player turn.",
+      "chain": {},
+      "chain_name": "sage_w40"
     }
   }
 }

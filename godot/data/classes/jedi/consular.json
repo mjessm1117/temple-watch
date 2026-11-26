@@ -14,9 +14,16 @@
   "unit_kind": "consular",
   "kit": [
     "strike",
-    "guard",
-    "w40_force_mend",
-    "w40_battle_meditation"
+    "push",
+    "meditate",
+    "stun",
+    "forceHeal",
+    "barrier",
+    "battleMed",
+    "mindTrick",
+    "forceRevive",
+    "choke",
+    "subdue"
   ],
   "legacy_kit": [
     "strike",
@@ -188,7 +195,7 @@
     "consular_grand_living_force": {"name":"Life Once per mission","rank":8,"ap":1,"target":"self","effect":"mass_heal","cost":1,"ends_turn":false,"capstone":true,"cooldown":1000000000,"range":8,"heal":12,"focus":4,"chain":{"consume":[{"tag":"BURNING","target":"all_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"SHIELDED","target":"all_allies","amount":4}]},"effects":[{"type":"heal","target":"all_allies","amount":12},{"type":"cleanse","target":"all_allies"},{"type":"tag","target":"all_allies","tag":"INSPIRED"},{"type":"shield","target":"all_allies","amount":6}],"once_per_mission":true,"description":"Spend BURNING; gain SHIELDED for your next move.","promotion_name":"Living Force · Once per mission"},
     "w40_force_mend": {
       "name": "Force Mend",
-      "description": "Heal a visible ally within 4 tiles for 4 HP or revive a recoverable downed ally at 2 HP. Reviving grants no AP.",
+      "description": "Heal an ally for 4 HP or revive it at 2 HP.",
       "effect": "w40_class_action",
       "action": "force_mend",
       "target": "ally_injured",
@@ -199,11 +206,14 @@
       "cooldown": 2,
       "ends_turn": false,
       "heal": 4,
-      "revive": 2
+      "revive": 2,
+      "details": "Heal a visible ally within 4 tiles for 4 HP or revive a recoverable downed ally at 2 HP. Reviving grants no AP.",
+      "chain": {},
+      "chain_name": "consular_w40"
     },
     "w40_battle_meditation": {
       "name": "Battle Meditation",
-      "description": "Give visible allies within 3 tiles +15 aim for this player turn and gain 2 shield yourself. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "description": "Boost nearby allies for their next attack.",
       "effect": "w40_class_action",
       "action": "battle_meditation",
       "target": "self",
@@ -215,7 +225,10 @@
       "ends_turn": false,
       "aim": 15,
       "shield": 2,
-      "setup": true
+      "setup": true,
+      "details": "Give visible allies within 3 tiles +15 aim for this player turn and gain 2 shield yourself. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "consular_w40"
     }
   }
 }
