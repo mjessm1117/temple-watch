@@ -185,7 +185,7 @@ static func relayout(h) -> void:
 	h.popup.anchor_bottom = 0.0
 	h.popup.offset_top = 128 if g.hud_controls.aim_ui.panel.visible else 54
 	h.popup.offset_bottom = boxes.plate.position.y - 8
-	unit_portrait.custom_minimum_size = Vector2(44, 44)
+	unit_portrait.custom_minimum_size = Vector2(52, 52)
 	layout.place(odds_plate, Rect2(boxes.map.position, Vector2(boxes.map.size.x,64)))
 	layout.place(enemy_card, Rect2(boxes.map.position,Vector2(minf(236,boxes.map.size.x),76)))
 	h.popup.anchor_left = 0.0; h.popup.anchor_right = 0.0

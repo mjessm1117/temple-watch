@@ -62,7 +62,12 @@ func run() -> void:
 	var aim = game.hud_controls.aim_ui
 	check(aim.panel.visible and hud.odds_plate.visible, "portrait aim and odds visible")
 	check(not aim.odds.get_parent().visible and not aim.odds_detail.visible, "inline aim odds suppressed")
-	check(hud.odds_plate.get_global_rect().end.y < phone.size.y * 0.25 + 8.0, "odds anchored above sight line")
+	# W40 adds damage, cost, and turn-ending text below the target row.
+	# Check the settled sight itself rather than the retired quarter-screen anchor.
+	if game.cam.preview_tween != null and game.cam.preview_tween.is_running():
+		await game.cam.preview_tween.finished
+	aim.sight._process(0.0)
+	check(hud.odds_plate.get_global_rect().end.y < aim.sight.target_point.y - 22.0, "odds anchored above visible target sight")
 	check(not hud.odds_plate.get_global_rect().intersects(aim.target_row.get_global_rect()), "odds and target selection do not overlap")
 	check(not aim.panel.get_global_rect().intersects(aim.target_row.get_global_rect()), "one lower confirmation tray")
 	for button in [aim.confirm, aim.cancel]:

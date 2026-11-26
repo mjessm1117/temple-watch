@@ -146,7 +146,8 @@ func exercise(size: Vector2i) -> void:
 		await create_timer(0.38).timeout
 		check(not game.player_attack_pending, tag + " movement presentation completes")
 		check(int(unit.ap) == 1, tag + " move spends one AP")
-		check(phone.unit_card.text.contains("●○"), "%s AP pips update text=%s" % [tag, phone.unit_card.text])
+		# W26+ uses readable numeric AP, including units with more than two actions.
+		check(phone.unit_card.text.contains("AP 1/2"), "%s AP readout updates text=%s" % [tag, phone.unit_card.text])
 		check(Vector2(game.pivot.x, game.pivot.z).distance_to(Vector2(unit.x, unit.y)) < 2.0, "%s camera stays with moved unit pivot=%s unit=%s" % [tag, game.pivot, Vector2(unit.x, unit.y)])
 		await shot("move-" + tag)
 	else: check(false, tag + " one-step move exists")

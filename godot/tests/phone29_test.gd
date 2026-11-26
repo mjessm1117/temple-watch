@@ -73,7 +73,7 @@ func run() -> void:
 			end_touch(end_center, true)
 			check(not hud.end_confirm and game.mission.turn == turn, "%s touch down keeps current turn" % size)
 			end_touch(end_center, false)
-			check(hud.end_confirm and hud.end_button.text == "CONFIRM" and hud.end_button.button_pressed, "%s first end tap arms" % size)
+			check(hud.end_confirm and hud.end_button.text == "END TURN?" and hud.end_button.button_pressed, "%s first end tap arms" % size)
 			end_touch(end_center, false)
 			check(hud.end_confirm and game.mission.turn == turn, "%s duplicate release cannot spend confirmation" % size)
 			game.mission.phase = "enemy"

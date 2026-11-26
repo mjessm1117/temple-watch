@@ -74,7 +74,13 @@ func run() -> void:
 	var c = flow.campaign
 	check(c.state.roster.size() >= 6, "fresh campaign has full roster")
 	for r in c.state.roster:
-		check(Progression.skill_rank(r) >= 3 and Progression.pending_rank(r) in [1, 3], "%s may choose ranks 1-3 before first mission" % r.n)
+		check(Progression.skill_rank(r) == int(r.rank), "%s rank abilities respect earned rank" % r.n)
+		var future_options := Progression.tree_options(r, int(r.rank) + 1)
+		if not future_options.is_empty():
+			check(not Progression.set_choice(r.duplicate(true), int(r.rank) + 1, str(future_options[0]), true), "%s cannot equip a future rank" % r.n)
+	var promoted := {"cls":"Guardian", "rank":2, "picks":["guardian_deflect"], "spec":"", "skill_picks_locked":true}
+	check(Progression.set_choice(promoted, 2, "guardian_brace"), "deployment lock allows a newly earned rank choice")
+	check(not Progression.set_choice(promoted, 1, "saberThrow", true), "deployment lock still prevents replacing an equipped rank choice")
 	var catalog: Dictionary = Classes.ability_catalog()
 	for cls in Classes.classes().values():
 		var fixture := {"cls":cls.name, "rank":3, "picks":[], "spec":""}
@@ -112,6 +118,7 @@ func run() -> void:
 	await shot("03-tree-selection")
 	tree._confirm()
 	for r in c.state.roster:
+		r.rank = maxi(3, int(r.rank))
 		for rank in range(1, 4):
 			var options: Array = Progression.tree_options(r, rank)
 			check(Progression.set_choice(r, rank, str(options[0]), true), "%s chooses R%d" % [r.n, rank])

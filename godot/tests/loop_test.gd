@@ -123,14 +123,9 @@ func run() -> void:
 		await frames(1)
 		if station == "Arsenal":
 			check(current_scene.scene_file_path.ends_with("squad.tscn"), "reachable station " + station)
-			# W40 opens the saved soldier's inspector; BACK closes it before DONE exits.
+			# Temple inspection always offers Done; deployment retains Back to lineup.
 			var armory = current_scene
-			if armory.focus_index >= 0:
-				check(armory.back_button.text == "BACK", "focused armory offers Back")
-				armory.back_button.pressed.emit()
-				await frames()
-				check(current_scene == armory and armory.focus_index == -1, "Back returns to the squad overview")
-			check(armory.back_button.text == "DONE", "armory overview offers Done")
+			check(armory.back_button.text == "DONE", "Temple armory offers Done")
 			armory.back_button.pressed.emit()
 			await reach_temple()
 		else:

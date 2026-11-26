@@ -33,7 +33,8 @@ func _input(event: InputEvent) -> void:
 # confirmation sentinel before its existing picker sees the same target again.
 # The picker therefore previews every tap; only the visible CONFIRM commits.
 func _preview_tap40(event: InputEvent) -> void:
-	if not is_instance_valid(game) or game.player_attack_pending or game.playing_enemy_events: return
+	if not is_instance_valid(game) or not game.has_method("_screen_tile"): return
+	if game.player_attack_pending or game.playing_enemy_events: return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			if board_finger40 >= 0: board_dragged40 = true; return

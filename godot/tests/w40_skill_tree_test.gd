@@ -357,6 +357,16 @@ func check_legacy() -> void:
 	var spent: Array = veteran.get("s2_nodes", [])
 	check(Progression.training_points(veteran) + spent.size() == 7, "Legacy veteran retains all earned training value in legal nodes and refunded points")
 	check(spent.all(func(id): return Progression.nodes().has(id)), "Migration never treats a legacy ability ID as an S2 node")
+	var migrated := {"cls":"Guardian", "rank":3, "picks":[], "spec":"", "s2_version":1,
+		"s2_nodes":["setup_1"], "s2_legacy_spec":"a", "s2_legacy_picks":["guardian_deflect"],
+		"extra_picks":["guardian_deflect"], "s2_credit":2}
+	check(Progression.pending_rank(migrated) == 2, "Pending rank restores version-one choices before calculating the next promotion")
+	check(migrated.picks == ["guardian_deflect"] and migrated.spec == "a" and migrated.s2_nodes == ["setup_1"] and migrated.s2_credit == 2, "Version-one migration restores editable rank picks without spending S2 points")
+	check(Progression.set_choice(migrated, 1, "saberThrow", true), "Migrated rank choice can be replaced")
+	check("saberThrow" in Progression.effective_picks(migrated) and "guardian_deflect" not in Progression.effective_picks(migrated), "Replacing a rank choice removes its old power")
+	migrated.picks = []; migrated.extra_picks = []
+	Progression.migrate(migrated)
+	check("guardian_deflect" not in Progression.effective_picks(migrated), "Repeated migration never resurrects a replaced legacy choice")
 	var c = Campaign.new("normal")
 	var old: Dictionary = c.soldier("u1")
 	var old_power := "guardian_grand_aegis"
@@ -814,7 +824,7 @@ func check_skill_screen(size: Vector2i) -> void:
 		check(tree != null, "Loadout opens the S2 skill tree")
 		if tree != null:
 			var grid: GridContainer = tree.get_node("ComboGrid")
-			check(grid.columns == 3 and tree.cards.size() == 10, "Rendered tree shows three columns and ten nodes at %s" % size)
+			check(grid.columns == 3 and tree.cards.keys().filter(func(id): return Progression.nodes().has(id)).size() == 10, "Rendered tree shows three columns and ten nodes at %s" % size)
 			for button in tree.cards.values():
 				var rect: Rect2 = button.get_global_rect()
 				check(rect.size.x >= 44.0 and rect.size.y >= 44.0, "%s renders at least 44 by 44 Godot pixels at %s" % [button.name, size])

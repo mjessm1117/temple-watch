@@ -1,6 +1,7 @@
 extends RefCounted
 const Data = preload("res://scripts/campaign/data.gd")
 const Classes = preload("res://scripts/class_registry.gd")
+const OPENING_ALTS = {"guardian":"saberThrow", "knight":"strike", "duelist":"guard", "sage":"guard", "consular":"forceHeal", "sentinel":"pull", "wayseeker":"beastCalm", "trooper":"hunker", "heavy":"hunker", "sniper":"hunker", "scout":"deadeye", "medic":"shieldDrone", "tech":"mark", "droid":"hunker", "officer":"mark"}
 const TITLES = ["", "Recruit", "Private", "Corporal", "Sergeant", "Lieutenant", "Captain", "Commander", "Veteran Commander", "Elite Commander", "Legend"]
 # S2 is progression currency. Never spend tactical AP or Focus here.
 const NODE_DATA = {
@@ -20,8 +21,13 @@ static func nodes() -> Dictionary:
 	return NODE_DATA.duplicate(true)
 
 static func migrate(r: Dictionary) -> void:
-	if int(r.get("s2_version", 0)) >= 1: return
+	if int(r.get("s2_version", 0)) >= 2: return
 	var previous: Array = r.get("picks", []).duplicate()
+	# Version one moved rank picks into retention arrays. Restore them once so
+	# replacing a rank choice also removes the old power.
+	if int(r.get("s2_version", 0)) == 1:
+		if previous.is_empty(): previous = r.get("s2_legacy_picks", []).duplicate()
+		if str(r.get("spec", "")) == "": r.spec = str(r.get("s2_legacy_spec", ""))
 	var learned: Array = r.get("s2_nodes", []).duplicate()
 	var retained: Array = r.get("extra_picks", []).duplicate()
 	var original := []
@@ -30,18 +36,18 @@ static func migrate(r: Dictionary) -> void:
 			if id not in learned: learned.append(id)
 		else:
 			if id not in original: original.append(id)
-			if id not in retained: retained.append(id)
+			retained.erase(id)
 	# Rank-one's old pick was automatic value, not an extra earned training point.
 	# Keep its power, refund the subsequent legacy selections; don't mint points on reload.
-	r.s2_legacy_picks = original
+	r.s2_legacy_picks = original.duplicate()
 	r.s2_legacy_spec = str(r.get("spec", ""))
-	r.s2_credit = maxi(0, original.size() - 1 - maxi(0, int(r.get("rank", 1)) - 1))
+	r.s2_credit = int(r.get("s2_credit", 0)) if int(r.get("s2_version", 0)) == 1 else maxi(0, original.size() - 1 - maxi(0, int(r.get("rank", 1)) - 1))
 	r.s2_nodes = learned
 	r.extra_picks = retained
-	r.picks = []
-	r.spec = ""
-	r.pick = 0
-	r.s2_version = 1
+	# S2 upgrades supplement the rank tree; migration must retain its selections.
+	r.picks = original
+	r.s2_version = 2
+	r.pick = _pending_rank(r)
 
 static func effective_picks(r: Dictionary) -> Array:
 	migrate(r)
@@ -71,7 +77,7 @@ static func can_learn(r: Dictionary, id: String) -> String:
 static func learn(r: Dictionary, id: String) -> bool:
 	if can_learn(r, id) != "": return false
 	r.s2_nodes.append(id)
-	r.pick = 0
+	r.pick = pending_rank(r)
 	return true
 
 static func respec_blocker(r: Dictionary, campaign = null, in_combat: bool = false) -> String:
@@ -91,7 +97,7 @@ static func respec(r: Dictionary, campaign = null, in_combat: bool = false) -> D
 	var paid := int(r.get("rank", 1)) > 3
 	if paid: campaign.spend({"credits":30})
 	r.s2_nodes = []
-	r.pick = 0
+	r.pick = pending_rank(r)
 	if paid: campaign.advance_days(1)
 	return {"ok":true, "reason":"Training points refunded", "credits":30 if paid else 0, "days":1 if paid else 0}
 
@@ -115,21 +121,67 @@ static func promote(r: Dictionary, roster: Array = [], campaign = null) -> bool:
 	r.pick = pending_rank(r)
 	return int(r.rank) > before
 
-static func tree_options(_r: Dictionary, _rank: int) -> Array:
-	# The legacy linear-pick API is retired. S2 cards use nodes() and learn().
-	return []
+static func tree_options(r: Dictionary, rank: int) -> Array:
+	var tree: Dictionary = Classes.legacy_tree(str(r.get("cls", "")))
+	if tree.is_empty(): return []
+	if rank == 1:
+		var opening: Array = tree.get("trunk", {}).get("1", []).duplicate()
+		var alternate: String = OPENING_ALTS.get(Classes.class_id(str(r.get("cls", ""))), "")
+		if alternate != "" and alternate not in opening: opening.append(alternate)
+		return opening
+	if rank == 2: return tree.get("trunk", {}).get("2", [])
+	if rank == 3:
+		var out := []
+		for spec in tree.get("specs", {}).values(): out.append(spec.sig)
+		return out
+	return tree.get("specs", {}).get(str(r.get("spec", "")), {}).get(str(rank), [])
 
 static func pending_rank(r: Dictionary) -> int:
-	# Saved points are optional; no outstanding pick may block mission deployment.
 	migrate(r)
-	return 0
+	return _pending_rank(r)
+
+static func _pending_rank(r: Dictionary) -> int:
+	var rank: int = r.get("picks", []).size() + 1
+	return rank if rank <= skill_rank(r) and not tree_options(r, rank).is_empty() else 0
 
 static func choose(r: Dictionary, pick: String) -> bool:
-	return learn(r, pick)
+	migrate(r)
+	if NODE_DATA.has(pick): return learn(r, pick)
+	var rank := pending_rank(r)
+	if rank == 0 or not tree_options(r, rank).has(pick): return false
+	if not r.has("picks"): r.picks = []
+	r.picks.append(pick)
+	if rank == 3:
+		var specs: Dictionary = Classes.legacy_tree(str(r.cls)).get("specs", {})
+		for key in specs:
+			if str(specs[key].sig) == pick: r.spec = key
+	r.pick = pending_rank(r)
+	return true
 
-static func set_choice(r: Dictionary, rank: int, pick: String, _allow_respec: bool = false) -> bool:
-	if not NODE_DATA.has(pick) or rank != int(NODE_DATA[pick].rank): return false
-	return learn(r, pick)
+static func set_choice(r: Dictionary, rank: int, pick: String, allow_respec: bool = false) -> bool:
+	migrate(r)
+	if NODE_DATA.has(pick): return rank == int(NODE_DATA[pick].rank) and learn(r, pick)
+	if rank <= r.get("picks", []).size() and bool(r.get("skill_picks_locked", false)): return false
+	if rank < 1 or rank > skill_rank(r) or pick not in tree_options(r, rank): return false
+	var index := rank - 1
+	var picks: Array = r.get("picks", [])
+	if index > picks.size(): return false
+	if index < picks.size():
+		if not allow_respec: return false
+		var replaced: String = str(picks[index])
+		# Editable rank picks must not retain the replaced power in migration archives.
+		if replaced != pick:
+			for key in ["s2_legacy_picks", "extra_picks"]:
+				if r.has(key): r[key] = r[key].filter(func(id): return str(id) != replaced)
+		picks[index] = pick
+	else: picks.append(pick)
+	r.picks = picks
+	if rank == 3:
+		var specs: Dictionary = Classes.legacy_tree(str(r.cls)).get("specs", {})
+		for key in specs:
+			if str(specs[key].sig) == pick: r.spec = key; break
+	r.pick = pending_rank(r)
+	return true
 
 static func battle_stats(r: Dictionary) -> Dictionary:
 	migrate(r)

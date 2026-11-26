@@ -301,7 +301,7 @@ func _refresh_objective40() -> void:
 	var cue: Dictionary = night.objective_cue(g.mission)
 	var compact := overlay.size.y > overlay.size.x and bool(cue.hold)
 	objective_summary.autowrap_mode = TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
-	objective_summary.text = str(cue.summary)
+	objective_summary.text = str(cue.summary).to_upper()
 	if compact:
 		var counts := "%d %s · %d %s" % [cue.allies, "ally" if cue.allies == 1 else "allies", cue.hostiles, "foe" if cue.hostiles == 1 else "foes"]
 		var font := objective_summary.get_theme_font("font")
@@ -418,7 +418,7 @@ func _layout_readout39() -> void:
 	var top := maxf(126.0 / ratio, 126.0) if portrait else 60.0
 	var right := area.x - (12.0 if portrait else 300.0)
 	var width := maxf(44.0, minf(348.0, right - left * ratio))
-	var height := minf(220.0 / ratio if portrait else 244.0 / ratio if aiming else 188.0 / ratio, unit_plate.position.y - top - 8.0)
+	var height := minf(170.0 / ratio if portrait else 244.0 / ratio if aiming else 188.0 / ratio, unit_plate.position.y - top - 8.0)
 	odds_plate.custom_minimum_size = Vector2.ZERO
 	odds_plate.clip_contents = true
 	preload("res://scripts/hud_phone_layout.gd").place(odds_plate, Rect2(left, top, width / ratio, maxf(44.0, height)))
@@ -735,9 +735,6 @@ func refresh_status40() -> void:
 	var unit: Dictionary = g.mission.unit_by_id(g.selected_id)
 	var ammo := "  AMMO %d/%d" % [int(unit.get("ammo",0)), int(unit.get("clip",0))] if unit.has("ammo") else "  FOCUS %d" % int(unit.get("focus_left",0))
 	var ap_display: String = g.hud_controls.ap_pips(unit)
-	if int(unit.get("max_ap", 2)) == 2:
-		var available := clampi(int(unit.get("ap", 0)), 0, 2)
-		ap_display += " " + "●".repeat(available) + "○".repeat(2 - available)
 	unit_card_readout.text = "%s\nHP %d/%d  ARM %d\nAP %s%s" % [str(unit.get("name","UNIT")),int(unit.get("hp",0)),int(unit.get("max_hp",0)),int(unit.get("armor",0)),ap_display,ammo]
 	unit_card.text = unit_card_readout.text
 	unit_card.tooltip_text = unit_card_readout.text

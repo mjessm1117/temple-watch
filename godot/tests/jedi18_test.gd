@@ -123,14 +123,14 @@ func run() -> void:
 			check(bool(row.implemented) and not row.unit_stats.is_empty() and not row.base_stats.is_empty(), id + " playable tactical and campaign data")
 			check(str(row.unit_kind) == id and row.kit.size() >= 2, id + " unit kind and kit")
 			for old_id in legacy[id]: check(row.abilities.get(old_id, {}) == legacy[id][old_id], id + "/" + old_id + " shipped definition unchanged")
-			var picks: Array = row.tree.trunk.get("1", []) + row.tree.trunk.get("2", [])
-			for spec in row.tree.specs.values():
+			var picks: Array = row.get("legacy_tree", row.get("tree", {})).get("trunk", {}).get("1", []) + row.get("legacy_tree", row.get("tree", {})).get("trunk", {}).get("2", [])
+			for spec in row.get("legacy_tree", row.get("tree", {})).get("specs", {}).values():
 				picks.append(spec.sig)
 				for rank in range(4, 8): picks.append_array(spec.get(str(rank), []))
 			var unique_picks: Dictionary = {}
 			for pick in picks: unique_picks[pick] = true
 			check(picks.size() == 13 and unique_picks.size() == 13, id + " has 13 distinct rank 1–7 choices")
-			check(str(row.signature).begins_with(id + "_") and picks.has(row.signature), id + " new signature in tree")
+			check(str(row.get("legacy_signature", row.get("signature", ""))).begins_with(id + "_") and picks.has(row.get("legacy_signature", row.get("signature", ""))), id + " new signature in tree")
 			var applied: Dictionary = {}
 			var consumed: Dictionary = {}
 			var gm := ""
@@ -162,7 +162,7 @@ func run() -> void:
 				check(not all_templates.has(shape), ability_id + " distinct effect mix beyond number tuning")
 				all_templates[shape] = ability_id
 			check(applied.size() >= 3 and consumed.size() >= 3, id + " applies and consumes at least three shared tags")
-			check(gm != "" and row.tree.specs.values().all(func(spec): return spec.get("8", []) == [gm]), id + " both branches award one Grand Master signature")
+			check(gm != "" and row.get("legacy_tree", row.get("tree", {})).get("specs", {}).values().all(func(spec): return spec.get("8", []) == [gm]), id + " both branches award one Grand Master signature")
 	check(total_new == 98, "seven paths have 13 choices and one Grand Master ability each")
 	check(all_signatures.size() == 98 and all_templates.size() == 98 and grand_templates.size() == 7, "98 unique mechanical signatures and effect mixes; seven Grand Master templates")
 	var promotion := Promotion.new()

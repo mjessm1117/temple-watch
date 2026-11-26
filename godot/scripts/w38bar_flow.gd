@@ -1,6 +1,7 @@
 extends Node
 ## Phone action details, confirmation ownership and non-blocking battle feedback.
 const RESULT_MS := 2400
+const END_CONFIRM_MS := 4000
 var hud
 var objectives: VBoxContainer
 var end_notice: Label
@@ -96,7 +97,7 @@ func end_turn() -> void:
 func sync() -> void:
 	if hud == null or not is_instance_valid(hud.overlay): return
 	var g = hud.g
-	if hud.end_confirm and (not g.end_turn_armed or _context() != arm_context or g.playing_enemy_events): reset_end()
+	if hud.end_confirm and (not g.end_turn_armed or _context() != arm_context or g.playing_enemy_events or Time.get_ticks_msec() - hud.end_confirm_at_ms >= END_CONFIRM_MS): reset_end()
 	objectives.visible = hud.open_card == "more" and objectives.get_child_count() > 0
 	hud.more_back_button.text = "BACK TO ACTIONS" if hud.open_card == "ability_detail" else "BACK TO BATTLE"
 	end_notice.visible = hud.end_confirm and hud.open_card == ""

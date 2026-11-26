@@ -66,12 +66,14 @@ func run() -> void:
 		if ids[id].size() > 1: check(id in LEGACY_REUSED, id + " is a pre-existing shared ID")
 	for class_id in Classes.IDS.soldier:
 		var row: Dictionary = Classes.class_data(class_id)
-		var abilities: Dictionary = row.get("abilities", {})
+		# W40 adds two automatic starters; retain the original ranked-kit contract.
+		var abilities: Dictionary = row.get("abilities", {}).duplicate()
+		for starter in row.get("starter_kit", []): abilities.erase(starter)
 		total += abilities.size()
 		check(row.get("schema") == 1 and row.get("implemented") == true, class_id + " valid implementation")
 		var expected_ability_count: int = int({"trooper":16, "scout":18, "medic":15}.get(class_id, 13))
 		check(abilities.size() == expected_ability_count, class_id + " keeps legacy kit alongside 13 ranked choices")
-		check(row.get("kit", []).has(row.get("signature", "")) or (shipped.has(class_id) and row.tree.trunk["1"].has(row.signature)), class_id + " exposes its signature")
+		check(row.get("kit", []).has(row.get("legacy_signature", row.get("signature", ""))) or (shipped.has(class_id) and row.get("legacy_tree", row.get("tree", {})).get("trunk", {})["1"].has(row.get("legacy_signature", row.get("signature", "")))), class_id + " exposes its signature")
 		var applies: Dictionary = {}
 		var consumes: Dictionary = {}
 		for id in abilities:
@@ -96,7 +98,7 @@ func run() -> void:
 				check(str(def.get("charges", "")) in ["soldier_capstone", "med_beacon"] and not def.has("cooldown"), id + " uses a mission charge without a long cooldown")
 		check(applies.size() >= 3 and consumes.size() >= 3, class_id + " chains at least three tags each way")
 		if class_id in PROXY_CLASSES:
-			check(str(row.signature).begins_with(class_id + "_"), class_id + " owns its signature")
+			check(str(row.get("legacy_signature", row.get("signature", ""))).begins_with(class_id + "_"), class_id + " owns its signature")
 			check(row.kit.all(func(id): return id not in PROXY_KITS), class_id + " has no proxy kit")
 		if shipped.has(class_id):
 			check(SHIPPED_KITS[class_id].all(func(id): return row.kit.has(id)), class_id + " keeps every shipped tactical button")
@@ -106,7 +108,7 @@ func run() -> void:
 					for field in shipped[class_id][id]:
 						if not abilities[id].has(field) or abilities[id][field] != shipped[class_id][id][field]: preserved = false
 				check(preserved, class_id + " keeps shipped values for " + id)
-		for branch in row.tree.specs.values():
+		for branch in row.get("legacy_tree", row.get("tree", {})).get("specs", {}).values():
 			for id in branch["7"]: check(bool(abilities[id].get("capstone", false)), class_id + " rank 7 capstone " + id)
 	check(total == 114, "114 soldier definitions including retained legacy kit")
 	check(signatures.size() == 88, "zero duplicate signatures among 88 new abilities")

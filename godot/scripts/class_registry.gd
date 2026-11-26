@@ -27,6 +27,10 @@ static func class_id(name: String) -> String:
 static func class_data(name: String) -> Dictionary:
 	return classes().get(class_id(name), {})
 
+static func legacy_tree(name: String) -> Dictionary:
+	var row := class_data(name)
+	return row.get("legacy_tree", row.get("tree", {}))
+
 static func side(name: String) -> String:
 	return str(class_data(name).get("side", ""))
 
@@ -89,7 +93,7 @@ static func validate() -> Array[String]:
 			var row := class_data(id)
 			if row.is_empty(): errors.append("Missing " + id); continue
 			if row.get("schema") != 1 or row.get("id") != id or row.get("side") != side_name: errors.append("Identity " + id)
-			for key in ["name", "role", "signature", "branches", "implemented", "unit_kind", "base_stats", "unit_stats", "kit", "passives", "bonus_kit", "bonus_passives", "tree", "abilities"]:
+			for key in ["name", "role", "signature", "branches", "implemented", "unit_kind", "base_stats", "unit_stats", "kit", "passives", "bonus_kit", "bonus_passives", "tree", "legacy_tree", "abilities"]:
 				if not row.has(key): errors.append("%s lacks %s" % [id, key])
 			if not row.get("base_stats", {}) is Dictionary or not row.get("unit_stats", {}) is Dictionary: errors.append("Invalid stats " + id)
 			if not row.get("kit", []) is Array or not row.get("abilities", {}) is Dictionary: errors.append("Invalid kit/abilities " + id); continue

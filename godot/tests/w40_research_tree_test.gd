@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Classes = preload("res://scripts/class_registry.gd")
 const Campaign = preload("res://scripts/campaign/state.gd")
 const Battle = preload("res://scripts/campaign/battle_bridge.gd")
 const Data = preload("res://scripts/campaign/data.gd")
@@ -320,7 +321,8 @@ func _respec_campaign_guards() -> void:
 	var c = Campaign.new()
 	var soldier: Dictionary = c.soldier("u3")
 	soldier.rank = 4
-	check(StratRoster.extra_options(soldier).is_empty(), "legacy Training Centre cannot sell S2 nodes as extra abilities")
+	var extras := StratRoster.extra_options(soldier)
+	check(not extras.is_empty() and extras.all(func(id): return Classes.ability_catalog().has(id) and not Progression.nodes().has(id)), "legacy Training Centre offers rank abilities but cannot sell S2 upgrades")
 	check(Progression.learn(soldier, "setup_1"), "respec campaign fixture learns an upgrade")
 	var credits := int(c.state.res.credits)
 	var day := int(c.state.elapsed_days)
@@ -351,6 +353,7 @@ func _legacy_retrain() -> void:
 	var expected := Progression.battle_stats(veteran)
 	var control := veteran.duplicate(true)
 	control.s2_legacy_picks = []
+	control.picks = []
 	control.extra_picks = []
 	check(int(expected.deflect) - int(Progression.battle_stats(control).deflect) == 15, "archived and extra copy of the same stat perk apply only once")
 	check(Progression.battle_abilities(veteran).count("guardian_grand_aegis") == 1, "migrated capstone is assembled only once before retrain completion")

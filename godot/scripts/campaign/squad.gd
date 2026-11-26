@@ -240,7 +240,7 @@ func _layout() -> void:
 			stage_container.custom_minimum_size.y = 0
 			if size.x < 500:
 				stage_container.position = Vector2(0, safe.y + 44)
-				stage_container.size = Vector2(size.x, minf(184.0, size.y * 0.27))
+				stage_container.size = Vector2(size.x, size.y * 0.45 if from_temple else minf(184.0, size.y * 0.27))
 				stage.camera.keep_aspect = Camera3D.KEEP_HEIGHT
 				stage.camera.fov = 30.0
 				card_scroll.visible = false
@@ -363,7 +363,7 @@ func _refresh() -> void:
 	resources.text = "%d Cr   /   %d Intel   /   %d Kyber" % [c.state.res.credits, c.state.res.intel, c.state.res.kyber]
 	if S.phone(): resources.text = "Cr %d  ·  Intel %d  ·  Ky %d" % [c.state.res.credits, c.state.res.intel, c.state.res.kyber]
 	if focus_index >= selected.size(): focus_index = -1
-	if is_instance_valid(back_button): back_button.text = "DONE" if from_temple and focus_index < 0 else "BACK" if focus_index >= 0 else "TEMPLE"
+	if is_instance_valid(back_button): back_button.text = "DONE" if from_temple else "BACK" if focus_index >= 0 else "TEMPLE"
 	if focus_index >= 0: counter.text = "%s · %d/%d" % [str(c.soldier(str(selected[focus_index])).n).get_slice(" ", 0), selected.size(), capacity]
 	if focus_index >= 0: _build_drawer()
 	_layout()
@@ -409,7 +409,7 @@ func inspect(index: int) -> void:
 		flow.save()
 	drawer.show(); stage.focus_slot(index); _draw_cards(); _layout(); _build_drawer(); _layout()
 	counter.text = "%s · %d/%d" % [str(flow.session().soldier(str(selected[index])).n).get_slice(" ", 0), selected.size(), capacity]
-	back_button.text = "BACK"
+	back_button.text = "DONE" if from_temple else "BACK"
 	drawer.modulate.a = 0.0; create_tween().tween_property(drawer, "modulate:a", 1.0, 0.22)
 
 func close_inspector() -> void:
@@ -417,9 +417,9 @@ func close_inspector() -> void:
 	focus_index = -1; drawer.hide(); stage.focus_slot(-1); _draw_cards(); _refresh()
 
 func _back() -> void:
-	if focus_index >= 0:
+	if from_temple: flow.go("temple")
+	elif focus_index >= 0:
 		close_inspector()
-	elif from_temple: flow.go("temple")
 	else: flow.back_from_squad()
 
 func _build_drawer() -> void:
