@@ -54,17 +54,15 @@ static func create(campaign, seed_value: int) -> RefCounted:
 			for choice in Progression.tree_options(r, chosen_rank):
 				u.kit.erase(choice)
 				u.passives.erase(choice)
-		Deployment.apply_identity(campaign, u, r)
-		for pick in r.get("picks", []):
-			if bool(Classes.ability_catalog().get(str(pick), {}).get("passive", false)) and pick not in u.passives: u.passives.append(pick)
-		u.selected_skills = r.get("picks", []).duplicate()
 		if Progression.is_jedi(r) and int(r.rank) == 1:
 			var start: Dictionary = Classes.rank_data("jedi", 1)
 			u.kit = start.get("starting_kit", ["strike", "guard"]).duplicate()
 			u.passives = []
-			u.focus = mini(int(u.focus), int(start.get("starting_focus", 2)))
-			u.focus_left = int(u.focus)
 			u.medpacs = 0
+		Deployment.apply_identity(campaign, u, r)
+		for pick in r.get("picks", []):
+			if bool(Classes.ability_catalog().get(str(pick), {}).get("passive", false)) and pick not in u.passives: u.passives.append(pick)
+		u.selected_skills = r.get("picks", []).duplicate()
 		BasicGear.seed_deployment(u, r)
 		players.append(u)
 	if int(pending.get("fewer",0)) > 0:

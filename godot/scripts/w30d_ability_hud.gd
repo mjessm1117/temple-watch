@@ -96,7 +96,6 @@ static func relayout(h) -> void:
 	var unit_plate: PanelContainer = h.unit_plate
 	var ability_tray: PanelContainer = h.ability_tray
 	var action_art: Control = h.action_art
-	var objective_summary: Label = h.objective_summary
 	var action_name: Label = h.action_name
 	var camera_rail: VBoxContainer = h.camera_rail
 	var camera_art: Control = h.camera_art
@@ -143,7 +142,6 @@ static func relayout(h) -> void:
 	layout.place(ability_tray, column)
 	layout.place(action_art, column)
 	h._update_actions.call_deferred(false)
-	layout.place(objective_summary, Rect2(60, 2, area.x - 132, 44))
 	layout.place(action_name, Rect2(column.end.x + 8, column.position.y, area.x - column.end.x - 16, 20))
 	action_name.hide()
 	layout.place(camera_rail, boxes.camera)
@@ -163,6 +161,7 @@ static func relayout(h) -> void:
 	threat_chip.visible = preload("res://scripts/w28d_phone_labels.gd").threat(last_threat) != ""
 	menu_button.custom_minimum_size = Vector2(64, 52)
 	menu_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.layout_objective40()
 	end_button.add_theme_font_size_override("font_size", 15)
 	if end_confirm: end_button.set_pressed_no_signal(true)
 	ability_scroll.custom_minimum_size = Vector2(124, 44)

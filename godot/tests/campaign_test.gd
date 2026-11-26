@@ -56,7 +56,10 @@ func run() -> void:
 	check(Progression.promote(unit), "soldier promotes at 80 XP")
 	var after: Dictionary = Progression.battle_stats(unit)
 	check(unit.rank == 3 and after.hp == before.hp + 1 and after.aim == before.aim + 5 and after.will == before.will + 3, "RANK_GAIN reaches battle stats")
-	check(Progression.choose(unit, str(Progression.tree_options(unit, 1)[0])), "rank 1 tree choice")
+	check(Progression.training_points(unit) == 2, "rank 3 grants two optional S2 training points")
+	check(Progression.pending_rank(unit) == 0, "saved training points do not block deployment")
+	check(Progression.choose(unit, "setup_1"), "rank 2 S2 upgrade can be learned after promotion")
+	check(unit.s2_nodes.has("setup_1") and Progression.training_points(unit) == 1, "S2 upgrade spends one training point")
 
 	game = Campaign.new()
 	check(game.state.options.filter(func(o): return o.get("story",false)).size() == 1 and game.state.options[0].mission == "relay", "opening story mission offered")

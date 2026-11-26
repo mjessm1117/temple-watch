@@ -276,6 +276,41 @@ func _relayout() -> void:
 	if g.hud_controls != null and g.hud_controls.aim_ui != null:
 		g.hud_controls.aim_ui._layout_landscape39.call_deferred()
 
+func layout_objective40() -> void:
+	var left := 60.0
+	var portrait := overlay.size.y > overlay.size.x
+	var picker = g.hud_controls.backup_picker40
+	if picker != null and is_instance_valid(picker.badge) and picker.badge.visible:
+		var badge_width := 96.0 if portrait else 132.0
+		if not portrait: left = ability_tray.get_rect().end.x + 8.0
+		picker.badge.add_theme_constant_override("icon_max_width", 20 if portrait else 28)
+		preload("res://scripts/hud_phone_layout.gd").place(picker.badge, Rect2(left, 0, badge_width, 44))
+		left += badge_width + 8
+	var right := overlay.size.x - menu_button.custom_minimum_size.x - 16
+	var height := 52.0 if portrait else 44.0
+	objective_summary.clip_text = portrait
+	objective_summary.max_lines_visible = 3 if portrait else -1
+	objective_summary.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if portrait else VERTICAL_ALIGNMENT_TOP
+	objective_summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if portrait else TextServer.OVERRUN_NO_TRIMMING
+	if portrait: objective_summary.add_theme_constant_override("line_spacing", 0)
+	else: objective_summary.remove_theme_constant_override("line_spacing")
+	preload("res://scripts/hud_phone_layout.gd").place(objective_summary, Rect2(left, 0.0 if portrait else 2.0, maxf(0, right - left), height))
+	_refresh_objective40()
+
+func _refresh_objective40() -> void:
+	var cue: Dictionary = night.objective_cue(g.mission)
+	var compact := overlay.size.y > overlay.size.x and bool(cue.hold)
+	objective_summary.autowrap_mode = TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
+	objective_summary.text = str(cue.summary)
+	if compact:
+		var counts := "%d %s · %d %s" % [cue.allies, "ally" if cue.allies == 1 else "allies", cue.hostiles, "foe" if cue.hostiles == 1 else "foes"]
+		var font := objective_summary.get_theme_font("font")
+		var font_size := objective_summary.get_theme_font_size("font_size")
+		if font.get_string_size(counts, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > objective_summary.size.x:
+			counts = "%d vs %d in zone" % [cue.allies, cue.hostiles]
+		objective_summary.text = "GATE %d HP\n%s %d/%d\n%s" % [cue.gate_hp, "STALLED" if cue.contested else "HOLD", cue.held, cue.total, counts]
+	objective_summary.tooltip_text = str(cue.detail)
+
 func _button(title: String, action: Callable) -> Button:
 	var button := Button.new(); button.text = title; button.focus_mode = Control.FOCUS_NONE
 	preload("res://scripts/campaign/ui.gd").style_button(button)
@@ -379,13 +414,15 @@ func _layout_readout39() -> void:
 	var area := overlay.size * ratio
 	var portrait := area.y > area.x
 	var aiming := Targeting22.preview_kind40(g) != ""
-	var left := 148.0 if portrait else 174.0
-	var width := area.x - left - 12.0 if portrait else minf(348.0, area.x - left - 280.0 - 12.0)
-	var top := 136.0 if portrait else 64.0
-	var height := minf(220.0 if portrait else 244.0 if aiming else 188.0, area.y - top - (160.0 if portrait else 68.0))
+	var left := ability_tray.get_rect().end.x + 8.0
+	var top := maxf(126.0 / ratio, 126.0) if portrait else 60.0
+	var right := area.x - (12.0 if portrait else 300.0)
+	var width := maxf(44.0, minf(348.0, right - left * ratio))
+	var height := minf(220.0 / ratio if portrait else 244.0 / ratio if aiming else 188.0 / ratio, unit_plate.position.y - top - 8.0)
 	odds_plate.custom_minimum_size = Vector2.ZERO
 	odds_plate.clip_contents = true
-	preload("res://scripts/hud_phone_layout.gd").place(odds_plate, Rect2(Vector2(left, top) / ratio, Vector2(width, height) / ratio))
+	preload("res://scripts/hud_phone_layout.gd").place(odds_plate, Rect2(left, top, width / ratio, maxf(44.0, height)))
+	var label_height := 0.0
 	for label in [odds_title, odds_hit, odds_badge]:
 		label.custom_minimum_size.x = (width - 12) / ratio
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -393,8 +430,9 @@ func _layout_readout39() -> void:
 		label.clip_text = true
 		label.max_lines_visible = -1
 		label.add_theme_font_size_override("font_size", ceili((24.0 if label == odds_hit else 14.0) / ratio))
+		label_height += label.get_combined_minimum_size().y
 	odds_badge.show()
-	odds_scroll.custom_minimum_size = Vector2(width - 12, 70 if portrait else 110 if aiming else 70) / ratio
+	odds_scroll.custom_minimum_size = Vector2((width - 12) / ratio, clampf(height - label_height - 8, 0, (110.0 if aiming else 70.0) / ratio))
 	odds_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	odds_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	odds_modifiers.custom_minimum_size.x = (width - 16) / ratio
@@ -542,9 +580,7 @@ func refresh(from_game: bool = false) -> void:
 		threat_chip.text = ""
 		threat_chip.tooltip_text = str(forecast)
 		threat_chip.visible = preload("res://scripts/w28d_phone_labels.gd").threat(forecast) != ""
-		var objective: Dictionary = g.mission.objective_status()
-		objective_summary.text = str(night.objective_cue(g.mission).summary)
-		objective_summary.tooltip_text = str(night.objective_cue(g.mission).detail)
+		_refresh_objective40()
 		var unit_script: Script = load("res://scripts/unit_view.gd")
 		if unit_script != null and unit_script.has_method("side_color26"):
 			var plate_style: StyleBoxFlat = unit_plate.get_theme_stylebox("panel").duplicate()

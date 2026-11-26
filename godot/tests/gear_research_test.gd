@@ -3,6 +3,7 @@ const Campaign = preload("res://scripts/campaign/state.gd")
 const Gear = preload("res://scripts/campaign/gear.gd")
 const Data = preload("res://scripts/campaign/data.gd")
 const Queue = preload("res://scripts/campaign/research_queue.gd")
+const Rules = preload("res://scripts/campaign/w40_research_rules.gd")
 var checks := 0
 var failures := 0
 
@@ -20,16 +21,23 @@ func run() -> void:
 	c.state.era = 3; c.state.elapsed_days = 240
 	c.state.res.credits = 100000; c.state.res.intel = 1000; c.state.res.kyber = 1000
 	var projects: Dictionary = Data.get_table("research", "RESEARCH")
-	check(projects.size() >= 34 and projects.size() <= 38, "research tree has about 35 studies")
-	var listed := []
+	var legacy_ids := []
 	for branch in Data.get_table("research", "RES_TREE"):
 		for id in branch.ids:
-			check(projects.has(id) and id not in listed, "branch references a unique project: " + str(id))
-			listed.append(id)
-	check(listed.size() == projects.size(), "every project is visible in a branch")
+			check(projects.has(id) and id not in legacy_ids, "legacy branch references a unique project: " + str(id))
+			legacy_ids.append(id)
+	check(legacy_ids.size() == 36, "research retains 36 legacy definitions")
+	var advanced := legacy_ids.filter(func(id): return not Rules.is_replaced_legacy(str(id)))
+	check(advanced.size() == 29, "Advanced exposes 29 legacy projects without R2 replacements")
+	var core_ids := []
+	for tier in Data.get_table("research", "R2_TIERS"):
+		for id in tier.ids:
+			check(projects.has(id) and id not in legacy_ids and id not in core_ids, "R2 tier references a unique project: " + str(id))
+			core_ids.append(id)
+	check(core_ids.size() == 12 and projects.size() == legacy_ids.size() + core_ids.size(), "R2 and legacy groups cover the research catalog")
 	check(not c.start_research("gunMk3"), "unmet prerequisites block direct study")
 	check(not Queue.can_queue(c, "gunMk3"), "unmet prerequisites block queue")
-	var pending: Array = projects.keys()
+	var pending := legacy_ids.duplicate()
 	while not pending.is_empty():
 		var progress := false
 		for id in pending.duplicate():
@@ -44,7 +52,7 @@ func run() -> void:
 			pending.erase(id); progress = true
 		check(progress, "dependency graph has no dead ends")
 		if not progress: break
-	check(c.state.research.done.size() == projects.size(), "all studies complete")
+	check(legacy_ids.all(func(id): return id in c.state.research.done), "all legacy studies complete")
 	var troop_id := "u3"
 	var jedi_id := "u1"
 	var troop: Dictionary = c.soldier(troop_id)
@@ -90,7 +98,7 @@ func run() -> void:
 	check(c.save(path), "save completed research and marks")
 	var loaded = Campaign.new()
 	check(loaded.load_save(path), "reload completed research and marks")
-	check(loaded.state.research.done.size() == projects.size(), "completed research survives load")
+	check(legacy_ids.all(func(id): return id in loaded.state.research.done), "completed legacy research survives load")
 	check(int(loaded.soldier(troop_id).gear.mk.get("armor:" + str(troop.gear.armor), 0)) == 3, "armor mark survives load")
 	check(int(loaded.soldier(troop_id).gear.mk.w) == 3 and int(loaded.soldier(jedi_id).gear.mk.s) == 3, "weapon and saber marks survive load")
 	var old: Dictionary = loaded.state.duplicate(true)

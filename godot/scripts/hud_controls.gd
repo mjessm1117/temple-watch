@@ -349,7 +349,8 @@ func _build_ui() -> void:
 	backup_picker40 = preload("res://scripts/w40_backup_picker.gd").new()
 	root.add_child(backup_picker40)
 	backup_picker40.setup(g, phone.overlay if phone != null else root)
-	backup_picker40.badge.position = Vector2(8, 4)
+	if phone != null: phone.layout_objective40()
+	else: backup_picker40.badge.position = Vector2(8, 4)
 
 	var monitor := Timer.new(); monitor.name = "HudMonitor40"; monitor.wait_time = 0.25
 	monitor.timeout.connect(_monitor40); root.add_child(monitor); monitor.start()
@@ -454,6 +455,7 @@ func _refresh() -> void:
 		g.log_label.visible = false
 	if phone != null: phone.refresh(true)
 	if bar != null: bar.refresh()
+	if backup_picker40 != null: backup_picker40.refresh()
 	_pulse_chain_hint31(u)
 	if aim_ui != null: aim_ui.refresh()
 	_sync_aim_confirm31()
@@ -504,13 +506,8 @@ func _pulse_chain_hint31(actor: Dictionary) -> void:
 			if bar != null and bar.copies.has(mode):
 				button = bar.copies[mode]
 				if not button.visible:
-					var displaced: Button = null
-					for candidate in bar.copies.values():
-						if candidate.visible: displaced = candidate
-					if displaced != null: displaced.visible = false
-					button.call("configure", mode, source.display_name, "", source.cost, source.cooldown, "", g.action == mode)
+					bar.refresh(str(mode))
 					button.call("set_chain", def, target)
-					button.visible = true
 					exposed = true
 			elif phone != null and not source.visible:
 				var displaced: Button = null

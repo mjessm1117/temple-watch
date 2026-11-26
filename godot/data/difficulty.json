@@ -79,7 +79,7 @@
     "enemy_hp": 1,
     "extra_per_group": 1,
     "active_cap": 99,
-    "turn_clock": 20,
+    "turn_clock": 24,
     "reinforcement_size": 1,
     "player_aim": 0,
     "web_diff": {

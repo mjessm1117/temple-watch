@@ -46,6 +46,8 @@ func run() -> void:
 		root.add_child(game)
 		for i in 12: await process_frame
 		game.demo_mode = true
+		# Opening radio owns its hit region until dismissed. Exercise exposed board taps.
+		if game.has_meta("story_comms"): game.get_meta("story_comms").dismiss()
 		var t = game.cam.touch
 		check(game.zoom >= 26.0, "%s starts at squad zoom" % case[0])
 		var actor: Dictionary = game.mission.unit_by_id(game.selected_id)
@@ -105,6 +107,7 @@ func run() -> void:
 		var other_y: float = float(preload("res://scripts/shot.gd").elevation(game.mission, Vector2i(int(other.x), int(other.y)))) * 0.7 + 1.0
 		var other_screen: Vector2 = game.camera.unproject_position(Vector3(float(other.x), other_y, float(other.y)))
 		var selected_zoom: float = game.zoom
+		check(t._control_at(root, other_screen) == null, "second soldier has an exposed tap point")
 		touch(t, 11, other_screen, true); touch(t, 11, other_screen, false)
 		await create_timer(0.42).timeout
 		check(game.selected_id == int(other.id), "new soldier tap selects and centers")

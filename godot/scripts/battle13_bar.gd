@@ -1,5 +1,6 @@
 extends RefCounted
 ## Keeps the desktop battle actions in one short tray.
+const INLINE_LIMIT := 5
 var g
 var buttons: Dictionary
 var row: HFlowContainer
@@ -46,16 +47,19 @@ func setup(game, root: Control, action_row: HFlowContainer, action_buttons: Dict
 	popup.add_child(scroll)
 	list = VBoxContainer.new(); list.size_flags_horizontal = Control.SIZE_EXPAND_FILL; scroll.add_child(list)
 
-func refresh() -> void:
+func refresh(spotlight := "") -> void:
 	if row == null: return
 	var available: Array[String] = []
 	for mode in buttons:
 		if bool(buttons[mode].get_meta("battle13_available", false)): available.append(str(mode))
-	var primary: Array[String] = []
+	var ordered: Array[String] = []
 	for mode in ["move", "shoot", "reload", "strike", "overwatch", "medpac", "grenade", "push", "hunker"]:
-		if mode in available: primary.append(mode)
+		if mode in available: ordered.append(mode)
 	for mode in available:
-		if mode not in primary: primary.append(mode)
+		if mode not in ordered: ordered.append(mode)
+	var primary := ordered.slice(0, INLINE_LIMIT)
+	if spotlight in ordered and spotlight not in primary:
+		primary[INLINE_LIMIT - 1] = spotlight
 	for mode in buttons:
 		var source: Button = buttons[mode]
 		var copy: Button = copies[mode]
@@ -74,13 +78,17 @@ func refresh() -> void:
 	if overflow.is_empty(): popup.visible = false
 	if popup_scroll.touch_dragging: return
 	var saved_scroll: int = popup_scroll.scroll_vertical
-	for child in list.get_children(): child.queue_free()
+	for child in list.get_children():
+		list.remove_child(child)
+		child.queue_free()
 	for mode in overflow:
 		var source: Button = buttons[mode]
 		var item := Button.new(); item.text = "%s %s  ·  %s AP" % [source.display_name, preload("res://scripts/hud18_icon.gd").marks(g.mission.abilities.get(mode, {})), source.cost]
+		item.name = "MoreAbility_" + mode
 		item.custom_minimum_size.y = 44; item.focus_mode = Control.FOCUS_NONE
 		item.disabled = source.disabled
 		item.tooltip_text = source.tooltip_text
+		if source.disabled and source.disabled_reason != "": item.text += "  ·  " + source.disabled_reason
 		item.pressed.connect(func() -> void: popup.hide(); preload("res://scripts/combat_targeting.gd").choose_action40(g, mode))
 		list.add_child(item)
 	popup_scroll.set_deferred("scroll_vertical", saved_scroll)

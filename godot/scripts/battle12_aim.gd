@@ -47,6 +47,8 @@ func setup(game, root: Control, on_phone: bool) -> void:
 	if phone:
 		panel.anchor_left = 1.0; panel.anchor_right = 1.0
 		panel.anchor_top = 1.0; panel.anchor_bottom = 1.0
+		panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		panel.offset_left = -minf(350.0, root.size.x - 262.0); panel.offset_right = -6
 		panel.offset_top = -62; panel.offset_bottom = -4
 		if root.size.x < root.size.y:
@@ -192,6 +194,7 @@ func refresh() -> void:
 
 	elif g.hud_controls.desktop_bottom != null:
 		g.hud_controls.desktop_bottom.visible = not active
+		if active and g.hud_controls.bar != null: g.hud_controls.bar.popup.hide()
 	if not active:
 		lighting.reset()
 		g.cam.end_preview()

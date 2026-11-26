@@ -41,14 +41,14 @@ func setup(game, root: Control, badge_parent: Control = null) -> void:
 	name = "BackupPicker40"
 	badge = Button.new(); badge.name = "BackupCallerBadge40"
 	badge.focus_mode = Control.FOCUS_NONE; badge.custom_minimum_size = Vector2(88, 44)
-	badge.add_theme_font_size_override("font_size", 12)
 	badge.expand_icon = true; badge.add_theme_constant_override("icon_max_width", 28)
 	badge.clip_text = true; badge.size = Vector2(132,44); badge.pressed.connect(open_picker)
 	UI.style_button(badge)
-	badge.add_theme_font_size_override("font_size", 12)
+	badge.add_theme_font_size_override("font_size", 14)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var style := badge.get_theme_stylebox(state).duplicate()
 		style.content_margin_top = 4; style.content_margin_bottom = 4
+		style.content_margin_left = 4; style.content_margin_right = 4
 		badge.add_theme_stylebox_override(state, style)
 	(badge_parent if badge_parent != null else host).add_child(badge)
 	panel = PanelContainer.new(); panel.name = "BackupHelperSheet40"
@@ -106,16 +106,18 @@ func refresh() -> void:
 	if caller_name != portrait_path:
 		portrait_path = caller_name
 		badge.icon = preload("res://scripts/story14_portraits.gd").display_texture(caller_name)
-	badge.text = "%s · BACKUP\n%s" % [caller_name, badge_text(value)]
-	badge.tooltip_text = caller_name + " · " + str(value.get("reason", ""))
+	var status := badge_text(value)
+	if g.hud_controls != null and g.hud_controls.phone != null:
+		if status == "AVAILABLE": status = "READY"
+		elif status == "UNAVAILABLE": status = "LOCKED" if host.size.y > host.size.x else "NOT READY"
+		badge.text = "BACKUP\n" + status
+	else: badge.text = "%s · BACKUP\n%s" % [caller_name, status]
+	badge.tooltip_text = "%s · BACKUP %s\n%s" % [caller_name, status, str(value.get("reason", ""))]
 	badge.set_meta("caller_id", caller_id); badge.set_meta("backup_state", value.duplicate(true))
+	var visibility_changed := badge.visible != (caller_id >= 0)
 	badge.visible = caller_id >= 0
-	if badge.visible and g.hud_controls != null and g.hud_controls.phone != null and g.hud_controls.phone.get("threat_chip") != null:
-		var phone = g.hud_controls.phone
-		var portrait_layout := host.size.y > host.size.x
-		badge.position = Vector2(60, 2); badge.size = Vector2(88 if portrait_layout else 132, 44)
-		var left := badge.position.x + badge.size.x + 8
-		preload("res://scripts/hud_phone_layout.gd").place(phone.objective_summary, Rect2(left,2,maxf(44,host.size.x-left-72),44))
+	if visibility_changed and g.hud_controls != null and g.hud_controls.phone != null:
+		g.hud_controls.phone.layout_objective40()
 	if not is_open: return
 	var helper: Dictionary = g.mission.unit_by_id(int(value.get("helper_id", -1)))
 	var helper_name := str(helper.get("name", ""))

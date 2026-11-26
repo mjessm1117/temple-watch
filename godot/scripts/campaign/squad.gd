@@ -253,7 +253,7 @@ func _layout() -> void:
 				stage.camera.v_offset = 0.0
 				card_scroll.visible = true
 				card_scroll.process_mode = Node.PROCESS_MODE_INHERIT
-				card_scroll.position = Vector2(safe.x + 6, size.y - safe.w - 132)
+				card_scroll.position = Vector2(safe.x + 6, size.y - safe.w - 138)
 				card_scroll.size = Vector2(stage_container.size.x - safe.x - 6, 50)
 				drawer.position = Vector2(stage_container.size.x + 6, safe.y + 4)
 				drawer.size = Vector2(size.x - safe.z - stage_container.size.x - 12, size.y - safe.y - safe.w - 90)

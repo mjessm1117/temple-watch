@@ -383,13 +383,13 @@ func backup_checks() -> void:
 	base_map.position+=host.global_position
 	check(base_map.encloses(picker.panel.get_global_rect()),"backup sheet fits map without covering status/confirm")
 	check(picker.scroll.get_global_rect().encloses(helper.get_global_rect()) and helper.size.y>=44,"backup named helper row reachable at44px after scroll (row %s, scroll %s)" % [helper.get_global_rect(),picker.scroll.get_global_rect()])
-	check(picker.badge.visible and picker.badge.text.contains("Caller"), "backup badge uses exactly scheduled caller")
+	check(picker.badge.visible and picker.badge.text == "BACKUP\nREADY" and picker.badge.get_meta("caller_id") == 1 and picker.badge.tooltip_text.begins_with("Caller ·"), "backup badge shows readiness and identifies the scheduled caller")
 	picker._choose(1,2,"damage_boost"); picker._choose(1,2,"damage_boost")
 	check(probe.commits==1 and picker.snapshot().chosen_text.contains("Officer Ally") and picker.snapshot().chosen_text.contains("+1"), "backup explicit helper/support bonus and duplicate guard")
 	probe.backup.reason="Helper no longer has sight";probe.backup.available=false;probe.backup.armed=false;probe.backup.last_reason="Helper invalidated";picker.refresh()
 	check(picker.feedback.text.contains("Helper invalidated"), "backup helper invalidation preserves exact reason")
 	probe.backup.caller_id=2;picker.refresh()
-	check(picker.caller_id==2 and picker.badge.text.contains("Officer Ally"), "backup caller invalidation follows API rotation")
+	check(picker.badge.get_meta("caller_id") == 2 and picker.badge.tooltip_text.begins_with("Officer Ally ·") and picker.badge.tooltip_text.contains("Helper no longer has sight"), "backup caller invalidation follows API rotation and exposes the reason")
 	probe.preview_tile=Vector2i(4,5);picker._process(0.2)
 	check(not picker.is_open,"new tile preview closes helper sheet")
 	picker.open_picker()
@@ -407,14 +407,7 @@ func resize_to(size: Vector2i,dpr: int) -> void:
 func desktop_safe_checks() -> void:
 	var controls = game.hud_controls
 	var actor: Dictionary = squad[1]
-	var saved_kit: Array = actor.kit.duplicate()
-	# More than two toolbar rows reproduces the former fixed-bottom exclusion.
-	for id in game.mission.abilities:
-		if id not in actor.kit: actor.kit.append(id)
-		if actor.kit.size() >= 24: break
 	await select(actor)
-	await frames(8)
-	check(controls.desktop_bottom.size.y > 250, "desktop fixture expands toolbar beyond old fixed exclusion")
 	for state in ["toolbar", "aim", "decision", "helper"]:
 		var prompt = null
 		if state == "aim":
@@ -425,6 +418,10 @@ func desktop_safe_checks() -> void:
 			prompt.present(game,{"name":"Desktop","text":"Choose a safe position.","choices":[{"id":"hold","label":"Hold position"}]},func(_id): pass)
 		elif state == "helper": controls.backup_picker40.open_picker()
 		await frames(6)
+		if state == "toolbar":
+			# Exercise safe board calculations with an oversized bottom panel.
+			controls.desktop_bottom.offset_top = -268
+			check(controls.desktop_bottom.size.y > 250, "desktop fixture expands toolbar beyond old fixed exclusion")
 		var safe: Rect2 = controls.hud_safe_rect28()
 		check(safe.has_area() and game.get_viewport().get_visible_rect().encloses(safe), "desktop %s safe board is nonempty and inside viewport" % state)
 		var occupied: Array = [controls.left_panel, controls.right_panel, controls.desktop_bottom, controls.bar.row, controls.aim_ui.panel, controls.aim_ui.target_row, controls.backup_picker40.panel, prompt]
@@ -433,7 +430,7 @@ func desktop_safe_checks() -> void:
 				check(not safe.intersects(control.get_global_rect()), "desktop %s safe board clears %s" % [state,control.name])
 		if is_instance_valid(prompt): prompt.close(); await frames()
 	controls.backup_picker40.close_picker()
-	actor.kit = saved_kit; game._cancel_order(); await frames()
+	game._cancel_order(); await frames()
 
 func rebuild_checks() -> void:
 	for iteration in 2:

@@ -63,8 +63,8 @@ func rules() -> void:
 	check(not m.use_ability(int(shooter.id), "reload"), "full clip cannot waste reload")
 	var info := Shot.calculate(m, shooter, enemy)
 	var armor := int(enemy.get("armor",0)); enemy.armor = 2
-	var preview := Shot.damage_preview(shooter, enemy)
-	check(preview.normal == [1,4] and preview.critical == [3,6] and preview.graze == [1,1], "normal crit graze bands include armor")
+	var preview := Shot.damage_preview({"damage": [4, 6]}, enemy)
+	check(preview.normal == [2,4] and preview.critical == [4,6] and preview.graze == [1,1], "normal crit graze bands include armor")
 	var force_hit := info.duplicate(); force_hit.hit = 100; force_hit.crit = 0
 	m._apply_attack(shooter, enemy, force_hit, "shoot")
 	check(int(enemy.armor) == 1 and int(m.action_events.back().armor_lost) == 1, "hit shreds armor and event reports actual shred")

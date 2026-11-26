@@ -51,11 +51,18 @@ func run() -> void:
 	check(actual_set == old_set, "inline bar set equals old base actions plus techniques menu")
 	var expected: Array[String] = ["move"]
 	for id in actor.get("kit", []):
-		if m.abilities.has(id) and id not in expected: expected.append(id)
+		if id != "backup" and m.abilities.has(id) and id not in expected: expected.append(id)
 	for id in ["medpac", "revive"]:
 		if m.abilities.has(id) and id not in expected: expected.append(id)
 	for id in expected:
 		check(game.action_buttons.has(id) and game.action_buttons[id].visible, "selected unit ability visible: " + id)
+	var backup = game.hud_controls.backup_picker40
+	var scheduled: Dictionary = game.w40_backup_state()
+	check(not game.action_buttons["backup"].visible, "legacy immediate backup action stays hidden")
+	check(backup.badge.is_visible_in_tree() and backup.badge.get_meta("caller_id") == scheduled.caller_id, "visible backup control follows scheduled caller")
+	backup.badge.pressed.emit()
+	check(backup.panel.is_visible_in_tree() and not backup.choices.get_children().is_empty(), "backup opens explicit helper selection")
+	backup.close_picker()
 	var shoot: Button = game.action_buttons["shoot"]
 	check(int(shoot.get("cost")) == int(m.abilities.shoot.ap), "button cost matches ability definition")
 	actor.ap = 0; game._refresh()
