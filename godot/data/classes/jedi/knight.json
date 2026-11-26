@@ -4,7 +4,8 @@
   "name": "Knight",
   "side": "jedi",
   "role": "Balanced",
-  "signature": "knight_form_switch",
+  "signature": "w40_form_switch",
+  "legacy_signature": "knight_form_switch",
   "branches": [
     "Shii-Cho Vanguard",
     "Force Adept"
@@ -13,12 +14,42 @@
   "unit_kind": "knight",
   "kit": [
     "strike",
+    "guard",
+    "w40_form_switch",
+    "w40_sweeping_strike"
+  ],
+  "legacy_kit": [
+    "strike",
     "guard"
   ],
   "passives": [],
   "bonus_kit": [],
+  "legacy_bonus_kit": [],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": [
+      "knight_grand_convergence"
+    ]
+  },
+  "legacy_tree": {
     "trunk": {
       "1": [
         "knight_form_switch"
@@ -107,6 +138,10 @@
     "deflect": 25,
     "guard_deflect": 55
   },
+  "starter_kit": [
+    "w40_form_switch",
+    "w40_sweeping_strike"
+  ],
   "abilities": {
     "strike": {"name":"Strike","ap":1,"target":"enemy","effect":"attack","melee":true,"weapon":true,"range":1.5,"cost":1,"ends_turn":true, "chain": {"consume":[{"tag":"MARKED","target":"target","bonus":[{"type":"damage","target":"target","amount":2}]}],"apply":[{"tag":"EXPOSED","target":"target"}]}, "description": "Hit MARKED foes; EXPOSED primes the next attack."},
     "guard": {"name":"Guard","ap":1,"target":"self","effect":"guard","defense":25,"cost":1,"ends_turn":false, "chain": {"consume":[{"tag":"ATTUNED","target":"self","bonus":[{"type":"shield","target":"self","amount":2}]}],"apply":[{"tag":"SHIELDED","target":"self"}]}, "description": "Spend ATTUNED; apply SHIELDED to yourself."},
@@ -123,6 +158,43 @@
     "knight_focus_exchange": {"name":"Focus Exchange","rank":6,"ap":1,"target":"ally","effect":"buff","cost":1,"ends_turn":false,"range":6,"aim":22,"defense":23,"duration":1,"focus":2,"chain":{"consume":[{"tag":"SHIELDED","target":"target","bonus":[{"type":"focus","target":"self","amount":3}]}],"apply":[{"tag":"ATTUNED","target":"target"}]},"effects":[{"type":"focus","target":"target","amount":2},{"type":"shield","target":"target","amount":4}],"description":"Use after SHIELDED; grant ATTUNED to allies."},
     "knight_unified_forms": {"name":"Unified Forms","rank":7,"ap":1,"target":"self","effect":"aura","cost":1,"ends_turn":false,"capstone":true,"range":6,"aim":17,"enemy_aim":-9,"duration":1,"focus":3,"chain":{"consume":[{"tag":"READY","target":"self","bonus":[{"type":"focus","target":"self","amount":3}]}],"apply":[{"tag":"INSPIRED","target":"all_allies"}]},"effects":[{"type":"aim_boost","target":"all_allies","amount":8},{"type":"defense_boost","target":"all_allies","amount":8}],"description":"Spend READY; gain INSPIRED for your next move."},
     "knight_adaptive_mastery": {"name":"Adaptive Mastery","rank":7,"ap":1,"target":"enemy","effect":"attack","cost":1,"ends_turn":true,"capstone":true,"range":6.1,"damage":[7,9],"chance":93,"focus":2,"effects":[{"type":"adaptive_consume","target":"target","amount":3,"apply":"STAGGERED"}],"chain":{"consume":[{"tag":"READY","target":"self","bonus":[{"type":"focus","target":"self","amount":1}]}],"apply":[]},"description":"Spend READY; consume a foe tag, then apply STAGGERED."},
-    "knight_grand_convergence": {"name":"Forms Once per mission","rank":8,"ap":1,"target":"self","effect":"focus","cost":1,"ends_turn":false,"capstone":true,"cooldown":1000000000,"focus":4,"chain":{"consume":[{"tag":"INSPIRED","target":"self","bonus":[{"type":"focus","target":"self","amount":4}]}],"apply":[{"tag":"ATTUNED","target":"all_allies"}]},"effects":[{"type":"action","target":"all_allies","amount":1},{"type":"focus","target":"all_allies","amount":2},{"type":"tag","target":"all_allies","tag":"INSPIRED"}],"amount":2,"once_per_mission":true,"description":"Spend INSPIRED; gain ATTUNED for your next move.","promotion_name":"Convergence · Once per mission"}
+    "knight_grand_convergence": {"name":"Forms Once per mission","rank":8,"ap":1,"target":"self","effect":"focus","cost":1,"ends_turn":false,"capstone":true,"cooldown":1000000000,"focus":4,"chain":{"consume":[{"tag":"INSPIRED","target":"self","bonus":[{"type":"focus","target":"self","amount":4}]}],"apply":[{"tag":"ATTUNED","target":"all_allies"}]},"effects":[{"type":"action","target":"all_allies","amount":1},{"type":"focus","target":"all_allies","amount":2},{"type":"tag","target":"all_allies","tag":"INSPIRED"}],"amount":2,"once_per_mission":true,"description":"Spend INSPIRED; gain ATTUNED for your next move.","promotion_name":"Convergence · Once per mission"},
+    "w40_form_switch": {
+      "name": "Form Switch",
+      "description": "Choose +10 aim or 2 shield for yourself through the next enemy turn. Costs 0 AP and 0 Focus. Choose once per turn. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "effect": "w40_class_action",
+      "action": "form_switch",
+      "target": "self",
+      "range": 0,
+      "ap": 0,
+      "cost": 0,
+      "focus": 0,
+      "cooldown": 0,
+      "ends_turn": false,
+      "aim": 10,
+      "shield": 2,
+      "once_turn": true,
+      "options": [
+        "aim",
+        "shield"
+      ]
+    },
+    "w40_sweeping_strike": {
+      "name": "Sweeping Strike",
+      "description": "Make a melee attack against an adjacent enemy. Other enemies next to that target take 2 damage.",
+      "effect": "w40_class_action",
+      "action": "sweeping_strike",
+      "target": "enemy",
+      "range": 1,
+      "ap": 1,
+      "cost": 1,
+      "focus": 1,
+      "cooldown": 2,
+      "ends_turn": false,
+      "attack": "weapon",
+      "melee": true,
+      "splash_damage": 2,
+      "setup": true
+    }
   }
 }

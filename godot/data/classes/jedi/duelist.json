@@ -4,7 +4,8 @@
   "name": "Duelist",
   "side": "jedi",
   "role": "Close damage",
-  "signature": "duelist_kill_chain",
+  "signature": "w40_lunge",
+  "legacy_signature": "duelist_kill_chain",
   "branches": [
     "Ataru Acrobat",
     "Makashi Blademaster"
@@ -13,12 +14,42 @@
   "unit_kind": "duelist",
   "kit": [
     "strike",
+    "guard",
+    "w40_lunge",
+    "w40_finish"
+  ],
+  "legacy_kit": [
+    "strike",
     "guard"
   ],
   "passives": [],
   "bonus_kit": [],
+  "legacy_bonus_kit": [],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": [
+      "duelist_grand_thousand_cuts"
+    ]
+  },
+  "legacy_tree": {
     "trunk": {
       "1": [
         "duelist_kill_chain"
@@ -107,6 +138,10 @@
     "deflect": 25,
     "guard_deflect": 55
   },
+  "starter_kit": [
+    "w40_lunge",
+    "w40_finish"
+  ],
   "abilities": {
     "strike": {"name":"Strike","ap":1,"target":"enemy","effect":"attack","melee":true,"weapon":true,"range":1.5,"cost":1,"ends_turn":true, "chain": {"consume":[{"tag":"MARKED","target":"target","bonus":[{"type":"damage","target":"target","amount":2}]}],"apply":[{"tag":"EXPOSED","target":"target"}]}, "description": "Hit MARKED foes; EXPOSED primes the next attack."},
     "guard": {"name":"Guard","ap":1,"target":"self","effect":"guard","defense":25,"cost":1,"ends_turn":false, "chain": {"consume":[{"tag":"ATTUNED","target":"self","bonus":[{"type":"shield","target":"self","amount":2}]}],"apply":[{"tag":"SHIELDED","target":"self"}]}, "description": "Spend ATTUNED; apply SHIELDED to yourself."},
@@ -123,6 +158,39 @@
     "duelist_perfect_riposte": {"name":"Perfect Riposte","rank":6,"ap":1,"target":"self","effect":"guard","cost":1,"ends_turn":false,"defense":32,"chain":{"consume":[{"tag":"INSPIRED","target":"self","bonus":[{"type":"focus","target":"self","amount":3}]}],"apply":[{"tag":"SHIELDED","target":"self","amount":3}]},"effects":[{"type":"guard_counter","target":"self"},{"type":"shield","target":"self","amount":5}],"description":"Spend INSPIRED; gain SHIELDED for your next move."},
     "duelist_cyclone_blade": {"name":"Cyclone Blade","rank":7,"ap":1,"target":"enemy","effect":"wave","cost":1,"ends_turn":true,"capstone":true,"range":5.300000000000001,"damage":[7,8],"chance":77,"focus":3,"chain":{"consume":[{"tag":"PINNED","target":"target","bonus":[{"type":"damage","target":"target","amount":3}]}],"apply":[{"tag":"STAGGERED","target":"target"}]},"effects":[{"type":"damage","target":"area_enemies","amount":3},{"type":"aim_boost","target":"self","amount":8}],"description":"Exploit PINNED foes; apply STAGGERED across the area."},
     "duelist_final_measure": {"name":"Final Measure","rank":7,"ap":1,"target":"enemy","effect":"attack","cost":1,"ends_turn":true,"capstone":true,"range":1.5,"damage":[7,9],"chance":93,"focus":2,"chain":{"consume":[{"tag":"MARKED","target":"target","bonus":[{"type":"damage","target":"target","amount":3}]}],"apply":[{"tag":"EXPOSED","target":"target"}]},"effects":[],"melee":true,"description":"7–9 dmg, 93%; +3 dmg on MARKED; exposes target"},
-    "duelist_grand_thousand_cuts": {"name":"Cuts Once per mission","rank":8,"ap":1,"target":"enemy","effect":"attack","cost":1,"ends_turn":true,"capstone":true,"cooldown":1000000000,"range":1.5,"damage":[5,7],"focus":4,"chain":{"consume":[{"tag":"EXPOSED","target":"area_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"STAGGERED","target":"area_enemies"}]},"effects":[{"type":"jump_strikes","target":"target","amount":9,"jumps":4,"range":4}],"chance":95,"melee":true,"once_per_mission":true,"description":"Exploit EXPOSED prey; apply STAGGERED for allies.","promotion_name":"Thousand Cuts · Once per mission"}
+    "duelist_grand_thousand_cuts": {"name":"Cuts Once per mission","rank":8,"ap":1,"target":"enemy","effect":"attack","cost":1,"ends_turn":true,"capstone":true,"cooldown":1000000000,"range":1.5,"damage":[5,7],"focus":4,"chain":{"consume":[{"tag":"EXPOSED","target":"area_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"STAGGERED","target":"area_enemies"}]},"effects":[{"type":"jump_strikes","target":"target","amount":9,"jumps":4,"range":4}],"chance":95,"melee":true,"once_per_mission":true,"description":"Exploit EXPOSED prey; apply STAGGERED for allies.","promotion_name":"Thousand Cuts · Once per mission"},
+    "w40_lunge": {
+      "name": "Lunge",
+      "description": "Move up to 3 walkable tiles into melee, then make one normal weapon attack. Preview the route and hit chance.",
+      "effect": "w40_class_action",
+      "action": "lunge",
+      "target": "enemy",
+      "range": 3,
+      "ap": 1,
+      "cost": 1,
+      "focus": 1,
+      "cooldown": 2,
+      "ends_turn": false,
+      "attack": "weapon",
+      "melee": true,
+      "movement": true
+    },
+    "w40_finish": {
+      "name": "Finish",
+      "description": "Make a melee attack against an adjacent enemy. Gain +2 weapon damage if it has half HP or less. A kill refunds 1 AP once per turn.",
+      "effect": "w40_class_action",
+      "action": "finish",
+      "target": "enemy",
+      "range": 1,
+      "ap": 1,
+      "cost": 1,
+      "focus": 1,
+      "cooldown": 2,
+      "ends_turn": false,
+      "attack": "weapon",
+      "melee": true,
+      "wounded_bonus": 2,
+      "setup": true
+    }
   }
 }

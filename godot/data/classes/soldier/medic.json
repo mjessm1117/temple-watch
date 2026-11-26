@@ -4,11 +4,19 @@
   "name": "Medic",
   "side": "soldier",
   "role": "Healer",
-  "signature": "medic_bacta_spray",
+  "signature": "w40_bacta_spray",
+  "legacy_signature": "medic_bacta_spray",
   "branches": ["Field Surgeon", "Combat Medic"],
   "implemented": true,
   "unit_kind": "medic",
   "kit": [
+    "shoot",
+    "overwatch",
+    "hunker",
+    "w40_bacta_spray",
+    "w40_rescue_stim"
+  ],
+  "legacy_kit": [
     "shoot",
     "overwatch",
     "heal",
@@ -21,9 +29,31 @@
     "scan"
   ],
   "passives": [],
-  "bonus_kit": ["medBeacon"],
+  "bonus_kit": [],
+  "legacy_bonus_kit": ["medBeacon"],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": []
+  },
+  "legacy_tree": {
     "trunk": {
       "1": ["medic_bacta_spray"],
       "2": ["heal", "reviveStim"]
@@ -47,6 +77,10 @@
       }
     }
   },
+  "starter_kit": [
+    "w40_bacta_spray",
+    "w40_rescue_stim"
+  ],
   "abilities": {
     "medic_bacta_spray": {
       "name": "Bacta Spray",
@@ -459,6 +493,39 @@
         }
       ],
       "description": "Spend SHIELDED; gain READY for your next move."
+    },
+    "w40_bacta_spray": {
+      "name": "Bacta Spray",
+      "description": "Heal yourself and visible allies within 2 tiles for 3 HP. Two class charges per mission.",
+      "effect": "w40_class_action",
+      "action": "bacta_spray",
+      "target": "self",
+      "range": 2,
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 0,
+      "ends_turn": false,
+      "heal": 3,
+      "charges_per_mission": 2,
+      "charges": "w40_bacta_spray_charges"
+    },
+    "w40_rescue_stim": {
+      "name": "Rescue Stim",
+      "description": "Revive a visible, recoverable downed ally within 3 tiles at 3 HP. Reviving grants no AP. One class charge per mission.",
+      "effect": "w40_class_action",
+      "action": "rescue_stim",
+      "target": "ally_down",
+      "range": 3,
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 0,
+      "ends_turn": false,
+      "revive": 3,
+      "charges_per_mission": 1,
+      "setup": true,
+      "charges": "w40_rescue_stim_charges"
     }
   },
   "base_stats": {

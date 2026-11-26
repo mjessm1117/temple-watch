@@ -4,7 +4,8 @@
   "name": "Droid",
   "side": "soldier",
   "role": "Modules",
-  "signature": "droid_rebuild",
+  "signature": "w40_self_repair",
+  "legacy_signature": "droid_rebuild",
   "branches": [
     "Repeater",
     "Shield",
@@ -16,6 +17,13 @@
   "implemented": true,
   "unit_kind": "droid",
   "kit": [
+    "shoot",
+    "overwatch",
+    "hunker",
+    "w40_self_repair",
+    "w40_covering_fire"
+  ],
+  "legacy_kit": [
     "droid_rebuild",
     "droid_repeater_module",
     "droid_shield_module",
@@ -23,8 +31,30 @@
   ],
   "passives": [],
   "bonus_kit": [],
+  "legacy_bonus_kit": [],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": []
+  },
+  "legacy_tree": {
     "trunk": {
       "1": [
         "droid_rebuild"
@@ -69,6 +99,10 @@
       }
     }
   },
+  "starter_kit": [
+    "w40_self_repair",
+    "w40_covering_fire"
+  ],
   "abilities": {
     "droid_rebuild": {
       "name": "Rebuild",
@@ -652,6 +686,40 @@
       "charges": "soldier_capstone",
       "once_per_mission": true,
       "capstone_template": "droid"
+    },
+    "w40_self_repair": {
+      "name": "Self Repair",
+      "description": "Heal yourself for 4 HP. Two class charges per mission.",
+      "effect": "w40_class_action",
+      "action": "self_repair",
+      "target": "self",
+      "range": 0,
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 0,
+      "ends_turn": false,
+      "heal": 4,
+      "charges_per_mission": 2,
+      "charges": "w40_self_repair_charges"
+    },
+    "w40_covering_fire": {
+      "name": "Covering Fire",
+      "description": "Make a normal shot at weapon range. Give 2 shield to the closest living ally within 3 tiles of you, even if you miss. Ties use roster order. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "effect": "w40_class_action",
+      "action": "covering_fire",
+      "target": "enemy",
+      "range": "weapon",
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 2,
+      "ends_turn": false,
+      "attack": "weapon",
+      "ammo_cost": 1,
+      "shield": 2,
+      "shield_range": 3,
+      "setup": true
     }
   },
   "base_stats": {

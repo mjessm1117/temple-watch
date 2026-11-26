@@ -4,7 +4,8 @@
   "name": "Sniper",
   "side": "soldier",
   "role": "Long range",
-  "signature": "sniper_squadsight",
+  "signature": "w40_spotter_shot",
+  "legacy_signature": "sniper_squadsight",
   "branches": [
     "Marksman",
     "Gunslinger"
@@ -12,14 +13,43 @@
   "implemented": true,
   "unit_kind": "sniper",
   "kit": [
+    "shoot",
+    "overwatch",
+    "hunker",
+    "w40_spotter_shot",
+    "w40_deadeye"
+  ],
+  "legacy_kit": [
     "sniper_squadsight",
     "sniper_spotter_round",
     "sniper_quickdraw"
   ],
   "passives": [],
   "bonus_kit": [],
+  "legacy_bonus_kit": [],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": []
+  },
+  "legacy_tree": {
     "trunk": {
       "1": [
         "sniper_squadsight"
@@ -64,6 +94,10 @@
       }
     }
   },
+  "starter_kit": [
+    "w40_spotter_shot",
+    "w40_deadeye"
+  ],
   "abilities": {
     "sniper_squadsight": {
       "name": "Squadsight",
@@ -621,6 +655,39 @@
       "charges": "soldier_capstone",
       "once_per_mission": true,
       "capstone_template": "sniper"
+    },
+    "w40_spotter_shot": {
+      "name": "Spotter Shot",
+      "description": "Make a normal shot at weapon range. If the target survives a hit, it becomes Marked. The next allied direct attack gains +15 aim and consumes the mark even on a miss. An unused mark expires at the end of this player turn.",
+      "effect": "w40_class_action",
+      "action": "spotter_shot",
+      "target": "enemy",
+      "range": "weapon",
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 2,
+      "ends_turn": false,
+      "attack": "weapon",
+      "ammo_cost": 1
+    },
+    "w40_deadeye": {
+      "name": "Deadeye",
+      "description": "Make a normal shot at weapon range with +2 weapon damage and −10 aim.",
+      "effect": "w40_class_action",
+      "action": "deadeye",
+      "target": "enemy",
+      "range": "weapon",
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 2,
+      "ends_turn": false,
+      "attack": "weapon",
+      "ammo_cost": 1,
+      "damage_mod": 2,
+      "aim_mod": -10,
+      "setup": true
     }
   },
   "base_stats": {

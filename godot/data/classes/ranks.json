@@ -7,7 +7,10 @@
       "tier": "Padawan",
       "power": 50,
       "xp": 0,
-      "starting_kit": ["strike", "guard"],
+      "starting_kit": [
+        "strike",
+        "guard"
+      ],
       "starting_focus": 2
     },
     {
@@ -120,5 +123,19 @@
       "power": 220,
       "xp": 700
     }
-  ]
+  ],
+  "progression": {
+    "model": "S2",
+    "currency": "training_points",
+    "per_rank_after_first": 1,
+    "saving_blocks_deployment": false,
+    "tier_ranks": [
+      2,
+      3,
+      5
+    ],
+    "mastery_rank": 7,
+    "rank_one_jedi_focus": "maximum",
+    "rank_one_kit": "ordinary_actions_and_class_starter_kit"
+  }
 }

@@ -4,7 +4,8 @@
   "name": "Guardian",
   "side": "jedi",
   "role": "Tank",
-  "signature": "guardian_deflect",
+  "signature": "w40_protect",
+  "legacy_signature": "guardian_deflect",
   "branches": [
     "Soresu Bulwark",
     "Djem So Breaker"
@@ -12,6 +13,12 @@
   "implemented": true,
   "unit_kind": "guardian",
   "kit": [
+    "strike",
+    "guard",
+    "w40_protect",
+    "w40_force_push"
+  ],
+  "legacy_kit": [
     "strike",
     "guard",
     "push",
@@ -27,13 +34,37 @@
     "defLine",
     "reflectM"
   ],
-  "bonus_kit": [
+  "bonus_kit": [],
+  "legacy_bonus_kit": [
     "flurry",
     "mightyBlow",
     "precisionStrike"
   ],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": [
+      "guardian_grand_aegis"
+    ]
+  },
+  "legacy_tree": {
     "trunk": {
       "1": [
         "guardian_deflect"
@@ -122,6 +153,10 @@
     "deflect": 35,
     "guard_deflect": 70
   },
+  "starter_kit": [
+    "w40_protect",
+    "w40_force_push"
+  ],
   "abilities": {
     "strike": {"name":"Strike","ap":1,"target":"enemy","effect":"attack","melee":true,"weapon":true,"range":1.5,"cost":1,"ends_turn":true, "chain": {"consume":[{"tag":"MARKED","target":"target","bonus":[{"type":"damage","target":"target","amount":2}]}],"apply":[{"tag":"EXPOSED","target":"target"}]}, "description": "Hit MARKED foes; EXPOSED primes the next attack."},
     "guard": {"name":"Guard","ap":1,"target":"self","effect":"guard","defense":25,"cost":1,"ends_turn":false, "chain": {"consume":[{"tag":"ATTUNED","target":"self","bonus":[{"type":"shield","target":"self","amount":2}]}],"apply":[{"tag":"SHIELDED","target":"self"}]}, "description": "Spend ATTUNED; apply SHIELDED to yourself."},
@@ -151,6 +186,36 @@
     "guardian_sundering_counter": {"name":"Sundering Counter","rank":6,"ap":1,"target":"enemy","effect":"attack","cost":1,"ends_turn":true,"range":1.5,"damage":[6,9],"chance":90,"focus":2,"chain":{"consume":[{"tag":"STAGGERED","target":"target","bonus":[{"type":"damage","target":"target","amount":3}]}],"apply":[{"tag":"PINNED","target":"target"}]},"effects":[{"type":"guard_counter","target":"self"},{"type":"disarm","target":"target"}],"melee":true,"description":"Exploit STAGGERED prey; apply PINNED for allies."},
     "guardian_citadel_oath": {"name":"Citadel Oath","rank":7,"ap":1,"target":"self","effect":"aura","cost":1,"ends_turn":false,"capstone":true,"range":6,"aim":17,"enemy_aim":-9,"duration":1,"focus":3,"chain":{"consume":[{"tag":"INSPIRED","target":"self","bonus":[{"type":"focus","target":"self","amount":3}]}],"apply":[{"tag":"SHIELDED","target":"all_allies","amount":3}]},"effects":[{"type":"shield","target":"all_allies","amount":7},{"type":"cleanse","target":"all_allies"}],"description":"Spend INSPIRED; gain SHIELDED for your next move."},
     "guardian_unyielding_judgment": {"name":"Unyielding Judgment","rank":7,"ap":1,"target":"enemy","effect":"attack","cost":1,"ends_turn":true,"capstone":true,"range":1.5,"damage":[7,9],"chance":93,"focus":2,"chain":{"consume":[{"tag":"MARKED","target":"target","bonus":[{"type":"damage","target":"target","amount":3}]}],"apply":[{"tag":"TAUNTED","target":"target"}]},"effects":[{"type":"guard_counter","target":"self"},{"type":"damage","target":"target","amount":4},{"type":"tag","target":"target","tag":"TAUNTED"}],"melee":true,"description":"Exploit MARKED prey; apply TAUNTED for allies."},
-    "guardian_grand_aegis": {"name":"Ward Once per mission","rank":8,"ap":1,"target":"self","effect":"guard","cost":1,"ends_turn":false,"capstone":true,"cooldown":1000000000,"focus":4,"chain":{"consume":[{"tag":"SHIELDED","target":"self","bonus":[{"type":"focus","target":"self","amount":4}]}],"apply":[{"tag":"SHIELDED","target":"all_allies","amount":4}]},"effects":[{"type":"shield","target":"all_allies","amount":14},{"type":"tag","target":"all_enemies","tag":"TAUNTED"},{"type":"defense_boost","target":"all_allies","amount":10}],"once_per_mission":true,"description":"Spend SHIELDED; gain SHIELDED for your next move.","promotion_name":"Aegis · Once per mission"}
+    "guardian_grand_aegis": {"name":"Ward Once per mission","rank":8,"ap":1,"target":"self","effect":"guard","cost":1,"ends_turn":false,"capstone":true,"cooldown":1000000000,"focus":4,"chain":{"consume":[{"tag":"SHIELDED","target":"self","bonus":[{"type":"focus","target":"self","amount":4}]}],"apply":[{"tag":"SHIELDED","target":"all_allies","amount":4}]},"effects":[{"type":"shield","target":"all_allies","amount":14},{"type":"tag","target":"all_enemies","tag":"TAUNTED"},{"type":"defense_boost","target":"all_allies","amount":10}],"once_per_mission":true,"description":"Spend SHIELDED; gain SHIELDED for your next move.","promotion_name":"Aegis · Once per mission"},
+    "w40_protect": {
+      "name": "Protect",
+      "description": "Give a visible ally within 3 tiles and yourself 3 shield each. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "effect": "w40_class_action",
+      "action": "protect",
+      "target": "ally_other",
+      "range": 3,
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 2,
+      "ends_turn": false,
+      "shield": 3
+    },
+    "w40_force_push": {
+      "name": "Force Push",
+      "description": "Push a visible enemy within 4 tiles up to 2 walkable tiles away, deal 2 damage, and leave it Exposed. The next successful allied direct hit deals +2 damage after armor and consumes the exposure. A miss leaves it in place until the end of this player turn.",
+      "effect": "w40_class_action",
+      "action": "force_push",
+      "target": "enemy",
+      "range": 4,
+      "ap": 1,
+      "cost": 1,
+      "focus": 1,
+      "cooldown": 2,
+      "ends_turn": false,
+      "damage": 2,
+      "distance": 2,
+      "setup": true
+    }
   }
 }

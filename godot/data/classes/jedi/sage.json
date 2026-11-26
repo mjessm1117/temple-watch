@@ -4,7 +4,8 @@
   "name": "Sage",
   "side": "jedi",
   "role": "Force damage",
-  "signature": "sage_telekinetic_throw",
+  "signature": "w40_telekinetic_throw",
+  "legacy_signature": "sage_telekinetic_throw",
   "branches": [
     "Telekinetic",
     "Seer"
@@ -13,12 +14,42 @@
   "unit_kind": "sage",
   "kit": [
     "strike",
+    "guard",
+    "w40_telekinetic_throw",
+    "w40_lift"
+  ],
+  "legacy_kit": [
+    "strike",
     "guard"
   ],
   "passives": [],
   "bonus_kit": [],
+  "legacy_bonus_kit": [],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": [
+      "sage_grand_maelstrom"
+    ]
+  },
+  "legacy_tree": {
     "trunk": {
       "1": [
         "sage_telekinetic_throw"
@@ -107,6 +138,10 @@
     "deflect": 25,
     "guard_deflect": 55
   },
+  "starter_kit": [
+    "w40_telekinetic_throw",
+    "w40_lift"
+  ],
   "abilities": {
     "strike": {"name":"Strike","ap":1,"target":"enemy","effect":"attack","melee":true,"weapon":true,"range":1.5,"cost":1,"ends_turn":true, "chain": {"consume":[{"tag":"MARKED","target":"target","bonus":[{"type":"damage","target":"target","amount":2}]}],"apply":[{"tag":"EXPOSED","target":"target"}]}, "description": "Hit MARKED foes; EXPOSED primes the next attack."},
     "guard": {"name":"Guard","ap":1,"target":"self","effect":"guard","defense":25,"cost":1,"ends_turn":false, "chain": {"consume":[{"tag":"ATTUNED","target":"self","bonus":[{"type":"shield","target":"self","amount":2}]}],"apply":[{"tag":"SHIELDED","target":"self"}]}, "description": "Spend ATTUNED; apply SHIELDED to yourself."},
@@ -123,6 +158,36 @@
     "sage_psychic_lance": {"name":"Psychic Lance","rank":6,"ap":1,"target":"enemy","effect":"attack","cost":1,"ends_turn":true,"range":5.8,"damage":[6,9],"chance":90,"focus":2,"chain":{"consume":[{"tag":"IONIZED","target":"target","bonus":[{"type":"damage","target":"target","amount":3}]}],"apply":[{"tag":"STAGGERED","target":"target"}]},"effects":[{"type":"damage","target":"target","amount":3},{"type":"tag","target":"target","tag":"LIFTED"}],"pierce":true,"description":"Exploit IONIZED prey; apply STAGGERED for allies."},
     "sage_singular_focus": {"name":"Singular Focus","rank":7,"ap":1,"target":"enemy","effect":"attack","cost":1,"ends_turn":true,"capstone":true,"range":6.1,"damage":[8,11],"chance":93,"focus":2,"chain":{"consume":[{"tag":"LIFTED","target":"target","bonus":[{"type":"damage","target":"target","amount":3}]}],"apply":[{"tag":"PINNED","target":"target"}]},"effects":[{"type":"focus","target":"self","amount":2},{"type":"damage","target":"target","amount":5},{"type":"hold","target":"target"}],"pierce":true,"description":"Exploit LIFTED prey; apply PINNED for allies."},
     "sage_far_seeing": {"name":"Far Seeing","rank":7,"ap":1,"target":"self","effect":"aura","cost":1,"ends_turn":false,"capstone":true,"range":6,"aim":17,"enemy_aim":-9,"duration":1,"focus":3,"chain":{"consume":[{"tag":"INSPIRED","target":"self","bonus":[{"type":"focus","target":"self","amount":3}]}],"apply":[{"tag":"ATTUNED","target":"all_allies"},{"tag":"MARKED","target":"all_enemies"}]},"effects":[{"type":"reveal","target":"all_enemies"},{"type":"aim_boost","target":"all_allies","amount":7},{"type":"tag","target":"all_enemies","tag":"MARKED"}],"description":"Spend INSPIRED; gain ATTUNED and MARKED for your next move."},
-    "sage_grand_maelstrom": {"name":"Force Once per mission","rank":8,"ap":1,"target":"tile_area","effect":"blast","cost":1,"ends_turn":true,"capstone":true,"cooldown":1000000000,"range":8,"damage":[10,13],"cover_damage":10,"focus":4,"chain":{"consume":[{"tag":"PINNED","target":"area_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"LIFTED","target":"area_enemies"}]},"effects":[{"type":"damage","target":"area_enemies","amount":8},{"type":"tag","target":"area_enemies","tag":"LIFTED"},{"type":"hold","target":"area_enemies"}],"once_per_mission":true,"description":"Exploit PINNED foes; apply LIFTED across the area.","promotion_name":"Force Maelstrom · Once per mission"}
+    "sage_grand_maelstrom": {"name":"Force Once per mission","rank":8,"ap":1,"target":"tile_area","effect":"blast","cost":1,"ends_turn":true,"capstone":true,"cooldown":1000000000,"range":8,"damage":[10,13],"cover_damage":10,"focus":4,"chain":{"consume":[{"tag":"PINNED","target":"area_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"LIFTED","target":"area_enemies"}]},"effects":[{"type":"damage","target":"area_enemies","amount":8},{"type":"tag","target":"area_enemies","tag":"LIFTED"},{"type":"hold","target":"area_enemies"}],"once_per_mission":true,"description":"Exploit PINNED foes; apply LIFTED across the area.","promotion_name":"Force Maelstrom · Once per mission"},
+    "w40_telekinetic_throw": {
+      "name": "Telekinetic Throw",
+      "description": "Deal 3 guaranteed damage to a visible enemy within 6 tiles. Cover does not reduce the hit chance. Armor still absorbs damage.",
+      "effect": "w40_class_action",
+      "action": "telekinetic_throw",
+      "target": "enemy",
+      "range": 6,
+      "ap": 1,
+      "cost": 1,
+      "focus": 1,
+      "cooldown": 2,
+      "ends_turn": false,
+      "attack": "guaranteed",
+      "damage": 3,
+      "ignore_cover": true
+    },
+    "w40_lift": {
+      "name": "Lift",
+      "description": "Cancel the overwatch of a visible enemy within 5 tiles and Mark it. It can still act. The next allied direct attack gains +15 aim and consumes the mark even on a miss. An unused mark expires at the end of this player turn.",
+      "effect": "w40_class_action",
+      "action": "lift",
+      "target": "enemy",
+      "range": 5,
+      "ap": 1,
+      "cost": 1,
+      "focus": 1,
+      "cooldown": 2,
+      "ends_turn": false,
+      "setup": true
+    }
   }
 }
