@@ -73,6 +73,7 @@ func run() -> void:
 		var yaw: float = game.yaw
 		drag(t, 2, b - Vector2(14, 0), b + Vector2(0, 24))
 		check(absf(game.yaw - yaw) > 0.01, "twist changes yaw")
+		check(absf(game.yaw - yaw) <= 0.25001, "large twist events keep the rotation bound")
 		var both_zoom: float = game.zoom; var both_yaw: float = game.yaw
 		drag(t, 2, b + Vector2(0, 24), b + Vector2(24, 42))
 		check(absf(game.zoom - both_zoom) > 0.01 and absf(game.yaw - both_yaw) > 0.01, "combined pinch and twist")

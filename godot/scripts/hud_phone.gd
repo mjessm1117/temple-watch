@@ -655,6 +655,8 @@ func refresh(from_game: bool = false) -> void:
 	detail_scroll.set_deferred("scroll_vertical", saved_scroll)
 
 func _update_actions(from_game: bool) -> void:
+	# A deferred relayout can outlive the old HUD when the viewport mode changes.
+	if not is_instance_valid(overlay) or not overlay.is_inside_tree() or overlay.is_queued_for_deletion(): return
 	AbilityHUD.update_actions(self, from_game)
 
 func _show_settings() -> void:

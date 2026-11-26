@@ -206,7 +206,7 @@ func handle(event: InputEvent) -> void:
 			if _pair_allowed():
 				if pinch_distance > 1.0 and next_distance > 1.0:
 					g.zoom = pinched_zoom(g.zoom, pinch_distance, lerpf(pinch_distance, next_distance, cam_sensitivity))
-				g.yaw += wrapf(next_angle - twist_angle, -PI, PI) * cam_sensitivity * (-1.0 if invert_rotate else 1.0)
+				g.yaw = rotate_delta24(g.yaw, wrapf(next_angle - twist_angle, -PI, PI) * cam_sensitivity * (-1.0 if invert_rotate else 1.0))
 				_pan(next_center - pair_center)
 				_trace40("two_move")
 			twist_angle = next_angle
