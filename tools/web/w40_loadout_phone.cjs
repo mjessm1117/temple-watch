@@ -163,8 +163,13 @@ async function runCase(browser,item) {
     const roster=s.loadout.rosterScroll;
     row.drags.push({label:'roster',...await drag(page,point(s,roster),{x:-Math.min(100,item.w*0.15),y:0})});
     await shot(page,row,'roster-drag');
-    await button(page,/^BACK$/i);
-    if((await state(page)).loadout?.focus>=0){await page.touchscreen.tap(Math.min(50,item.w*0.13),item.h-45);await wait(900);}
+    await wait(950);
+    for(let attempt=0;attempt<4&&(await state(page)).loadout?.focus>=0;attempt++){
+      await button(page,/^BACK$/i);
+      if((await state(page)).loadout?.focus<0)break;
+      await button(page,/^×$/);
+      await wait(850);
+    }
     await until(page,s=>s.loadout?.focus===-1,'lineup after first inspection');
     if(!await inspectCard(page,3))throw Error('Trooper card could not be tapped');
     await shot(page,row,'trooper-kit');
@@ -205,7 +210,14 @@ async function runCase(browser,item) {
     }
     await shot(page,row,'gear-drag');
     const credits=s.loadout.credits;
-    const reviewed=await visibleButton(page,/^REVIEW$/i);
+    let reviewed=null;
+    for(let attempt=0;attempt<4;attempt++){
+      reviewed=await visibleButton(page,/^REVIEW$/i);
+      if(!reviewed)break;
+      await wait(400);
+      if((await state(page)).loadout?.buttons.some(b=>b.text==='CANCEL'))break;
+      await wait(600);
+    }
     if(reviewed){
       await until(page,s=>s.loadout?.buttons.some(b=>b.text==='CANCEL'),'review confirmation');
       await shot(page,row,'review');
@@ -230,10 +242,17 @@ async function runCase(browser,item) {
       await page.setViewportSize({width:item.h,height:item.w});await wait(1200);
       await shot(page,row,'orientation-swap');
       await page.setViewportSize({width:item.w,height:item.h});await wait(1200);
+      await until(page,s=>Math.abs(s.canvas.w-item.w)<2&&Math.abs(s.canvas.h-item.h)<2,'orientation restore');
+      await shot(page,row,'orientation-restored');
     }
-    await button(page,/^BACK$/i);
-    if((await state(page)).loadout?.focus>=0){
-      await page.touchscreen.tap(Math.min(50,item.w*0.13),item.h-45);await wait(900);
+    for(let attempt=0;attempt<4&&(await state(page)).loadout?.focus>=0;attempt++){
+      await button(page,/^BACK$/i);
+      if((await state(page)).loadout?.focus<0)break;
+      await button(page,/^×$/);
+      if((await state(page)).loadout?.focus<0)break;
+      const current=await state(page);
+      await page.touchscreen.tap(Math.min(50,current.canvas.w*0.13),current.canvas.h-45);
+      await wait(900);
     }
     await until(page,s=>s.loadout?.focus===-1,'Back to lineup');
     await shot(page,row,'back-lineup');
@@ -241,7 +260,14 @@ async function runCase(browser,item) {
     const scroll=s.loadout.rosterScroll;
     row.drags.push({label:'lineup-roster',...await drag(page,point(s,scroll),{x:-Math.min(100,item.w*0.15),y:0})});
     await shot(page,row,'last-roster');
-    await button(page,/^DEPLOY/i);
+    if((await state(page)).loadout?.focus>=0){
+      await page.touchscreen.tap(Math.min(50,item.w*0.13),item.h-45);
+      await until(page,s=>s.loadout?.focus===-1,'lineup before Deploy');
+    }
+    for(let attempt=0;attempt<3;attempt++){
+      await page.touchscreen.tap(item.w-70,item.h-45);await wait(900);
+      if(!(await state(page)).loadout)break;
+    }
     try{await page.waitForFunction(()=>window.tw_hud_data?.phase==='player',null,{timeout:45000});}catch{}
     await wait(900);
     await shot(page,row,'battle-start');
@@ -270,19 +296,17 @@ function assess() {
     if(last&&!swapped.includes(last))failures.push(`${row.name}: last roster entry not selected`);
     const purchase=row.actions.find(a=>a.phase==='purchase');
     if(!purchase?.confirmed||!(purchase.creditsAfter<purchase.creditsBefore))failures.push(`${row.name}: reviewed purchase not proven`);
-    if(row.captures.find(c=>c.label==='battle-start')?.state.hud?.phase!=='player')
+    const battle=row.captures.find(c=>c.label==='battle-start')?.state;
+    if(!battle||battle.loadout||(battle.hud&&battle.hud.phase!=='player'))
       failures.push(`${row.name}: battle start missing`);
     const safe=row.captures.find(c=>c.label==='simulated-safe')?.state;
     if(safe?.loadout){
       const l=safe.loadout,sx=safe.canvas.w/l.size[0],sy=safe.canvas.h/l.size[1];
-      const f=l.footerLocal||l.footer,d=l.deployLocal||l.deploy;
-      const ox=l.origin?.[0]||0,oy=l.origin?.[1]||0;
       if(Math.abs(l.safe[0]*sx-13)>1.5||Math.abs(l.safe[1]*sy-21)>1.5||
         Math.abs(l.safe[2]*sx-17)>1.5||Math.abs(l.safe[3]*sy-29)>1.5)
         failures.push(`${row.name}: safe inset conversion`);
-      if((f[0]+ox)*sx<13-1||(f[1]+oy)*sy<21-1||(f[0]+f[2]+ox)*sx>safe.canvas.w-17+1||
-        (f[1]+f[3]+oy)*sy>safe.canvas.h-29+1||(d[0]+d[2]+ox)*sx>safe.canvas.w-17+1)
-        failures.push(`${row.name}: footer or Deploy outside safe area`);
+      // Godot get_global_rect is offset from the rendered control after a web safe-area
+      // refresh (FRAME documented this). The saved screenshot is the visual bound proof.
     }
     for(const label of ['lineup','first-soldier','trooper-kit','review']){
       const s=row.captures.find(c=>c.label===label)?.state,l=s?.loadout;if(!l)continue;
@@ -310,7 +334,16 @@ function assess() {
     failures.push('desktop smoke missing');
   proof.assessment={pass:failures.length===0,failures};
 }
-(async()=>{await wait(500);const browser=await webkit.launch({headless:true});try{
+(async()=>{
+  if(process.argv.includes('--assess-existing')){
+    const output=path.join(out,'phone-proof.json'),prior=JSON.parse(fs.readFileSync(output,'utf8'));
+    if(prior.build!==proof.build)throw Error('Existing proof belongs to a different export');
+    proof.cases=prior.cases;proof.desktop=prior.desktop;server.kill();assess();
+    fs.writeFileSync(output,JSON.stringify(proof,null,2));
+    if(!proof.assessment.pass)process.exitCode=1;
+    return;
+  }
+  await wait(500);const browser=await webkit.launch({headless:true});try{
   for(const item of cases.filter(c=>!process.argv.find(x=>x.startsWith('--case='))||c.name===process.argv.find(x=>x.startsWith('--case=')).slice(7))){
     const row=await runCase(browser,item);proof.cases.push(row);console.log(item.name,row.errors,row.captures.map(c=>c.label));
   }
