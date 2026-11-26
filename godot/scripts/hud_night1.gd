@@ -84,6 +84,10 @@ func label(value: String, font_size: int, color: Color = Color("e9eff0")) -> Lab
 	l.add_theme_color_override("font_color", color); return l
 
 func refresh() -> void:
+	var cue := objective_cue(g.mission)
+	if bool(cue.get("hold", false)) and g.hud_controls.phone == null:
+		g.objective_label.text = str(cue.summary)
+		g.objective_label.tooltip_text = str(cue.detail)
 	var u: Dictionary = g.mission.unit_by_id(g.selected_id)
 	if not u.is_empty():
 		name_label.text = str(u.get("name", ""))
@@ -92,7 +96,7 @@ func refresh() -> void:
 			var mate: Dictionary = g.mission.unit_by_id(int(mate_id))
 			if not mate.is_empty(): bond = str(mate.get("name", "")); break
 		vitals_pips.update(u)
-		var rows: Array[String] = [str(u.get("class_name", "Jedi")), "HP %d/%d" % [int(u.get("hp",0)),int(u.get("max_hp",0))]]
+		var rows: Array[String] = [str(u.get("class_name", "Jedi")), "HP %d/%d · ARMOR %d" % [int(u.get("hp",0)),int(u.get("max_hp",0)),int(u.get("armor",0))]]
 		var ap_pips: String = g.hud_controls.ap_pips(u)
 		rows.append(("WILL %s   " % str(u.will) if u.has("will") else "") + "AP %s" % ap_pips)
 		rows.append("FOCUS %d  ·  MEDPACS %d" % [int(u.get("focus_left", 0)), int(u.get("medpacs", 0))])
@@ -209,3 +213,32 @@ func build_pause() -> void:
 		for control in pause_panel.find_children("*", "BaseButton", true, false):
 			control.custom_minimum_size.y = 44
 			control.add_theme_font_size_override("font_size", 14)
+
+## Read-only presentation mirrors mission_objectives.enemy_end's gate contest rule.
+## "held" counts successful enemy-phase endings, never elapsed player turns.
+static func objective_cue(mission) -> Dictionary:
+	var current: Dictionary = mission.objective_status()
+	var spec: Dictionary = mission.spec
+	var objective: Dictionary = spec.get("objective", {})
+	var state: Dictionary = mission.objective_state
+	var result := {"hold":false, "summary":str(current.get("label", "OBJECTIVE")), "detail":str(current.get("label", "OBJECTIVE"))}
+	if str(spec.get("family", "")) != "defend" or int(objective.get("hold_turns", 0)) <= 0: return result
+	var points: Array = objective.get("points", [])
+	if points.is_empty(): return result
+	var at := preload("res://scripts/map_catalog.gd").point(points[0])
+	var radius := float(objective.get("zone_radius", 2))
+	var allies: int = mission.living("player").filter(func(u): return Shot.distance(Shot.pos(u), at) <= radius).size()
+	var hostiles: int = mission.living("enemy").filter(func(u): return Shot.distance(Shot.pos(u), at) <= radius).size()
+	var opening := bool(spec.get("first_mission", false))
+	var contested := hostiles >= 2 and (hostiles > allies if opening else hostiles >= allies)
+	var held := int(state.get("held", 0))
+	var total := int(objective.get("hold_turns", 6))
+	var hp := int(state.get("relay_hp", 0))
+	var grace := 3 if opening else 2
+	var count := "%d allies / %d hostiles" % [allies, hostiles]
+	var summary := "GATE %d HP · HOLD %d/%d\n%s · %s" % [hp, held, total, "STALLED" if contested else "CLEAR", count]
+	var detail := "HOLD %d/%d · Gate %d HP\nComplete %d uncontested enemy-phase endings, not elapsed turns.\nHOLD ZONE: marked gate at (%d, %d), radius %.0f tiles.\nInside now: %s.\n" % [held, total, hp, total, at.x, at.y, radius, count]
+	detail += "CONTESTED: counter will stall. Clear hostiles or bring allies into the zone.\n" if contested else "UNCONTESTED: HOLD advances at the next enemy-phase ending if the zone stays clear.\n"
+	detail += "Contested means at least 2 hostiles and %s allies.\n%d consecutive contested endings lose the gate (%d/%d so far). Keep its HP above zero." % ["more hostiles than" if opening else "at least as many hostiles as", grace, int(state.get("overrun", 0)), grace]
+	result.merge({"hold":true, "summary":summary, "detail":detail, "allies":allies, "hostiles":hostiles, "contested":contested, "held":held, "total":total, "gate_hp":hp, "zone":at, "radius":radius, "overrun":int(state.get("overrun", 0)), "loss_grace":grace}, true)
+	return result

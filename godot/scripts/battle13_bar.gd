@@ -2,7 +2,7 @@ extends RefCounted
 ## Keeps the desktop battle actions in one short tray.
 var g
 var buttons: Dictionary
-var row: HBoxContainer
+var row: HFlowContainer
 var copies: Dictionary = {}
 var more: Button
 var popup: PanelContainer
@@ -13,7 +13,7 @@ func setup(game, root: Control, action_row: HFlowContainer, action_buttons: Dict
 	g = game; buttons = action_buttons
 	var source_scroll: ScrollContainer = action_row.get_parent()
 	var bottom_box: VBoxContainer = source_scroll.get_parent()
-	row = HBoxContainer.new(); row.name = "CompactActions"
+	row = HFlowContainer.new(); row.name = "CompactActions"
 	row.add_theme_constant_override("separation", 4)
 	bottom_box.add_child(row)
 	bottom_box.move_child(row, source_scroll.get_index())
@@ -23,8 +23,9 @@ func setup(game, root: Control, action_row: HFlowContainer, action_buttons: Dict
 		copy.custom_minimum_size = Vector2(108, 58)
 		copy.focus_mode = Control.FOCUS_NONE
 		copy.compact = true
+		copy.set_meta("w40_row", true)
 		copy.visible = false
-		copy.pressed.connect(func() -> void: g._choose_action(mode))
+		copy.pressed.connect(func() -> void: preload("res://scripts/combat_targeting.gd").choose_action40(g, mode))
 		row.add_child(copy)
 		copies[mode] = copy
 	more = Button.new(); more.name = "MoreActions"; more.text = "MORE ▴"
@@ -51,24 +52,25 @@ func refresh() -> void:
 	for mode in buttons:
 		if bool(buttons[mode].get_meta("battle13_available", false)): available.append(str(mode))
 	var primary: Array[String] = []
-	for mode in ["move", "shoot", "strike", "push", "overwatch", "reload", "hunker", "medpac"]:
-		if mode in available and primary.size() < 5: primary.append(mode)
+	for mode in ["move", "shoot", "reload", "strike", "overwatch", "medpac", "grenade", "push", "hunker"]:
+		if mode in available: primary.append(mode)
 	for mode in available:
-		if primary.size() >= 5: break
 		if mode not in primary: primary.append(mode)
 	for mode in buttons:
 		var source: Button = buttons[mode]
 		var copy: Button = copies[mode]
 		copy.visible = mode in primary
 		if copy.visible:
-			copy.call("configure", mode, source.display_name, "", source.cost, source.cooldown, "", g.action == mode)
+			copy.call("configure", mode, source.display_name, "", source.cost, source.cooldown, source.disabled_reason, g.action == mode)
 			copy.call("set_chain", g.mission.abilities.get(mode, {}), g.mission.unit_by_id(g.target_id))
 			copy.tooltip_text = source.tooltip_text
+			copy.set_meta("w34a_charges", source.get_meta("w34a_charges", -1))
 	for i in range(primary.size()): row.move_child(copies[primary[i]], i)
 	var overflow: Array[String] = []
 	for mode in available:
 		if mode not in primary: overflow.append(mode)
 	more.visible = not overflow.is_empty()
+	_layout40.call_deferred()
 	if overflow.is_empty(): popup.visible = false
 	if popup_scroll.touch_dragging: return
 	var saved_scroll: int = popup_scroll.scroll_vertical
@@ -76,7 +78,22 @@ func refresh() -> void:
 	for mode in overflow:
 		var source: Button = buttons[mode]
 		var item := Button.new(); item.text = "%s %s  ·  %s AP" % [source.display_name, preload("res://scripts/hud18_icon.gd").marks(g.mission.abilities.get(mode, {})), source.cost]
-		item.custom_minimum_size.y = 42; item.focus_mode = Control.FOCUS_NONE
-		item.pressed.connect(func() -> void: popup.hide(); g._choose_action(mode))
+		item.custom_minimum_size.y = 44; item.focus_mode = Control.FOCUS_NONE
+		item.disabled = source.disabled
+		item.tooltip_text = source.tooltip_text
+		item.pressed.connect(func() -> void: popup.hide(); preload("res://scripts/combat_targeting.gd").choose_action40(g, mode))
 		list.add_child(item)
 	popup_scroll.set_deferred("scroll_vertical", saved_scroll)
+
+func _layout40() -> void:
+	if not is_instance_valid(row): return
+	var panel: PanelContainer = row.get_parent().get_parent()
+	var width := minf(1000, g.overlay.size.x - 32)
+	panel.offset_left = -width * 0.5; panel.offset_right = width * 0.5
+	var visible_count := 0
+	for child in row.get_children():
+		if child is Control and child.visible: visible_count += 1
+	var columns := maxi(1, floori((width - 18) / 112.0))
+	var rows := ceili(float(visible_count) / columns)
+	var height := maxf(124, rows * 62 + 68)
+	panel.offset_top = -height - 8; panel.offset_bottom = -8
