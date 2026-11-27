@@ -69,7 +69,7 @@ func run() -> void:
 				if definitions.has(ability_id):
 					continue # Base abilities intentionally appear in several classes.
 				definitions[ability_id] = true
-				var signature := JSON.stringify([ability.get("damage", null), ability.get("ap", null), ability.get("chance", null), ability.get("target", null)])
+				var signature := JSON.stringify([ability.get("damage", null), ability.get("ap", null), ability.get("chance", null), ability.get("target", null), ability.get("action", null)])
 				if not signatures.has(signature):
 					signatures[signature] = []
 				for previous in signatures[signature]:
@@ -77,6 +77,8 @@ func run() -> void:
 				signatures[signature].append({"id": ability_id, "chain": chain})
 	for tag in applied:
 		check(consumed.has(tag), tag + " has a consumer")
-	check(definitions.size() == 241, "all 241 unique class abilities loaded")
+	var w40_count := definitions.keys().filter(func(id): return str(id).begins_with("w40_")).size()
+	check(w40_count == 30, "all 30 W40 class actions loaded")
+	check(definitions.size() - w40_count == 241, "all 241 legacy class abilities retained")
 	print("A30 TEST RESULTS: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

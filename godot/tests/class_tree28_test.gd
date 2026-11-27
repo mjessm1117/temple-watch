@@ -55,24 +55,30 @@ func inspect_case(flow, value: Vector2i, label: String) -> void:
 		var title: Label = row.get_node("Tier")
 		check(title.text.contains(str(Classes.rank_data(side_name, rank).tier).to_upper()), label + " tier %d named" % rank)
 		check(row.get_rect().size.y >= 44, label + " row %d at least 44 px" % rank)
-		for card in row.get_node("Pair%d" % rank).get_children():
-			check(card.custom_minimum_size.y >= 44, label + " card %d at least 44 px" % rank)
-			check(card.find_child("Description", true, false) != null and card.find_child("Chain", true, false) != null, label + " description and chips %d" % rank)
-			var reason: Label = card.find_child("LockReason", true, false)
-			if rank > int(r.rank): check(reason.text.begins_with("Reach "), label + " rank %d lock reason" % rank)
-			if str(card.name).trim_prefix("Skill_") in r.picks: check(reason.text == "PICKED", label + " prior pick shown")
+		check(row.get_node("Description").text.length() > 0, label + " rank %d benefit shown" % rank)
+		var reason: Label = row.get_node("LockReason")
+		check(reason.text == ("REACHED" if rank <= int(r.rank) else "Reach rank %d" % rank), label + " rank %d state" % rank)
+	# S2 upgrades replace the old pair-per-rank choices. All ranks remain visible
+	# in the overview, while the three columns retain prerequisites and previews.
+	check(tree.get_node("ComboGrid").columns == 3 and tree.cards.size() == 10, label + " all S2 upgrades shown")
+	for id in tree.cards:
+		var card: Button = tree.cards[id]
+		check(card.custom_minimum_size.x >= 44 and card.custom_minimum_size.y >= 44, label + " upgrade touch target " + id)
+		check(card.get_parent().get_node("Description").text.length() > 0, label + " upgrade description " + id)
+		check(card.disabled == (Progression.can_learn(r, id) != ""), label + " upgrade availability " + id)
 	if label == "recruit":
-		for card in tree.rows[1].get_node("Pair1").get_children(): check(not card.disabled, "rank 1 open")
+		check(tree.cards.values().all(func(card): return card.disabled), "rank 1 starters need no training point")
 	if label == "promotion":
-		var promotion_card: Button = tree.rows[4].get_node("Pair4").get_child(0)
-		check(not promotion_card.disabled, "rank 4 promotion remains open after deploy")
-		tree._preview(4, str(promotion_card.name).trim_prefix("Skill_"))
-		check(tree.selected_rank == 4 and not tree.confirm.disabled, "rank 4 preview uses progression choice")
+		tree._preview(3, "setup_2")
+		check(tree.selected_key == "setup_2" and tree.selected_rank == 3 and not tree.confirm.disabled, "promotion can preview unlocked training")
 	if label == "jedi": check(maximum == 8, "Jedi has eight tiers")
 	if label == "recruit" and value.x == 390:
 		var scroll: ScrollContainer = screen.arsenal.get_parent()
-		var first: Button = tree.rows[1].get_node("Pair1").get_child(0)
+		var first: Button = tree.cards.setup_1
 		check(first.mouse_filter == Control.MOUSE_FILTER_PASS, "card passes touch drag")
+		scroll.ensure_control_visible(first)
+		for i in 3: await process_frame
+		var before_scroll := scroll.scroll_vertical
 		var center := first.get_global_rect().get_center()
 		var selected: String = tree.selected_key
 		touch(center, true)
@@ -81,7 +87,7 @@ func inspect_case(flow, value: Vector2i, label: String) -> void:
 			var next := center + Vector2(0, -12 * (step + 1))
 			drag(last, next); last = next; await process_frame
 		touch(last, false); await process_frame
-		check(scroll.scroll_vertical > 0, "drag starting on row scrolls")
+		check(scroll.scroll_vertical > before_scroll, "drag starting on row scrolls")
 		check(tree.selected_key == selected, "drag does not select ability")
 	if "--capture" in OS.get_cmdline_user_args():
 		for i in 6: await process_frame
@@ -98,20 +104,17 @@ func run() -> void:
 	await inspect_case(flow, Vector2i(390, 844), "recruit")
 	await inspect_case(flow, Vector2i(844, 390), "recruit")
 	r.rank = 4; r.skill_rank = 4
-	for rank in range(1, 4):
-		var options: Array = Progression.tree_options(r, rank)
-		check(not options.is_empty() and Progression.choose(r, str(options[0])), "soldier picks rank %d" % rank)
+	check(Progression.learn(r, "setup_1"), "soldier learns Tier 1 setup")
 	flow.campaign.state.skill_picks_locked = true
 	await inspect_case(flow, Vector2i(390, 844), "promotion")
 	r.rank = 7; r.skill_rank = 7
-	for rank in range(4, 8):
-		var options: Array = Progression.tree_options(r, rank)
-		check(not options.is_empty() and Progression.choose(r, str(options[0])), "soldier picks rank %d" % rank)
+	for id in ["setup_2", "setup_3", "partner_mastery"]:
+		check(Progression.learn(r, id), "soldier learns " + id)
 	await inspect_case(flow, Vector2i(390, 844), "soldier")
 	r.cls = "Guardian"; r.rank = 8; r.skill_rank = 8; r.picks = []; r.spec = ""
-	for rank in range(1, 9):
-		var options: Array = Progression.tree_options(r, rank)
-		check(not options.is_empty() and Progression.choose(r, str(options[0])), "Jedi picks rank %d" % rank)
+	r.s2_nodes = []
+	for id in ["setup_1", "setup_2", "setup_3", "partner_mastery"]:
+		check(Progression.learn(r, id), "Jedi learns " + id)
 	await inspect_case(flow, Vector2i(390, 844), "jedi")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(flow.save_path))
 	print("CLASS_TREE28 TEST RESULTS: %d checks, %d failures" % [checks, failures])

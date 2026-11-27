@@ -4,7 +4,8 @@
   "name": "Consular",
   "side": "jedi",
   "role": "Healer and buffs",
-  "signature": "consular_battle_meditation",
+  "signature": "w40_force_mend",
+  "legacy_signature": "consular_battle_meditation",
   "branches": [
     "Healer",
     "Diplomat"
@@ -24,8 +25,22 @@
     "choke",
     "subdue"
   ],
+  "legacy_kit": [
+    "strike",
+    "push",
+    "meditate",
+    "stun",
+    "forceHeal",
+    "barrier",
+    "battleMed",
+    "mindTrick",
+    "forceRevive",
+    "choke",
+    "subdue"
+  ],
   "passives": [],
-  "bonus_kit": [
+  "bonus_kit": [],
+  "legacy_bonus_kit": [
     "massHeal",
     "forceWave",
     "stasisField",
@@ -33,6 +48,29 @@
   ],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": [
+      "consular_grand_living_force"
+    ]
+  },
+  "legacy_tree": {
     "trunk": {
       "1": [
         "consular_battle_meditation"
@@ -121,6 +159,10 @@
     "deflect": 25,
     "guard_deflect": 50
   },
+  "starter_kit": [
+    "w40_force_mend",
+    "w40_battle_meditation"
+  ],
   "abilities": {
     "strike": {"name":"Strike","ap":1,"target":"enemy","effect":"attack","melee":true,"weapon":true,"range":1.5,"cost":1,"ends_turn":true, "chain": {"consume":[{"tag":"MARKED","target":"target","bonus":[{"type":"damage","target":"target","amount":2}]}],"apply":[{"tag":"EXPOSED","target":"target"}]}, "description": "Hit MARKED foes; EXPOSED primes the next attack."},
     "push": {"name":"Push","ap":1,"focus":2,"range":4,"target":"enemy","effect":"displace","distance":2,"collision_damage":3,"cost":1,"ends_turn":true, "chain": {"consume":[{"tag":"EXPOSED","target":"target","bonus":[{"type":"damage","target":"target","amount":2}]}],"apply":[{"tag":"PINNED","target":"target"},{"tag":"MARKED","target":"target"}]}, "description": "Push an EXPOSED foe; leave it PINNED and MARKED."},
@@ -150,6 +192,43 @@
     "consular_pacifying_word": {"name":"Pacifying Word","rank":6,"ap":1,"target":"enemy","effect":"status","cost":1,"ends_turn":true,"range":6,"chance":88,"focus":3,"status":"stunned","chain":{"consume":[{"tag":"STAGGERED","target":"target","bonus":[{"type":"damage","target":"target","amount":3}]}],"apply":[{"tag":"PINNED","target":"target"}]},"effects":[{"type":"disarm","target":"target"},{"type":"heal","target":"all_allies","amount":2}],"description":"Exploit STAGGERED prey; apply PINNED for allies."},
     "consular_circle_of_life": {"name":"Circle of Life","rank":7,"ap":1,"target":"self","effect":"mass_heal","cost":1,"ends_turn":false,"capstone":true,"range":6,"heal":8,"focus":3,"chain":{"consume":[{"tag":"ATTUNED","target":"self","bonus":[{"type":"focus","target":"self","amount":3}]}],"apply":[{"tag":"INSPIRED","target":"all_allies"}]},"effects":[{"type":"cleanse","target":"all_allies"},{"type":"shield","target":"all_allies","amount":4}],"description":"Spend ATTUNED; gain INSPIRED for your next move."},
     "consular_accord_of_minds": {"name":"Accord of Minds","rank":7,"ap":1,"target":"self","effect":"aura","cost":1,"ends_turn":false,"capstone":true,"range":6,"aim":18,"enemy_aim":-9,"duration":1,"focus":3,"chain":{"consume":[{"tag":"INSPIRED","target":"self","bonus":[{"type":"focus","target":"self","amount":3}]}],"apply":[{"tag":"ATTUNED","target":"all_allies"}]},"effects":[{"type":"focus","target":"all_allies","amount":2},{"type":"tag","target":"all_allies","tag":"ATTUNED"}],"description":"Spend INSPIRED; gain ATTUNED for your next move."},
-    "consular_grand_living_force": {"name":"Life Once per mission","rank":8,"ap":1,"target":"self","effect":"mass_heal","cost":1,"ends_turn":false,"capstone":true,"cooldown":1000000000,"range":8,"heal":12,"focus":4,"chain":{"consume":[{"tag":"BURNING","target":"all_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"SHIELDED","target":"all_allies","amount":4}]},"effects":[{"type":"heal","target":"all_allies","amount":12},{"type":"cleanse","target":"all_allies"},{"type":"tag","target":"all_allies","tag":"INSPIRED"},{"type":"shield","target":"all_allies","amount":6}],"once_per_mission":true,"description":"Spend BURNING; gain SHIELDED for your next move.","promotion_name":"Living Force · Once per mission"}
+    "consular_grand_living_force": {"name":"Life Once per mission","rank":8,"ap":1,"target":"self","effect":"mass_heal","cost":1,"ends_turn":false,"capstone":true,"cooldown":1000000000,"range":8,"heal":12,"focus":4,"chain":{"consume":[{"tag":"BURNING","target":"all_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"SHIELDED","target":"all_allies","amount":4}]},"effects":[{"type":"heal","target":"all_allies","amount":12},{"type":"cleanse","target":"all_allies"},{"type":"tag","target":"all_allies","tag":"INSPIRED"},{"type":"shield","target":"all_allies","amount":6}],"once_per_mission":true,"description":"Spend BURNING; gain SHIELDED for your next move.","promotion_name":"Living Force · Once per mission"},
+    "w40_force_mend": {
+      "name": "Force Mend",
+      "description": "Heal an ally for 4 HP or revive it at 2 HP.",
+      "effect": "w40_class_action",
+      "action": "force_mend",
+      "target": "ally_injured",
+      "range": 4,
+      "ap": 1,
+      "cost": 1,
+      "focus": 1,
+      "cooldown": 2,
+      "ends_turn": false,
+      "heal": 4,
+      "revive": 2,
+      "details": "Heal a visible ally within 4 tiles for 4 HP or revive a recoverable downed ally at 2 HP. Reviving grants no AP.",
+      "chain": {},
+      "chain_name": "consular_w40"
+    },
+    "w40_battle_meditation": {
+      "name": "Battle Meditation",
+      "description": "Boost nearby allies for their next attack.",
+      "effect": "w40_class_action",
+      "action": "battle_meditation",
+      "target": "self",
+      "range": 3,
+      "ap": 1,
+      "cost": 1,
+      "focus": 1,
+      "cooldown": 2,
+      "ends_turn": false,
+      "aim": 15,
+      "shield": 2,
+      "setup": true,
+      "details": "Give visible allies within 3 tiles +15 aim for this player turn and gain 2 shield yourself. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "consular_w40"
+    }
   }
 }

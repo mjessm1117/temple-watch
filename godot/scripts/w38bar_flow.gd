@@ -1,10 +1,12 @@
 extends Node
 ## Phone action details, confirmation ownership and non-blocking battle feedback.
-const CONFIRM_MS := 4000
 const RESULT_MS := 2400
+const END_CONFIRM_MS := 4000
 var hud
 var objectives: VBoxContainer
 var end_notice: Label
+var end_cancel40: Button
+var arm_warning40 := ""
 var handoff_button: Button
 var result_plate: PanelContainer
 var result_label: Label
@@ -31,6 +33,13 @@ func setup(owner) -> void:
 	end_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	end_notice.add_theme_stylebox_override("normal", hud.night.panel_style())
 	hud.overlay.add_child(end_notice); end_notice.hide()
+	end_cancel40 = hud._button("CANCEL", _cancel_end40)
+	end_cancel40.name = "CancelEndTurn40"; end_cancel40.clip_text = true
+	end_cancel40.add_theme_font_size_override("font_size", 12)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var cancel_style: StyleBoxFlat = end_cancel40.get_theme_stylebox(state).duplicate()
+		cancel_style.set_content_margin_all(4); end_cancel40.add_theme_stylebox_override(state, cancel_style)
+	hud.overlay.add_child(end_cancel40); end_cancel40.hide()
 	handoff_button = hud._button("", cancel_handoff)
 	handoff_button.name = "NextUnitHandoff"; hud.overlay.add_child(handoff_button); handoff_button.hide()
 	result_plate = PanelContainer.new(); result_plate.name = "ImpactResult38"
@@ -47,15 +56,18 @@ func setup(owner) -> void:
 
 func _context() -> String:
 	var g = hud.g
-	return "%s:%s:%s:%s" % [g.mission.turn, g.mission.phase, g.selected_id, g.action]
+	return str([g.mission.turn, g.mission.phase, g.selected_id, g.action, g.target_id, g.preview_tile, g.mission.unit_by_id(g.selected_id).get("ap", 0)])
 
 func reset_end() -> void:
 	if hud.end_confirm:
-		if hud.g.warning_label.text == end_notice.text: hud.g.warning_label.text = ""
+		if hud.g.warning_label.text == arm_warning40: hud.g.warning_label.text = ""
 		hud.g.end_turn_armed = false
-	hud.end_confirm = false; arm_context = ""
+	hud.end_confirm = false; arm_context = ""; arm_warning40 = ""
 	hud.end_button.text = "END TURN"; hud.end_button.set_pressed_no_signal(false)
-	end_notice.hide()
+	end_notice.hide(); end_cancel40.hide()
+
+func _cancel_end40() -> void:
+	reset_end(); hud.refresh()
 
 func action_chosen() -> void:
 	reset_end()
@@ -67,31 +79,40 @@ func end_turn() -> void:
 	if g.mission.phase != "player" or g.playing_enemy_events or g.player_attack_pending or g.mission.result != "":
 		reset_end(); return
 	cancel_handoff()
-	# Only this HUD's current, unexpired arm can authorize its second tap.
+	# Only this HUD's current context can authorize its second tap.
 	if not hud.end_confirm: g.end_turn_armed = false
 	g._request_end_turn()
 	if g.end_turn_armed:
 		hud.end_confirm = true; hud.end_confirm_at_ms = Time.get_ticks_msec()
 		arm_context = _context()
-		end_notice.text = g.warning_label.text
-		hud.end_button.text = "CONFIRM"; hud.end_button.set_pressed_no_signal(true)
+		arm_warning40 = g.warning_label.text
+		var ready := 0
+		for unit in g.mission.living("player"):
+			if int(unit.get("ap", 0)) > 0: ready += 1
+		end_notice.text = "%d squad members still have actions. End turn?" % ready
+		hud.end_button.text = "END TURN?"; hud.end_button.set_pressed_no_signal(true)
 	else: reset_end()
 	sync()
 
 func sync() -> void:
 	if hud == null or not is_instance_valid(hud.overlay): return
 	var g = hud.g
-	if hud.end_confirm and (not g.end_turn_armed or _context() != arm_context or g.playing_enemy_events or Time.get_ticks_msec() - hud.end_confirm_at_ms >= CONFIRM_MS): reset_end()
+	if hud.end_confirm and (not g.end_turn_armed or _context() != arm_context or g.playing_enemy_events or Time.get_ticks_msec() - hud.end_confirm_at_ms >= END_CONFIRM_MS): reset_end()
 	objectives.visible = hud.open_card == "more" and objectives.get_child_count() > 0
 	hud.more_back_button.text = "BACK TO ACTIONS" if hud.open_card == "ability_detail" else "BACK TO BATTLE"
 	end_notice.visible = hud.end_confirm and hud.open_card == ""
+	end_cancel40.visible = end_notice.visible
+	if hud.end_confirm: hud.end_button.text = "END TURN?"
 	var left: float = hud.unit_plate.position.x + hud.unit_plate.size.x + 8
 	var right: float = hud.end_button.position.x - 8
 	var area: Vector2 = hud.overlay.size
 	var portrait := area.y > area.x
 	var status_box := Rect2(left, area.y - 64, maxf(44, right - left), 56)
-	if portrait: status_box = Rect2(8, hud.unit_plate.position.y - 60, area.x - 16, 52)
-	preload("res://scripts/hud_phone_layout.gd").place(end_notice, status_box)
+	if portrait: status_box = Rect2(8, area.y - 70, maxf(44, hud.end_button.position.x - 16), 62)
+	var ratio := preload("res://scripts/phone_layout.gd").logical_size(preload("res://scripts/phone_layout.gd").window_size()).x / maxf(1, hud.root_control.size.x)
+	var cancel_width := maxf(52, 60 / ratio)
+	preload("res://scripts/hud_phone_layout.gd").place(end_notice, Rect2(status_box.position, Vector2(maxf(0, status_box.size.x - cancel_width - 6), status_box.size.y)))
+	preload("res://scripts/hud_phone_layout.gd").place(end_cancel40, Rect2(status_box.end.x - cancel_width, status_box.position.y, cancel_width, status_box.size.y))
 	preload("res://scripts/hud_phone_layout.gd").place(handoff_button, status_box)
 	if handoff_serial >= 0:
 		var invalid: bool = g.mission.phase != "player" or g.playing_enemy_events or not RescueSettings.battle_value("auto_select") or int(g.get_meta("w36turn_handoff_serial", 0)) != handoff_serial or g.camera_drag_serial24 != handoff_drag
@@ -128,7 +149,7 @@ func more_item(button: Button, parent: Control, objective: bool = false) -> void
 	var title := "%s%s  ·  %s AP" % ["OBJECTIVE · " if objective else "", button.display_name, button.cost]
 	var item: Button = hud._button(title, func() -> void:
 		if button.disabled: return
-		action_chosen(); hud.g._choose_action(mode); hud._close())
+		action_chosen(); preload("res://scripts/combat_targeting.gd").choose_action40(hud.g, mode); hud._close())
 	item.name = "MoreAbility_" + mode; item.set_meta("ability_id", mode)
 	item.custom_minimum_size.y = 44; item.clip_text = true
 	item.disabled = button.disabled
@@ -153,7 +174,8 @@ func more_item(button: Button, parent: Control, objective: bool = false) -> void
 func show_detail(mode: String) -> void:
 	reset_end(); detail_id = mode; detail_return_scroll = hud.detail_scroll.scroll_vertical
 	hud.open_card = "ability_detail"
-	hud.popup.offset_top = 8; hud.popup.offset_bottom = -8
+	hud.popup.offset_top = 56
+	hud.popup.offset_bottom = minf(-84, hud.unit_plate.position.y - hud.overlay.size.y - 8)
 	hud.detail_scroll.scroll_vertical = 0; hud.refresh()
 
 func build_detail() -> void:
@@ -200,7 +222,7 @@ func place_result() -> void:
 	var width := minf(360, area.x - 156)
 	if area.y > area.x: width = area.x - 24
 	var blocked: Array[Rect2] = []
-	for control in [hud.ability_tray, hud.unit_plate, hud.end_button, hud.camera_rail, hud.enemy_card, end_notice, handoff_button]:
+	for control in [hud.ability_tray, hud.unit_plate, hud.end_button, hud.camera_rail, hud.enemy_card, end_notice, end_cancel40, handoff_button]:
 		if control.is_visible_in_tree(): blocked.append(control.get_global_rect())
 	if g.has_meta("story_comms"):
 		var comms = g.get_meta("story_comms")

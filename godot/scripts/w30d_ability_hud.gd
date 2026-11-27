@@ -19,7 +19,7 @@ static func setup_action_bar(h, layout: Dictionary, abilities: HFlowContainer) -
 	var more_button: Button
 	var action_art: Control
 	var tray := PanelContainer.new(); tray.name = "AbilityTray"; ability_tray = tray
-	tray.mouse_filter = Control.MOUSE_FILTER_PASS
+	tray.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preload("res://scripts/hud_phone_layout.gd").place(tray, Rect2(layout.tray.position, layout.tray.size - Vector2(8, 0)))
 	var tray_style: StyleBoxFlat = night.panel_style(); tray_style.set_content_margin_all(0)
 	tray.add_theme_stylebox_override("panel", tray_style); overlay.add_child(tray)
@@ -44,7 +44,7 @@ static func setup_action_bar(h, layout: Dictionary, abilities: HFlowContainer) -
 	momentum_row.visible = false; tray_box.add_child(momentum_row)
 	var scroll := preload("res://scripts/touch_scroll.gd").new(); scroll.name = "Abilities"
 	ability_scroll = scroll; scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL; scroll.custom_minimum_size.y = 44; tray_box.add_child(scroll)
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL; scroll.custom_minimum_size.y = 44; scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL; tray_box.add_child(scroll)
 	tray_box.move_child(momentum_plate, tray_box.get_child_count() - 1)
 	scroll.get_h_scroll_bar().modulate.a = 0.0
 	var track := GridContainer.new(); track.name = "ActionColumn"; track.columns = 1
@@ -96,7 +96,6 @@ static func relayout(h) -> void:
 	var unit_plate: PanelContainer = h.unit_plate
 	var ability_tray: PanelContainer = h.ability_tray
 	var action_art: Control = h.action_art
-	var objective_summary: Label = h.objective_summary
 	var action_name: Label = h.action_name
 	var camera_rail: VBoxContainer = h.camera_rail
 	var camera_art: Control = h.camera_art
@@ -130,10 +129,6 @@ static func relayout(h) -> void:
 	var area := root_control.size - Vector2(safe.x + safe.z, safe.y + safe.w)
 	var boxes: Dictionary = preload("res://scripts/hud_phone_layout.gd").boxes(area)
 	var layout = preload("res://scripts/hud_phone_layout.gd")
-	if area.x > area.y:
-		var plate_box: Rect2 = boxes.plate
-		var plate_height := 52.0 if area.y < 300.0 else 56.0
-		boxes.plate = Rect2(plate_box.position.x, area.y - plate_height, plate_box.size.x, plate_height)
 	layout.place(overlay.find_child("PhoneTopBackground", false, false), boxes.header)
 	layout.place(overlay.find_child("PhoneTopStrip", false, false), boxes.header)
 	var portrait := area.y > area.x
@@ -141,10 +136,12 @@ static func relayout(h) -> void:
 	layout.place(end_button, boxes.end)
 	layout.place(unit_plate, boxes.plate)
 	var column: Rect2 = preload("res://scripts/w34a_action_column.gd").box(area, boxes.plate)
+	if portrait and g.hud_controls.aim_ui.panel.visible:
+		column.position.y = 126
+		column.size.y = minf(column.size.y, boxes.plate.position.y - column.position.y - 8)
 	layout.place(ability_tray, column)
 	layout.place(action_art, column)
 	h._update_actions.call_deferred(false)
-	layout.place(objective_summary, Rect2(60, 2, area.x - 164, 44))
 	layout.place(action_name, Rect2(column.end.x + 8, column.position.y, area.x - column.end.x - 16, 20))
 	action_name.hide()
 	layout.place(camera_rail, boxes.camera)
@@ -164,23 +161,33 @@ static func relayout(h) -> void:
 	threat_chip.visible = preload("res://scripts/w28d_phone_labels.gd").threat(last_threat) != ""
 	menu_button.custom_minimum_size = Vector2(64, 52)
 	menu_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.layout_objective40()
 	end_button.add_theme_font_size_override("font_size", 15)
 	if end_confirm: end_button.set_pressed_no_signal(true)
 	ability_scroll.custom_minimum_size = Vector2(124, 44)
 	momentum_plate.visible = false
 	ability_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	ability_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	# The fixed column has no scrolling. Keep the legacy container for layout,
-	# but remove its touch capture path during viewport and gesture changes.
+	# The battle column owns button taps only; board drags belong to the camera.
 	ability_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ability_scroll.set_process_input(false)
 	ability_scroll.set_process(false)
 	for child in ability_scroll.find_children("*", "Control", true, false):
 		if child.gui_input.is_connected(ability_scroll._gui_input):
 			child.gui_input.disconnect(ability_scroll._gui_input)
+	var track: GridContainer = ability_scroll.get_node("ActionColumn")
+	track.columns = 1
+	track.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for button in h.ability_buttons:
+		button.custom_minimum_size = Vector2(124, 44)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Sheets remain above status and below the header, including advanced details.
+	h.popup.anchor_bottom = 0.0
+	h.popup.offset_top = 128 if g.hud_controls.aim_ui.panel.visible else 54
+	h.popup.offset_bottom = boxes.plate.position.y - 8
 	unit_portrait.custom_minimum_size = Vector2(52, 52)
-	layout.place(odds_plate, Rect2(column.end.x + 8, 125 if portrait else 50, minf(150.0, area.x - (column.end.x + 68.0)), 90 if portrait else 96))
-	layout.place(enemy_card, Rect2(column.end.x + 8, 150 if portrait else 50, minf(250.0 if portrait else 350.0, area.x - (column.end.x + 68.0)), 76))
+	layout.place(odds_plate, Rect2(boxes.map.position, Vector2(boxes.map.size.x,64)))
+	layout.place(enemy_card, Rect2(boxes.map.position,Vector2(minf(236,boxes.map.size.x),76)))
 	h.popup.anchor_left = 0.0; h.popup.anchor_right = 0.0
 	var phone_size: Vector2 = preload("res://scripts/phone_layout.gd").logical_size(preload("res://scripts/phone_layout.gd").window_size())
 	h.popup.offset_left = 8 if phone_size.y > phone_size.x else column.end.x + 8
@@ -195,6 +202,12 @@ static func relayout(h) -> void:
 	odds_modifiers.add_theme_font_size_override("font_size", 14)
 	odds_scroll.visible = true
 	feedback.relayout(area)
+	var help_box := Rect2(boxes.plate.end.x + 8, area.y - 64, maxf(44, boxes.end.position.x - boxes.plate.end.x - 16), 56)
+	if portrait: help_box = Rect2(8, area.y - 70, maxf(44,boxes.end.position.x - 16),62)
+	layout.place(feedback.ability_reason, help_box)
+	feedback.ability_reason.clip_text = true
+	feedback.ability_reason.max_lines_visible = 3
+
 	if portrait:
 		odds_scroll.show()
 		feedback.details_button.hide()
@@ -249,7 +262,7 @@ static func update_actions(h, from_game: bool) -> void:
 	h.last_unit_id = g.selected_id; h.last_unit_ap = available
 	if from_game:
 		for button in ability_buttons: button.set_meta("battle12_available", button.visible)
-	var primary: Array[String] = ["move", "shoot", "overwatch"]
+	var primary: Array[String] = ["move", "shoot" if "shoot" in unit.get("kit", []) else "strike", "overwatch"]
 	for button in ability_buttons:
 		button.visible = bool(button.get_meta("battle12_available", false)) and button.ability_id in primary
 	more_button.visible = true
@@ -266,12 +279,22 @@ static func update_actions(h, from_game: bool) -> void:
 			if button.get_parent() != track: button.reparent(track)
 			button.custom_minimum_size.x = 124
 		momentum_actions.visible = false
-	var order := ["move", "shoot", "overwatch"]
+	var order := primary
 	for index in order.size():
 		for button in ability_buttons:
 			if button.ability_id == order[index] and button.get_parent() == track: track.move_child(button, index)
 	if not full_momentum: track.move_child(more_button, track.get_child_count() - 1)
 	momentum_strike.visible = full_momentum
+	# Selection can be queried before the container's deferred sort runs.
+	# Publish the same fixed rectangles immediately so stale hidden-row bounds
+	# never overlap newly visible buttons or intercept the next tap.
+	var y := 0.0
+	for child in track.get_children():
+		if child is Control and child.visible:
+			child.custom_minimum_size.y = 44
+			child.position = Vector2(0, y)
+			child.size = Vector2(132, 44)
+			y += 44
 	action_art.queue_redraw()
 
 static func more_group(button: Button, abilities: Dictionary, unit: Dictionary, target: Dictionary) -> int:

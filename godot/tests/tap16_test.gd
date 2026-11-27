@@ -1,5 +1,6 @@
 extends SceneTree
 const Campaign = preload("res://scripts/campaign/state.gd")
+const Phone = preload("res://scripts/phone_layout.gd")
 var checks := 0
 var failures := 0
 var capture := false
@@ -17,28 +18,29 @@ func scan(screen: Node, title: String) -> void:
 	var surfaces: Array[Control] = []
 	_collect(screen, buttons)
 	_collect_surfaces(screen, surfaces)
-	var view := Rect2(Vector2.ZERO, Vector2(root.size))
+	var view := root.get_visible_rect()
+	var to_css := Phone.logical_viewport() / view.size
 	for button in buttons:
+		var visible := _visible_rect(button, view)
+		if not visible.has_area(): continue
 		var rect := button.get_global_rect()
-		if not _visible_rect(button, view).has_area(): continue
+		var size_css := rect.size * to_css
 		checks += 1
-		var phone_hud_button := "PhoneBattleHUD" in str(button.get_path())
-		var pixel_scale := 1.2 if phone_hud_button else 1.0
-		if rect.size.x * pixel_scale < 43.9 or rect.size.y * pixel_scale < 43.9:
-			fail(str(button.get_path()), "%s hit rect %s below 44x44" % [title, rect])
+		if size_css.x < 43.9 or size_css.y < 43.9:
+			fail(str(button.get_path()), "%s hit rect %s below 44x44 CSS pixels" % [title, size_css])
 		var primary: bool = button.name in ["PhoneEndTurn", "FireButton", "GalaxyOverview", "Tab_Galaxy", "MoreCommands", "MenuCommand"] or button.text.strip_edges() in ["MOVE", "FIRE", "OVERWATCH", "CANCEL", "END TURN", "DEPLOY →", "ROOMS", "MISSION BRIEFING  →", "←  TEMPLE"]
 		if button.name.begins_with("Tab_") or button.text.begins_with("SITH INTELLIGENCE"): primary = true
 		if button.get("ability_id") != null and str(button.get("ability_id")) in ["move", "shoot", "overwatch"]: primary = true
 		var primary_height := 44
-		if primary and rect.size.y * pixel_scale < primary_height - 0.1: fail(str(button.get_path()), "%s primary height %s below %d" % [title, rect.size.y * pixel_scale, primary_height])
-		if button.name != "UnitCard" and button.has_theme_font_size_override("font_size") and button.get_theme_font_size("font_size") < 14:
-			fail(str(button.get_path()), "%s font below 14" % title)
+		if primary and size_css.y < primary_height - 0.1: fail(str(button.get_path()), "%s primary height %s below %d" % [title, size_css.y, primary_height])
+		if button.name != "UnitCard" and button.has_theme_font_size_override("font_size") and button.get_theme_font_size("font_size") * to_css.y < 13.9:
+			fail(str(button.get_path()), "%s font below 14 CSS pixels" % title)
 	for surface in surfaces:
 		if not _visible_rect(surface, view).has_area(): continue
 		checks += 1
-		var rect := surface.get_global_rect()
-		if rect.size.x < 44 or rect.size.y < 44:
-			fail(str(surface.get_path()), "%s custom tap rect %s below 44x44" % [title, rect])
+		var size_css := surface.get_global_rect().size * to_css
+		if size_css.x < 43.9 or size_css.y < 43.9:
+			fail(str(surface.get_path()), "%s custom tap rect %s below 44x44 CSS pixels" % [title, size_css])
 	var hit_controls: Array[Control] = []
 	for button in buttons: hit_controls.append(button)
 	for surface in surfaces: hit_controls.append(surface)
@@ -53,12 +55,10 @@ func scan(screen: Node, title: String) -> void:
 			if title == "temple-home" and (hit_controls[i].name.begins_with("Room_") or hit_controls[j].name.begins_with("Room_")): continue
 			if title.begins_with("galaxy") and (hit_controls[i] == screen.map_view or hit_controls[j] == screen.map_view): continue
 			var grouped := hit_controls[i].get_parent() == hit_controls[j].get_parent() and hit_controls[i].get_parent() is Container and (title == "battle" or title == "aim")
-			var phone_pair := "PhoneBattleHUD" in str(hit_controls[i].get_path()) and "PhoneBattleHUD" in str(hit_controls[j].get_path())
-			var gap_min := 6.5 if phone_pair else 7.9 # 6.5 logical px is about 8 physical px.
 			if a.intersects(b): fail(str(hit_controls[i].get_path()), "%s overlaps %s: %s / %s" % [title, hit_controls[j].get_path(), a, b])
-			elif not grouped and a.end.y > b.position.y and b.end.y > a.position.y and minf(absf(a.end.x - b.position.x), absf(b.end.x - a.position.x)) < gap_min:
+			elif not grouped and a.end.y > b.position.y and b.end.y > a.position.y and minf(absf(a.end.x - b.position.x), absf(b.end.x - a.position.x)) * to_css.x < 7.9:
 				fail(str(hit_controls[i].get_path()), "%s horizontal gap below 8 to %s" % [title, hit_controls[j].get_path()])
-			elif not grouped and a.end.x > b.position.x and b.end.x > a.position.x and minf(absf(a.end.y - b.position.y), absf(b.end.y - a.position.y)) < 7.9:
+			elif not grouped and a.end.x > b.position.x and b.end.x > a.position.x and minf(absf(a.end.y - b.position.y), absf(b.end.y - a.position.y)) * to_css.y < 7.9:
 				fail(str(hit_controls[i].get_path()), "%s vertical gap below 8 to %s" % [title, hit_controls[j].get_path()])
 	print("TAP16 ", title, " visible buttons=", buttons.size(), " custom surfaces=", surfaces.size())
 
@@ -102,14 +102,15 @@ func check_roster_rows(squad: Node) -> void:
 	for id in squad.choices:
 		var button: Button = squad.choices[id]
 		var full_name := str(squad.flow.session().soldier(str(id)).n)
-		var shown := button.text.trim_suffix("  ✓")
-		checks += 2
-		if button.alignment != HORIZONTAL_ALIGNMENT_LEFT or not full_name.begins_with(shown.trim_suffix("…")):
+		var shown := button.text.trim_suffix("  ✓ REMOVE").trim_suffix("  SWAP").trim_suffix("  ADD")
+		checks += 3
+		if shown == button.text: fail(str(button.get_path()), "swap roster action is missing")
+		if shown.is_empty() or button.alignment != HORIZONTAL_ALIGNMENT_LEFT or not full_name.begins_with(shown.trim_suffix("…")):
 			fail(str(button.get_path()), "swap roster name clipped at start: %s / %s" % [shown, full_name])
 		var available := button.size.x - 50.0
-		var width := ThemeDB.fallback_font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		if width > available + 0.5 and not shown.ends_with("…"):
-			fail(str(button.get_path()), "swap roster name exceeds width: %s > %s" % [width, available])
+		var width := button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size")).x
+		if width > available + 0.5:
+			fail(str(button.get_path()), "swap roster name and action exceed width: %s > %s" % [width, available])
 
 func check_banner(game: Node) -> void:
 	var banner: PanelContainer = game.hud_controls.night.phase_plate

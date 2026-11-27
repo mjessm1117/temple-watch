@@ -146,7 +146,8 @@ func exercise(size: Vector2i) -> void:
 		await create_timer(0.38).timeout
 		check(not game.player_attack_pending, tag + " movement presentation completes")
 		check(int(unit.ap) == 1, tag + " move spends one AP")
-		check(phone.unit_card.text.contains("●○"), "%s AP pips update text=%s" % [tag, phone.unit_card.text])
+		# W26+ uses readable numeric AP, including units with more than two actions.
+		check(phone.unit_card.text.contains("AP 1/2"), "%s AP readout updates text=%s" % [tag, phone.unit_card.text])
 		check(Vector2(game.pivot.x, game.pivot.z).distance_to(Vector2(unit.x, unit.y)) < 2.0, "%s camera stays with moved unit pivot=%s unit=%s" % [tag, game.pivot, Vector2(unit.x, unit.y)])
 		await shot("move-" + tag)
 	else: check(false, tag + " one-step move exists")
@@ -191,9 +192,8 @@ func exercise(size: Vector2i) -> void:
 	var at: Vector2 = game.camera.unproject_position(Vector3(tile.x, 1.0, tile.y))
 	var ap_before: int = int(unit.ap)
 	old_pivot = game.pivot
-	var drag_starts_on_unit: bool = not preload("res://scripts/w28e_move_input.gd").unit_at(game, at + Vector2(75, 0)).is_empty()
 	await swipe(at + Vector2(75, 0), Vector2(-70, 30))
-	check(game.pivot.distance_to(old_pivot) < 0.03 if drag_starts_on_unit else game.pivot.distance_to(old_pivot) > 0.03, tag + " board drag respects starting unit")
+	check(game.pivot.distance_to(old_pivot) > 0.03, tag + " board drag pans, including soldier origins")
 	check(int(unit.ap) == ap_before and game.preview_tile.x < 0, tag + " board drag never moves or selects a tile")
 	# Place visible enemies at distinct ranges to check nearest-first aiming.
 	var actor: Dictionary = {}

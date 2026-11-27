@@ -27,6 +27,10 @@ static func class_id(name: String) -> String:
 static func class_data(name: String) -> Dictionary:
 	return classes().get(class_id(name), {})
 
+static func legacy_tree(name: String) -> Dictionary:
+	var row := class_data(name)
+	return row.get("legacy_tree", row.get("tree", {}))
+
 static func side(name: String) -> String:
 	return str(class_data(name).get("side", ""))
 
@@ -81,6 +85,7 @@ static func apply_to_units(catalog: Dictionary) -> void:
 		catalog[kind].passives = row.get("passives", []).duplicate()
 
 static func validate() -> Array[String]:
+	var catalog := ability_catalog()
 	var errors: Array[String] = []
 	var seen: Dictionary = {}
 	for side_name in IDS:
@@ -88,12 +93,18 @@ static func validate() -> Array[String]:
 			var row := class_data(id)
 			if row.is_empty(): errors.append("Missing " + id); continue
 			if row.get("schema") != 1 or row.get("id") != id or row.get("side") != side_name: errors.append("Identity " + id)
-			for key in ["name", "role", "signature", "branches", "implemented", "unit_kind", "base_stats", "unit_stats", "kit", "passives", "bonus_kit", "bonus_passives", "tree", "abilities"]:
+			for key in ["name", "role", "signature", "branches", "implemented", "unit_kind", "base_stats", "unit_stats", "kit", "passives", "bonus_kit", "bonus_passives", "tree", "legacy_tree", "abilities"]:
 				if not row.has(key): errors.append("%s lacks %s" % [id, key])
 			if not row.get("base_stats", {}) is Dictionary or not row.get("unit_stats", {}) is Dictionary: errors.append("Invalid stats " + id)
 			if not row.get("kit", []) is Array or not row.get("abilities", {}) is Dictionary: errors.append("Invalid kit/abilities " + id); continue
 			for ability in row.get("kit", []) + row.get("bonus_kit", []):
-				if not row.get("abilities", {}).has(ability): errors.append("%s lacks ability %s" % [id, ability])
+				if not catalog.has(ability): errors.append("%s lacks ability %s" % [id, ability])
+			var starters: Array = row.get("starter_kit", [])
+			if starters.size() != 2: errors.append("%s needs two automatic signature actions" % id)
+			for ability in starters:
+				if not row.abilities.has(ability): errors.append("%s invalid starter %s" % [id, ability])
+			for column in ["setup", "finish", "rescue"]:
+				if row.get("tree", {}).get("columns", {}).get(column, []).size() != 3: errors.append("%s missing S2 column %s" % [id, column])
 			for ability in row.abilities:
 				var def: Dictionary = row.abilities[ability]
 				if not def.has("name") or not def.has("effect") or not def.has("cost") or (not def.has("target") and not bool(def.get("passive", false))): errors.append("Bad ability %s/%s" % [id, ability])

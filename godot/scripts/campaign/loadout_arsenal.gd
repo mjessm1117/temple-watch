@@ -10,6 +10,7 @@ const Phone = preload("res://scripts/phone_layout.gd")
 const Preview15 = preload("res://scripts/campaign/armory15_preview.gd")
 const Art16 = preload("res://scripts/campaign/armory16_art.gd")
 const SkillTree = preload("res://scripts/campaign/loadout_skill_tree.gd")
+const Details = preload("res://scripts/campaign/loadout_details.gd")
 var host: Control
 var soldier_id := ""
 var offers: Array[Dictionary] = []
@@ -26,6 +27,9 @@ var jedi_actor := false
 var actor_color := "#62b3ff"
 var secondary_open := false
 var secondary_button: Button
+var review_rows: Array[Control] = []
+var kit_bar: HBoxContainer
+var previewing_model := false
 
 func setup(owner_screen: Control, id: String) -> void:
 	host = owner_screen; soldier_id = id; active_slot = host.armory_slot
@@ -38,22 +42,30 @@ func setup(owner_screen: Control, id: String) -> void:
 	feature_row.add_theme_constant_override("separation", 6); add_child(feature_row)
 	slot_row = GridContainer.new(); slot_row.columns = 2 if host.size.x < 500 else 3 if host.size.x < 720 else 4
 	slot_row.size_flags_horizontal = SIZE_EXPAND_FILL
-	slot_row.add_theme_constant_override("h_separation", 8 if Phone.narrow(Phone.window_size()) else 5)
-	slot_row.add_theme_constant_override("v_separation", 8 if Phone.narrow(Phone.window_size()) else 4)
+	slot_row.add_theme_constant_override("h_separation", 8 if S.phone() else 5)
+	slot_row.add_theme_constant_override("v_separation", 8 if S.phone() else 4)
 	feature_row.add_child(slot_row)
 	_build_slots(r, jedi)
-	secondary_button = S.button("MORE SLOTS  ▾", _toggle_secondary)
+	kit_bar = HBoxContainer.new(); kit_bar.name = "BasicKit"; kit_bar.add_theme_constant_override("separation", 12)
+	add_child(kit_bar)
+	for line in Details.kit_lines(r):
+		var label := UI.label(line, 14, S.GOLD if not line.begins_with("Utility") else S.CYAN)
+		label.name = "Kit_" + str(kit_bar.get_child_count()); label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		label.clip_text = true; label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		kit_bar.add_child(label)
+	kit_bar.visible = not S.phone()
+	secondary_button = S.button("MORE SLOTS +", _toggle_secondary)
 	secondary_button.name = "SecondarySlots"; secondary_button.custom_minimum_size.y = 44
 	secondary_button.add_theme_color_override("font_disabled_color", Color("e5eff1"))
 	add_child(secondary_button)
-	secondary_button.visible = Phone.narrow(Phone.window_size())
+	secondary_button.visible = S.phone()
 	_apply_secondary()
 	_update_preview()
 	hangar_sign = UI.label("HANGAR 07", 14, S.CYAN)
 	hangar_sign.add_theme_color_override("font_shadow_color", Color("00131b"))
 	hangar_sign.add_theme_constant_override("shadow_offset_x", 1)
 	hangar_sign.add_theme_constant_override("shadow_offset_y", 2)
-	hangar_sign.position = Vector2(10 if Phone.narrow(get_tree().root.size) else host.size.x - 676, 8)
+	hangar_sign.position = Vector2(10 if S.phone() else host.size.x - 676, 8)
 	hangar_sign.size = Vector2(148, 24)
 	hangar_sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.stage_container.add_child(hangar_sign)
@@ -144,7 +156,7 @@ func _toggle_secondary() -> void:
 func _apply_secondary() -> void:
 	if slot_row == null: return
 	for slot in slot_row.get_children():
-		if slot is Control: slot.visible = not Phone.narrow(Phone.window_size()) or secondary_open or slot.name in ["Slot_weapon", "Slot_armor", "Slot_utility"]
+		if slot is Control: slot.visible = not S.phone() or secondary_open or slot.name in ["Slot_weapon", "Slot_armor", "Slot_utility"]
 
 func _build_slots(r: Dictionary, jedi: bool) -> void:
 	var primary := "SABER" if jedi else "WEAPON"
@@ -154,7 +166,8 @@ func _build_slots(r: Dictionary, jedi: bool) -> void:
 	_slot("weapon", primary, str(pool[tier].n), int(r.gear.mk.get(base_kind, 1)), "strike" if jedi else "shoot")
 	var armor: Dictionary = Data.get_table("gear", "ARMOR").get(str(r.gear.armor), {})
 	_slot("armor", "ARMOR", str(armor.get("n", "Empty")), int(r.gear.mk.get("armor:" + str(r.gear.armor), 1)), "armor_jedi" if jedi else "armor_troop")
-	_slot("utility", "UTILITY", str(Data.get_table("gear", "UTIL").get(str(r.gear.get("util", "none")), {}).get("n", "Empty")), 1, "st_hp")
+	var utility: Dictionary = Details.basic_kit(r).get("utility", {})
+	_slot("utility", "UTILITY", str(utility.get("label", Data.get_table("gear", "UTIL").get(str(r.gear.get("util", "none")), {}).get("n", "Empty"))), 1, "st_hp")
 	var mods: Array = r.gear.smods if jedi else r.gear.mods
 	var mod_name := "Empty"
 	var mod_mark := 1
@@ -179,7 +192,7 @@ func _build_slots(r: Dictionary, jedi: bool) -> void:
 	_slot("evolution", "PATH", "Rank %d" % int(r.rank), 1, "st_will")
 
 func _slot(key: String, title: String, value: String, mark: int, icon: String) -> void:
-	var compact := Phone.narrow(get_tree().root.size)
+	var compact := S.phone()
 	var portrait := compact and host.size.x < 500
 	var b := S.button("", _select_slot.bind(key)); b.name = "Slot_" + key
 	b.custom_minimum_size = Vector2(84 if compact else 116, 88 if portrait else 68)
@@ -249,6 +262,7 @@ func _mark(level: int) -> String:
 	return ["I", "II", "III"][clampi(level - 1, 0, 2)]
 
 func _select_slot(slot: String) -> void:
+	_clear_reviews()
 	active_slot = slot; host.armory_slot = slot; skill_view = false; _filter()
 	_update_preview()
 	# One owner for the list position: the container's scroll value, set once per tap.
@@ -256,7 +270,7 @@ func _select_slot(slot: String) -> void:
 		var scroll := get_parent() as ScrollContainer
 		await get_tree().process_frame
 		if not is_instance_valid(scroll): return
-		scroll.scroll_vertical = maxi(0, int(picker.position.y) - 20) if Phone.narrow(get_tree().root.size) else 0
+		scroll.scroll_vertical = maxi(0, int(picker.position.y) - 20) if S.phone() else 0
 		scroll.notification(Container.NOTIFICATION_SORT_CHILDREN)
 		for entry in offers:
 			if entry.slot != slot or not entry.card.visible: continue
@@ -274,7 +288,7 @@ func _update_preview() -> void:
 	var key := active_slot if active_slot != "" else "weapon"
 	var tile := slot_row.get_node_or_null("Slot_" + key) as Button
 	if tile == null: return
-	var phone := Phone.narrow(get_tree().root.size)
+	var phone := S.phone()
 	preview_card = Preview15.make(host.flow.session(), host.flow.session().soldier(soldier_id), tile, phone)
 	feature_row.add_child(preview_card)
 	if feature_row is HBoxContainer: feature_row.move_child(preview_card, 0)
@@ -285,11 +299,11 @@ func _exit_tree() -> void:
 	if is_instance_valid(hangar_sign): hangar_sign.queue_free()
 
 func _show_gear() -> void:
-	skill_view = false; feature_row.visible = true; secondary_button.visible = Phone.narrow(Phone.window_size()); _filter()
+	skill_view = false; feature_row.visible = true; kit_bar.visible = not S.phone(); secondary_button.visible = S.phone(); _filter()
 	if get_parent() is ScrollContainer: get_parent().scroll_vertical = 0
 
 func _show_skills() -> void:
-	skill_view = true; feature_row.visible = false; secondary_button.visible = false; _filter()
+	skill_view = true; feature_row.visible = false; kit_bar.visible = false; secondary_button.visible = false; _filter()
 	if get_parent() is ScrollContainer: get_parent().scroll_vertical = 0
 
 func _filter() -> void:
@@ -326,7 +340,7 @@ func lock_reason(c, item: Dictionary, cost: int, kyber: int = 0) -> String:
 
 func offer(action: String, kind: String, key: String, title: String, reason: String, cost: int, kyber: int = 0, tip: String = "") -> void:
 	var slot := _offer_slot(action, kind)
-	var compact := Phone.narrow(get_tree().root.size)
+	var compact := S.phone()
 	var equipped := reason == "Equipped"
 	var card := S.panel(); card.add_theme_stylebox_override("panel", S.box(Color("14232a"), S.EDGE, 3 if compact else 5))
 	picker.add_child(card); offer_cards.append({"slot":slot, "node":card})
@@ -345,7 +359,7 @@ func offer(action: String, kind: String, key: String, title: String, reason: Str
 	var tier_label := UI.label("Mk " + _mark(mark) + ("  ·  %d Cr" % cost if cost > 0 else "") + (" + %d Ky" % kyber if kyber > 0 else ""), 14, _tier_color(mark))
 	info.add_child(tier_label)
 	var callback: Callable = armor_upgrade if action == "armor_mark" else base_upgrade.bind(kind) if action == "base_mark" else host.change_gear.bind(action, kind, key)
-	var b := S.button("EQUIPPED" if equipped else "UPGRADE" if upgrade else "EQUIP", callback, reason == "")
+	var b := S.button("EQUIPPED" if equipped else "REVIEW", _review_offer.bind(card), reason == "")
 	b.custom_minimum_size = Vector2(90 if compact else 86, 44)
 	b.tooltip_text = tip; heading.add_child(b); host.wire_button(b)
 	var delta: Array = host.loadout_delta25(soldier_id, {"action":action, "kind":kind, "key":key})
@@ -356,12 +370,57 @@ func offer(action: String, kind: String, key: String, title: String, reason: Str
 		var stats := HBoxContainer.new(); stats.name = "Deltas"; stats.add_theme_constant_override("separation", 9); details.add_child(stats)
 		for change in delta:
 			var gain := int(change.after[0]) >= int(change.before[0]) if change.after is Array else int(change.after) >= int(change.before)
-			var delta_label := UI.label("%s %s→%s" % [change.stat, str(change.before), str(change.after)], 14, S.GREEN if gain else S.RED)
+			var delta_label := UI.label("%s %s to %s" % [change.stat, str(change.before), str(change.after)], 14, S.GREEN if gain else S.RED)
 			delta_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 			stats.add_child(delta_label)
 	if reason != "" and not equipped:
 		var why := UI.label("LOCKED  ·  " + reason, 14, S.RED); why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; column.add_child(why)
-	offers.append({"action":action, "kind":kind, "key":key, "slot":slot, "enabled":reason == "", "button":b, "card":card, "delta":delta})
+	var review := HBoxContainer.new(); review.name = "ReviewActions"; review.visible = false; column.add_child(review)
+	var confirm := S.button("CONFIRM · %d Cr%s" % [cost, " + %d Ky" % kyber if kyber > 0 else ""] if cost > 0 or kyber > 0 else "CONFIRM EQUIP", callback)
+	confirm.custom_minimum_size.y = 44; confirm.size_flags_horizontal = SIZE_EXPAND_FILL; review.add_child(confirm); host.wire_button(confirm)
+	var cancel := S.button("CANCEL", _clear_reviews); cancel.custom_minimum_size = Vector2(76, 44); review.add_child(cancel); host.wire_button(cancel)
+	review_rows.append(review)
+	offers.append({"action":action, "kind":kind, "key":key, "slot":slot, "enabled":reason == "", "button":b, "card":card, "delta":delta,
+		"callback":callback, "cost":cost, "kyber":kyber})
+
+func _review_offer(card: PanelContainer) -> void:
+	_clear_reviews()
+	for entry in offers:
+		if entry.card != card: continue
+		if S.phone(): host.show_purchase_review(entry.callback, int(entry.cost), int(entry.kyber))
+		var action := str(entry.action)
+		if action in ["weapon", "saber", "armor", "color"]:
+			var c = host.flow.session()
+			var replacement: Dictionary = c.soldier(soldier_id).duplicate(true)
+			match action:
+				"weapon": replacement.gear.w = int(replacement.gear.w) + 1
+				"saber": replacement.gear.saber = int(replacement.gear.saber) + 1
+				"armor": replacement.gear.armor = str(entry.key)
+				"color": replacement.col = str(entry.key)
+			var roster: Array = host.selected.map(func(id): return c.soldier(str(id)))
+			roster[host.focus_index] = replacement
+			host.stage.show_squad(roster); host.stage.focus_slot(host.focus_index)
+			previewing_model = true
+		break
+	var row := card.get_node_or_null("%s/ReviewActions" % card.get_child(0).name)
+	if row == null: row = card.find_child("ReviewActions", true, false)
+	if row != null and not S.phone():
+		row.visible = true
+		if get_parent() is ScrollContainer:
+			(get_parent() as ScrollContainer).ensure_control_visible(row)
+
+func _clear_reviews() -> void:
+	for row in review_rows:
+		if is_instance_valid(row): row.visible = false
+	if is_instance_valid(host): host.hide_purchase_review()
+	if previewing_model and is_instance_valid(host) and is_instance_valid(host.stage):
+		var c = host.flow.session()
+		host.stage.show_squad(host.selected.map(func(id): return c.soldier(str(id))))
+		host.stage.focus_slot(host.focus_index)
+		previewing_model = false
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SCROLL_BEGIN and not S.phone(): _clear_reviews()
 
 func _offer_slot(action: String, kind: String) -> String:
 	if action in ["weapon", "saber", "base_mark"]: return "weapon"

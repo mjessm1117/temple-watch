@@ -199,8 +199,13 @@ func effect_families() -> void:
 	check(m.use_ability(int(u.id),"moSurge") and int(u.ap)==1 and m.momentum==7, "Surge spends three momentum for one AP")
 	check(m.use_ability(int(u.id),"moRally") and m.momentum==2 and int(t.buff_aim)==10, "Momentum Rally uses web cost and aim bonus")
 	m=arena(); u=m.units[2]; t=m.units[4]
-	check(m.use_ability(int(u.id),"backup",int(t.id)) and int(m.units[3].ammo)==3, "Backup uses a real ally's ammunition")
-	check(not m.use_ability(int(u.id),"backup",int(t.id)), "Backup shared squad limit prevents repeats")
+	var helper: Dictionary = m.units[3]
+	u.rid = "caller"; helper.rid = "helper"
+	m.w40_backup_data.clear()
+	preload("res://scripts/w40_backup.gd").setup(m, {"pending_mission":{"squad":["caller", "helper"]}})
+	check(bool(m.w40_arm_backup(int(u.id), int(helper.id), "shoot").ok) and int(helper.ammo)==4, "Backup selects a helper without firing")
+	check(m.shot(int(u.id), int(t.id)) and int(helper.ammo)==3, "Backup ordinary caller shot uses the selected ally's ammunition")
+	check(not bool(m.w40_arm_backup(int(u.id), int(helper.id), "shoot").ok), "Backup shared squad limit prevents repeats")
 	u.kit.append("holdLine"); u.ap=2
 	check(m.use_ability(int(u.id),"holdLine") and bool(u.hold_line), "Hold the Line arms multiple reactions")
 	m._reaction_fire(t); var ammo:=int(u.ammo); m._reaction_fire(t)

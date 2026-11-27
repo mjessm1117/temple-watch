@@ -5,6 +5,7 @@ const Progression = preload("res://scripts/campaign/progression.gd")
 const Classes = preload("res://scripts/class_registry.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Story = preload("res://scripts/story/story_engine.gd")
+const BasicGear = preload("res://scripts/campaign/w40_basic_gear.gd")
 
 static func map_path(id: String) -> String:
 	return preload("res://scripts/map_catalog.gd").resolve(id)
@@ -31,6 +32,7 @@ static func create(campaign, seed_value: int) -> RefCounted:
 		m._spawn(kind, tiles[i].x, tiles[i].y, -1)
 		var u: Dictionary = m.units.pop_back()
 		u.rid = r.id; u.name = r.n; u.class_name = r.cls; u.rank = r.rank
+		u.w40_deployed = true
 		if Progression.is_jedi(r):
 			u.master_aura = 0
 			u.master_action_available = false
@@ -52,17 +54,16 @@ static func create(campaign, seed_value: int) -> RefCounted:
 			for choice in Progression.tree_options(r, chosen_rank):
 				u.kit.erase(choice)
 				u.passives.erase(choice)
-		Deployment.apply_identity(campaign, u, r)
-		for pick in r.get("picks", []):
-			if bool(Classes.ability_catalog().get(str(pick), {}).get("passive", false)) and pick not in u.passives: u.passives.append(pick)
-		u.selected_skills = r.get("picks", []).duplicate()
 		if Progression.is_jedi(r) and int(r.rank) == 1:
 			var start: Dictionary = Classes.rank_data("jedi", 1)
 			u.kit = start.get("starting_kit", ["strike", "guard"]).duplicate()
 			u.passives = []
-			u.focus = mini(int(u.focus), int(start.get("starting_focus", 2)))
-			u.focus_left = int(u.focus)
 			u.medpacs = 0
+		Deployment.apply_identity(campaign, u, r)
+		for pick in r.get("picks", []):
+			if bool(Classes.ability_catalog().get(str(pick), {}).get("passive", false)) and pick not in u.passives: u.passives.append(pick)
+		u.selected_skills = r.get("picks", []).duplicate()
+		BasicGear.seed_deployment(u, r)
 		players.append(u)
 	if int(pending.get("fewer",0)) > 0:
 		for enemy in m.living("enemy").filter(func(u): return u.kind == "trooper").slice(0,int(pending.fewer)): m.units.erase(enemy)

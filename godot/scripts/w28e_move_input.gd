@@ -34,10 +34,7 @@ static func tap(game: Node, point: Vector2) -> bool:
 			if InputControls.unit_screen_distance(game, point, enemy) < 28.0: return false
 	var unit := unit_at(game, point)
 	if not unit.is_empty() and (InputControls.unit_screen_distance(game, point, unit) < 10.0 or game._screen_tile(point) == Shot.pos(unit)):
-		if int(unit.id) == game.selected_id:
-			game._cancel_order()
-		else:
-			game._select(int(unit.id))
+		game.cam.touch._center_soldier40(int(unit.id))
 		return true
 	var actor: Dictionary = game.mission.unit_by_id(game.selected_id)
 	if actor.is_empty(): return true

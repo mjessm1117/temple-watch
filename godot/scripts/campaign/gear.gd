@@ -2,6 +2,7 @@ extends RefCounted
 const Data = preload("res://scripts/campaign/data.gd")
 const Progression = preload("res://scripts/campaign/progression.gd")
 const Base = preload("res://scripts/campaign/strat_base.gd")
+const BasicGear = preload("res://scripts/campaign/w40_basic_gear.gd")
 const MOD_KEY = {"w": "mods", "a": "amods", "s": "smods"}
 const POOL_KEY = {"w": "W_MODS", "a": "AMODS", "s": "SMODS"}
 
@@ -77,6 +78,9 @@ static func buy_utility(campaign, id: String, key: String) -> bool:
 	if not campaign.spend({"credits": price(campaign, int(item.get("cost", 0)))}): return false
 	r.gear.util = key
 	return true
+
+static func basic_gear(roster_entry: Dictionary) -> Dictionary:
+	return BasicGear.basic_gear(roster_entry)
 
 static func set_form(campaign, id: String, key: String) -> bool:
 	var r: Dictionary = campaign.soldier(id)
@@ -188,11 +192,14 @@ static func battle_stats(campaign, id: String) -> Dictionary:
 	return stats
 
 static func apply_campaign_effects(m, campaign) -> void:
+	# Campaign bonuses are issued at deployment so spent charges remain spent in this battle.
+	if m.has_meta("campaign_gear_initialized"): return
+	m.set_meta("campaign_gear_initialized", true)
 	var late := int(campaign.state.get("elapsed_days", 0))
 	var tier := 2 if late >= 240 or int(campaign.state.era) >= 3 else 1 if late >= 120 or int(campaign.state.era) >= 2 else 0
 	var horrors: bool = m.living("enemy").any(func(u): return bool(u.get("horror", false)))
 	for u in m.living("player"):
-		var stats: Dictionary = battle_stats(campaign, str(u.rid))
+		var stats: Dictionary = battle_stats(campaign, str(u.get("rid", "")))
 		u.medpacs = int(u.get("medpacs", 0)) + int(stats.get("kits", 0))
 		u.grenades = int(u.get("grenades", 0)) + int(stats.get("nades", 0))
 		if horrors: u.aim = int(u.aim) + int(stats.get("aimVsHorror", 0))

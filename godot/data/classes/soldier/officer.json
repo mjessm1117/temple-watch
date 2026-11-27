@@ -4,7 +4,8 @@
   "name": "Officer",
   "side": "soldier",
   "role": "Command",
-  "signature": "officer_take_that_shot",
+  "signature": "w40_rally",
+  "legacy_signature": "officer_take_that_shot",
   "branches": [
     "Commander",
     "Tactician"
@@ -16,10 +17,37 @@
     "officer_command_mark",
     "officer_rally_line"
   ],
+  "legacy_kit": [
+    "officer_take_that_shot",
+    "officer_command_mark",
+    "officer_rally_line"
+  ],
   "passives": [],
   "bonus_kit": [],
+  "legacy_bonus_kit": [],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": []
+  },
+  "legacy_tree": {
     "trunk": {
       "1": [
         "officer_take_that_shot"
@@ -64,6 +92,10 @@
       }
     }
   },
+  "starter_kit": [
+    "w40_rally",
+    "w40_designate"
+  ],
   "abilities": {
     "officer_take_that_shot": {
       "name": "Take That Shot",
@@ -638,6 +670,42 @@
       "charges": "soldier_capstone",
       "once_per_mission": true,
       "capstone_template": "officer"
+    },
+    "w40_rally": {
+      "name": "Rally",
+      "description": "Rally an ally to improve its next attack.",
+      "effect": "w40_class_action",
+      "action": "rally",
+      "target": "ally_other",
+      "range": 5,
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 2,
+      "ends_turn": false,
+      "aim": 15,
+      "shield": 2,
+      "details": "Give a visible ally within 5 tiles +15 aim on its next direct attack this player turn and 2 shield. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "officer_w40"
+    },
+    "w40_designate": {
+      "name": "Designate",
+      "description": "Mark an enemy for allied follow-up attacks.",
+      "effect": "w40_class_action",
+      "action": "designate",
+      "target": "enemy",
+      "range": "weapon",
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 2,
+      "ends_turn": false,
+      "shield_on_consume": 1,
+      "setup": true,
+      "details": "Mark a visible enemy at weapon range. The next allied direct attack gains +15 aim and consumes the mark even on a miss. An unused mark expires at the end of this player turn. An ally that consumes the mark with a hit gains 1 shield once per turn. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "officer_w40"
     }
   },
   "base_stats": {

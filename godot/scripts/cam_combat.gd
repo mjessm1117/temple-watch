@@ -32,9 +32,14 @@ var overhead := false
 var last_frame_at := -10.0
 var framed_move_actor28 := -1
 var framed_move_position28 := Vector2i(-1, -1)
+var initial_frame40 := false
 
 func _ready() -> void:
 	touch.g = g
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_WM_SIZE_CHANGED:
+		touch.reset40()
 
 func set_battle_safe_rect24(rect: Rect2) -> void:
 	safe_rect24 = rect
@@ -59,14 +64,38 @@ func await_return24() -> void:
 		await g.get_tree().process_frame
 
 func _process(_delta: float) -> void:
-	if g == null or g.camera == null or g.cinematic or preview_active: return
+	if g == null or g.camera == null: return
+	# An explicit selection/aim has already framed the battle. Do not apply the
+	# opening squad frame later and overwrite the player's zoom after aiming.
+	if g.cinematic or preview_active:
+		initial_frame40 = true
+		return
+	if not initial_frame40 and g.mission != null and g.hud_controls != null:
+		initial_frame40 = true
+		if g.hud_controls.phone != null or preload("res://scripts/phone_layout.gd").touch_device():
+			var squad := Vector3.ZERO
+			var allies: Array = g.mission.living("player")
+			for ally in allies: squad += Vector3(float(ally.x), 0.0, float(ally.y))
+			squad /= maxf(1.0, float(allies.size()))
+			var approach := squad
+			var points: Array = g.mission.spec.get("objective", {}).get("points", [])
+			if not points.is_empty(): approach = Vector3(float(points[0][0]), 0.0, float(points[0][1]))
+			elif not g.mission.living("enemy").is_empty():
+				approach = Vector3.ZERO
+				for enemy in g.mission.living("enemy"): approach += Vector3(float(enemy.x), 0.0, float(enemy.y))
+				approach /= float(g.mission.living("enemy").size())
+			g.pivot = squad.lerp(approach, 0.38)
+			g.zoom = maxf(26.0, preload("res://scripts/battle11_camera.gd").start_zoom(g.mission))
+			g._update_camera()
+			touch._trace40("initial")
 	if preload("res://scripts/phone_layout.gd").narrow(Vector2i(g.get_viewport().get_visible_rect().size)):
 		var actor: Dictionary = g.mission.unit_by_id(g.selected_id) if g.mission != null else {}
 		if not actor.is_empty() and g.action == "move":
 			var location := Vector2i(int(actor.x), int(actor.y))
 			if framed_move_actor28 != g.selected_id or framed_move_position28 != location:
-				framed_move_actor28 = g.selected_id; framed_move_position28 = location
-				frame_selected_move28.call_deferred()
+				if g.camera_tween == null or not g.camera_tween.is_running():
+					framed_move_actor28 = g.selected_id; framed_move_position28 = location
+					frame_selected_move28.call_deferred()
 	if g.playing_enemy_events and not skip_requested and g.quiet_motions.is_empty():
 		for enemy in g.mission.living("enemy"):
 			var view = g.views.get(int(enemy.id))
@@ -116,17 +145,30 @@ func _ground_at28(screen: Vector2) -> Vector3:
 
 func frame_selected_safe29() -> void:
 	if g != null and is_instance_valid(g) and g.camera != null:
+		# HUD relayout may request framing during a rotate, pinch or selection.
+		# Let that intentional camera transition finish before correcting framing.
+		if g.camera_tween != null and g.camera_tween.is_running(): return
 		preload("res://scripts/w29a_phone_frame.gd").frame(g, _map_rect28())
+
+func center_selected_safe40() -> void:
+	if g == null or not is_instance_valid(g) or g.camera == null or g.mission == null: return
+	var actor: Dictionary = g.mission.unit_by_id(g.selected_id)
+	if actor.is_empty(): return
+	var safe := _map_rect28().grow(-18.0)
+	var floor_y: float = float(preload("res://scripts/shot.gd").elevation(g.mission, Vector2i(int(actor.x), int(actor.y)))) * 0.7
+	var actual: Vector2 = g.camera.unproject_position(Vector3(float(actor.x), floor_y + 1.0, float(actor.y)))
+	g.pivot += _ground_at28(actual) - _ground_at28(safe.get_center())
+	g._update_camera()
+	preload("res://scripts/w29a_phone_frame.gd").frame(g, _map_rect28())
+	touch._trace40("center_done")
 
 func frame_selected_move28() -> void:
 	if g == null or not is_instance_valid(g) or g.camera == null or g.cinematic: return
 	var actor: Dictionary = g.mission.unit_by_id(g.selected_id)
 	if actor.is_empty(): return
-	if g.camera_tween != null and g.camera_tween.is_running(): g.camera_tween.kill()
-	# Keep the soldier legible even when the entire dash reach cannot fit the HUD gap.
-	var legible_zoom: float = preload("res://scripts/battle11_camera.gd").selected_zoom(g.mission)
-	g.zoom = minf(g.zoom, legible_zoom)
-	g._update_camera()
+	if g.camera_tween != null and g.camera_tween.is_running():
+		framed_move_actor28 = -1
+		return
 	var reach: Dictionary = g.mission.reach_tiles(actor, mini(2, int(actor.get("ap", 0))))
 	var bounds := Rect2()
 	var first := true
@@ -137,14 +179,7 @@ func frame_selected_move28() -> void:
 	if first: return
 	var safe := _map_rect28().grow(-18.0)
 	var factor: float = maxf(bounds.size.x / maxf(1.0, safe.size.x), bounds.size.y / maxf(1.0, safe.size.y))
-	if factor > 1.0:
-		g.zoom = minf(legible_zoom, preload("res://scripts/battle11_camera.gd").clamp_zoom(g.zoom * minf(factor * 1.12, 2.2)))
-		g._update_camera()
-		bounds = Rect2(); first = true
-		for tile in reach.get("costs", {}):
-			var point: Vector2 = g.camera.unproject_position(Vector3(tile.x, preload("res://scripts/shot.gd").elevation(g.mission, tile) * 0.7 + 0.3, tile.y))
-			if first: bounds = Rect2(point, Vector2.ZERO); first = false
-			else: bounds = bounds.expand(point)
+	if factor > 1.0: bounds = Rect2(g.camera.unproject_position(Vector3(float(actor.x), 0.9, float(actor.y))), Vector2.ZERO)
 	var desired: Vector2 = safe.get_center()
 	var actual: Vector2 = bounds.get_center()
 	g.pivot += _ground_at28(actual) - _ground_at28(desired)
@@ -159,6 +194,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
 		g.set_process_unhandled_input(false)
+		if Time.get_ticks_msec() <= touch.suppress_mouse_until_ms: g.get_viewport().set_input_as_handled()
+		g.set_process_unhandled_input.call_deferred(true)
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		touch.handle(event)
 

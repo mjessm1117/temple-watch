@@ -4,7 +4,8 @@
   "name": "Wayseeker",
   "side": "jedi",
   "role": "Control",
-  "signature": "wayseeker_tremor",
+  "signature": "w40_tremor",
+  "legacy_signature": "wayseeker_tremor",
   "branches": [
     "Earthshaper",
     "Beastcaller"
@@ -21,13 +22,47 @@
     "breach",
     "tremor"
   ],
+  "legacy_kit": [
+    "strike",
+    "guard",
+    "meditate",
+    "beastCalm",
+    "pull",
+    "push",
+    "breach",
+    "tremor"
+  ],
   "passives": [
     "pathfinder",
     "wildBond"
   ],
   "bonus_kit": [],
+  "legacy_bonus_kit": [],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": [
+      "wayseeker_grand_living_mountain"
+    ]
+  },
+  "legacy_tree": {
     "trunk": {
       "1": [
         "wayseeker_tremor"
@@ -117,6 +152,10 @@
     "deflect": 35,
     "guard_deflect": 70
   },
+  "starter_kit": [
+    "w40_tremor",
+    "w40_shelter"
+  ],
   "abilities": {
     "strike": {"name":"Strike","ap":1,"target":"enemy","effect":"attack","melee":true,"weapon":true,"range":1.5,"cost":1,"ends_turn":true, "chain": {"consume":[{"tag":"MARKED","target":"target","bonus":[{"type":"damage","target":"target","amount":2}]}],"apply":[{"tag":"EXPOSED","target":"target"}]}, "description": "Hit MARKED foes; EXPOSED primes the next attack."},
     "guard": {"name":"Guard","ap":1,"target":"self","effect":"guard","defense":25,"cost":1,"ends_turn":false, "chain": {"consume":[{"tag":"ATTUNED","target":"self","bonus":[{"type":"shield","target":"self","amount":2}]}],"apply":[{"tag":"SHIELDED","target":"self"}]}, "description": "Spend ATTUNED; apply SHIELDED to yourself."},
@@ -141,6 +180,44 @@
     "wayseeker_guardian_roar": {"name":"Guardian Roar","rank":6,"ap":1,"target":"self","effect":"aura","cost":1,"ends_turn":false,"range":6,"aim":15,"enemy_aim":-8,"duration":1,"focus":3,"chain":{"consume":[{"tag":"SHIELDED","target":"self","bonus":[{"type":"focus","target":"self","amount":3}]}],"apply":[{"tag":"INSPIRED","target":"all_allies"}]},"effects":[{"type":"tag","target":"all_enemies","tag":"TAUNTED"},{"type":"defense_boost","target":"all_allies","amount":7}],"description":"Spend SHIELDED; gain INSPIRED for your next move."},
     "wayseeker_worldroot": {"name":"Worldroot","rank":7,"ap":1,"target":"tile_area","effect":"blast","cost":1,"ends_turn":true,"capstone":true,"range":6,"damage":[6,8],"cover_damage":8,"focus":3,"chain":{"consume":[{"tag":"EXPOSED","target":"area_enemies","bonus":[{"type":"damage","target":"target","amount":3}]}],"apply":[{"tag":"PINNED","target":"area_enemies"}]},"effects":[{"type":"hold","target":"area_enemies"},{"type":"shield","target":"all_allies","amount":5},{"type":"tag","target":"area_enemies","tag":"PINNED"}],"description":"Exploit EXPOSED foes; apply PINNED across the area."},
     "wayseeker_alpha_bond": {"name":"Alpha Bond","rank":7,"ap":1,"target":"self","effect":"aura","cost":1,"ends_turn":false,"capstone":true,"range":6,"aim":17,"enemy_aim":-9,"duration":1,"focus":3,"chain":{"consume":[{"tag":"READY","target":"self","bonus":[{"type":"focus","target":"self","amount":3}]}],"apply":[{"tag":"ATTUNED","target":"all_allies"}]},"effects":[{"type":"shield","target":"all_allies","amount":7},{"type":"aim_boost","target":"all_allies","amount":5},{"type":"tag","target":"all_allies","tag":"INSPIRED"}],"description":"Spend READY; gain ATTUNED for your next move."},
-    "wayseeker_grand_living_mountain": {"name":"Root Once per mission","rank":8,"ap":1,"target":"tile_area","effect":"blast","cost":1,"ends_turn":true,"capstone":true,"cooldown":1000000000,"range":7,"damage":[8,10],"cover_damage":10,"focus":4,"chain":{"consume":[{"tag":"LIFTED","target":"area_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"STAGGERED","target":"area_enemies"}]},"effects":[{"type":"damage","target":"area_enemies","amount":3},{"type":"hold","target":"all_enemies"},{"type":"shield","target":"all_allies","amount":12},{"type":"tag","target":"all_enemies","tag":"PINNED"}],"once_per_mission":true,"description":"Exploit LIFTED foes; apply STAGGERED across the area.","promotion_name":"Living Mountain · Once per mission"}
+    "wayseeker_grand_living_mountain": {"name":"Root Once per mission","rank":8,"ap":1,"target":"tile_area","effect":"blast","cost":1,"ends_turn":true,"capstone":true,"cooldown":1000000000,"range":7,"damage":[8,10],"cover_damage":10,"focus":4,"chain":{"consume":[{"tag":"LIFTED","target":"area_enemies","bonus":[{"type":"damage","target":"target","amount":4}]}],"apply":[{"tag":"STAGGERED","target":"area_enemies"}]},"effects":[{"type":"damage","target":"area_enemies","amount":3},{"type":"hold","target":"all_enemies"},{"type":"shield","target":"all_allies","amount":12},{"type":"tag","target":"all_enemies","tag":"PINNED"}],"once_per_mission":true,"description":"Exploit LIFTED foes; apply STAGGERED across the area.","promotion_name":"Living Mountain · Once per mission"},
+    "w40_tremor": {
+      "name": "Tremor",
+      "description": "Blast enemies for 3 damage and slow their movement.",
+      "effect": "w40_class_action",
+      "action": "tremor",
+      "target": "tile_area",
+      "range": 5,
+      "ap": 1,
+      "cost": 1,
+      "focus": 1,
+      "cooldown": 2,
+      "ends_turn": false,
+      "damage": 3,
+      "radius": 1,
+      "slow": 2,
+      "details": "Target a tile within 5 tiles. Enemies in the 1-tile blast take 3 damage and lose 2 movement through their next turn.",
+      "chain": {},
+      "chain_name": "wayseeker_w40"
+    },
+    "w40_shelter": {
+      "name": "Shelter",
+      "description": "Shield nearby allies from incoming damage.",
+      "effect": "w40_class_action",
+      "action": "shelter",
+      "target": "tile_area",
+      "range": 4,
+      "ap": 1,
+      "cost": 1,
+      "focus": 1,
+      "cooldown": 2,
+      "ends_turn": false,
+      "shield": 2,
+      "radius": 2,
+      "setup": true,
+      "details": "Place a zone within 4 tiles. Allies in sight of its center and within 2 tiles gain 2 shield once on placement. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "wayseeker_w40"
+    }
   }
 }

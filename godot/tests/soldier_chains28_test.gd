@@ -78,6 +78,7 @@ func run() -> void:
 	_battle_combo("trooper", "suppress", "rapidFire", "PINNED")
 	_battle_combo("scout", "mark", "deadeye", "MARKED")
 	_battle_combo("medic", "medic_toxin_dart", "protocol", "STAGGERED", true)
-	check(FileAccess.get_sha256("res://data/classes/soldier/droid.json") == "a336bddfa1080b5ae3064e8bba964178bc83857d9ecc193642520b58467d4ab8", "Droid modules match W30 description SHA")
+	# W40 adds S2 metadata and starter actions; every W30 module definition is unchanged.
+	check(FileAccess.get_sha256("res://data/classes/soldier/droid.json") == "84d72862a3a2e65f13af9a7b26a4b777dad88daa1dd174ca3fba190ccca8a487", "Droid modules and W40 metadata match description SHA")
 	print("SOLDIER28: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

@@ -123,7 +123,10 @@ func run() -> void:
 		await frames(1)
 		if station == "Arsenal":
 			check(current_scene.scene_file_path.ends_with("squad.tscn"), "reachable station " + station)
-			button_named(current_scene, "DONE").pressed.emit()
+			# Temple inspection always offers Done; deployment retains Back to lineup.
+			var armory = current_scene
+			check(armory.back_button.text == "DONE", "Temple armory offers Done")
+			armory.back_button.pressed.emit()
 			await reach_temple()
 		else:
 			check(current_scene.page == station, "reachable station " + station)

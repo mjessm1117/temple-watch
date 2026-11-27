@@ -99,7 +99,9 @@ func layout_check(view: Vector2i) -> void:
 		var rect: Rect2 = control.get_global_rect()
 		check(rect.position.x * scale >= 12 and rect.end.x * scale <= view.x - 12, "%s aim control inside phone at %s: %s" % [control.name, view, rect])
 	check(not aim.confirm.get_global_rect().intersects(aim.cancel.get_global_rect()) and not aim.panel.get_global_rect().intersects(aim.target_row.get_global_rect()), "aim controls are separate at %s" % view)
-	check(not layout_phone.unit_plate.visible and layout_phone.odds_plate.visible, "portrait readout clears lower aim controls at %s" % view)
+	# W40 keeps actor HP/armor visible while aiming; preserve the original
+	# safety contract by checking its actual separation from confirmation.
+	check(layout_phone.unit_plate.visible and layout_phone.odds_plate.visible and not layout_phone.unit_plate.get_global_rect().intersects(aim.panel.get_global_rect()), "portrait readout clears lower aim controls at %s" % view)
 	layout_game.queue_free(); await process_frame
 
 func capture_after(view: Vector2i) -> void:

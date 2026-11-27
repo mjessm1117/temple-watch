@@ -27,6 +27,11 @@ var cue_flank31: Label
 var cue_reinforcement31: Label
 var chain_hint_turn31 := -1
 var aim_ui
+var layout_touch40 := false
+var rebuilding40 := false
+var last_layout_size40 := Vector2.ZERO
+var last_layout_safe40 := Vector4(-1,-1,-1,-1)
+var backup_picker40
 var combo_overlay: Control
 var move_decision: Dictionary = {}
 var move_tactical27: Dictionary = {}
@@ -215,6 +220,7 @@ func _style_panel(panel: PanelContainer) -> void:
 
 
 func _build_ui() -> void:
+	layout_touch40 = touch_layout40()
 	g.hud = CanvasLayer.new(); g.add_child(g.hud)
 	var root := Control.new(); root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_IGNORE; g.hud.add_child(root)
 	g.overlay = root
@@ -255,7 +261,7 @@ func _build_ui() -> void:
 	var bottom := PanelContainer.new(); bottom.anchor_left = 0.5; bottom.anchor_right = 0.5
 	desktop_bottom = bottom
 	bottom.anchor_top = 1.0; bottom.anchor_bottom = 1.0
-	bottom.offset_left = -350; bottom.offset_right = 350; bottom.offset_top = -124
+	bottom.offset_left = -500; bottom.offset_right = 500; bottom.offset_top = -200
 	root.add_child(bottom); _style_panel(bottom)
 	var bottom_box := VBoxContainer.new(); bottom.add_child(bottom_box)
 	var info_row := HBoxContainer.new(); bottom_box.add_child(info_row)
@@ -273,12 +279,12 @@ func _build_ui() -> void:
 	if g.mission.modern: keys.erase("free"); keys.interact = "5"
 	for mode in keys:
 		var b = preload("res://scripts/hud_ability_button.gd").new(); b.custom_minimum_size = Vector2(108, 58); b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(func() -> void: g._choose_action(mode))
+		b.pressed.connect(func() -> void: targeting.choose_action40(g, mode))
 		row.add_child(b); g.action_buttons[mode] = b
 	for mode in g.mission.abilities:
 		if mode in keys or mode == "move": continue
 		var b = preload("res://scripts/hud_ability_button.gd").new(); b.custom_minimum_size = Vector2(108, 58); b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(func() -> void: g._choose_action(mode))
+		b.pressed.connect(func() -> void: targeting.choose_action40(g, mode))
 		row.add_child(b)
 		g.action_buttons[mode] = b
 	var command_row := HBoxContainer.new(); bottom_box.add_child(command_row)
@@ -325,11 +331,11 @@ func _build_ui() -> void:
 	result_box.add_child(_button("Restart mission", func() -> void: g.get_tree().reload_current_scene()))
 	result_box.add_child(_button("Main menu", func() -> void: g.get_node("/root/CampaignFlow").go("menu")))
 	night = preload("res://scripts/hud_night1.gd").new(); night.g = g; root.add_child(night); night.setup(left_box, right_box)
-	if not Phone.narrow(Phone.window_size()): night.vitals_pips.custom_minimum_size.x = 150
+	if not layout_touch40: night.vitals_pips.custom_minimum_size.x = 150
 	if g.has_signal("battle_event") and not g.is_connected("battle_event", _on_battle_event): g.connect("battle_event", _on_battle_event)
 	aim_ui = preload("res://scripts/battle12_aim.gd").new()
-	aim_ui.setup(g, root, Phone.narrow(Phone.window_size()))
-	if Phone.narrow(Phone.window_size()):
+	aim_ui.setup(g, root, layout_touch40)
+	if layout_touch40:
 		phone = preload("res://scripts/hud_phone.gd").new()
 		phone.setup(g, night, root, top, left, right, bottom, row)
 		# Phone HUD uses a static portrait, so the hidden 3D portrait need not render.
@@ -340,6 +346,19 @@ func _build_ui() -> void:
 	combo_overlay = preload("res://scripts/hud18_tags.gd").new()
 	root.add_child(combo_overlay)
 	combo_overlay.setup(g)
+	backup_picker40 = preload("res://scripts/w40_backup_picker.gd").new()
+	root.add_child(backup_picker40)
+	backup_picker40.setup(g, phone.overlay if phone != null else root)
+	if phone != null: phone.layout_objective40()
+	else: backup_picker40.badge.position = Vector2(8, 4)
+
+	var monitor := Timer.new(); monitor.name = "HudMonitor40"; monitor.wait_time = 0.25
+	monitor.timeout.connect(_monitor40); root.add_child(monitor); monitor.start()
+	var frame = g.get_node_or_null("/root/W40Frame")
+	if frame != null and frame.has_signal("viewport_changed") and not frame.is_connected("viewport_changed", _frame_changed40): frame.connect("viewport_changed", _frame_changed40)
+	if not root.resized.is_connected(_resize40): root.resized.connect(_resize40)
+	if not g.tree_exiting.is_connected(_exit40): g.tree_exiting.connect(_exit40)
+
 
 func _on_battle_event(kind: String, _actor_id: String, _target_id: String, context: Dictionary) -> void:
 	if kind not in ["reveal", "villain_reveal"] or night == null: return
@@ -375,7 +394,7 @@ func _refresh() -> void:
 		g.objective_label.text = "T%d · %s · %d left" % [g.mission.turn, brief, int(objective.turns_left)] if int(objective.turns_left) >= 0 else "T%d · %s" % [g.mission.turn, brief]
 	else:
 		g.objective_label.text = "TURN %d · %s%s · %s" % [g.mission.turn,objective.label,clock_note,str(objective.phase).to_upper()]
-	g.selected_label.text = "%s\n%s%s\nHP %d/%d\nAP %s\nFOCUS %d  •  MEDPACS %d%s" % [u.get("name", ""), u.get("class_name", ""), "  WOUNDED" if bool(u.get("wounded", false)) else "", int(u.get("hp",0)), int(u.get("max_hp",0)), ap_pips(u), int(u.get("focus_left", 0)), int(u.get("medpacs", 0)), "\nHUNKERED  +30 DEF" if bool(u.get("hunkered", false)) else ""]
+	g.selected_label.text = "%s\n%s%s\nHP %d/%d\nARMOR %d\nAP %s\nFOCUS %d  •  MEDPACS %d%s" % [u.get("name", ""), u.get("class_name", ""), "  WOUNDED" if bool(u.get("wounded", false)) else "", int(u.get("hp",0)), int(u.get("max_hp",0)), int(u.get("armor",0)), ap_pips(u), int(u.get("focus_left", 0)), int(u.get("medpacs", 0)), "\nHUNKERED  +30 DEF" if bool(u.get("hunkered", false)) else ""]
 	if u.has("ammo"): g.selected_label.text += "\nAMMO %d/%d" % [int(u.ammo), int(u.clip)]
 	# --- wave10 story ---
 	var flow = g.get_node_or_null("/root/CampaignFlow")
@@ -400,10 +419,16 @@ func _refresh() -> void:
 		var core: bool = mode in ["move", "shoot", "strike", "push", "free", "overwatch", "hunker"]
 		button.visible = mode == "move" or mode in u.get("kit", []) or mode in extras
 		if mode == "free": button.visible = not g.mission.modern
-		if not button.visible: continue
+		if mode == "backup" and g.has_method("w40_backup_state"): button.visible = false
+		button.set_meta("battle13_available", button.visible)
+		button.set_meta("battle12_available", button.visible)
+		if not button.visible:
+			button.disabled = true
+			continue
 		var def: Dictionary = g.mission.abilities[mode]
 		var reason: String = "" if mode == "move" else g.mission.ability_reason(g.selected_id, mode)
 		if mode == "move" and int(u.get("ap", 0)) <= 0: reason = "Need AP"
+		if mode == "backup" and not g.has_method("w40_backup_state"): reason = "Backup service unavailable"
 		var key := str(["move", "shoot", "strike", "push", "free", "overwatch", "hunker"].find(mode) + 1) if core else ("F%d" % (extras.find(mode) + 1) if extras.find(mode) < 12 else "")
 		if mode == "interact": key = "5"
 		var ap := "all" if str(def.get("ap")) == "remaining" else str(int(def.get("ap", 1)))
@@ -413,7 +438,8 @@ func _refresh() -> void:
 		var turns := maxi(0, int(cd.get(mode, 0)) - g.mission.turn)
 		button.call("configure", mode, str(def.get("name", mode.capitalize())), key, ap, turns, reason, g.action == mode)
 		button.call("set_chain", def, g.mission.unit_by_id(g.target_id))
-		button.set_meta("battle13_available", button.visible and not button.disabled)
+		button.set_meta("w34a_charges", int(u.get(charges, 0)) if charges != "" else -1)
+		button.set_meta("battle13_available", button.visible)
 		if charges != "": button.tooltip_text += detail
 	g.result_panel.visible = g.mission.result != ""
 	var cine_button: Button = g.overlay.find_child("CineButton", true, false)
@@ -429,13 +455,14 @@ func _refresh() -> void:
 		g.log_label.visible = false
 	if phone != null: phone.refresh(true)
 	if bar != null: bar.refresh()
+	if backup_picker40 != null: backup_picker40.refresh()
 	_pulse_chain_hint31(u)
 	if aim_ui != null: aim_ui.refresh()
 	_sync_aim_confirm31()
 	if phone != null: night.chips.visible = false
 	if phone == null:
 		var aiming: bool = aim_ui != null and aim_ui.panel.visible
-		left_panel.visible = not aiming
+		left_panel.visible = true
 		right_panel.visible = not aiming and g.action != "move"
 
 func _refresh_cues31() -> void:
@@ -479,13 +506,8 @@ func _pulse_chain_hint31(actor: Dictionary) -> void:
 			if bar != null and bar.copies.has(mode):
 				button = bar.copies[mode]
 				if not button.visible:
-					var displaced: Button = null
-					for candidate in bar.copies.values():
-						if candidate.visible: displaced = candidate
-					if displaced != null: displaced.visible = false
-					button.call("configure", mode, source.display_name, "", source.cost, source.cooldown, "", g.action == mode)
+					bar.refresh(str(mode))
 					button.call("set_chain", def, target)
-					button.visible = true
 					exposed = true
 			elif phone != null and not source.visible:
 				var displaced: Button = null
@@ -545,7 +567,7 @@ func _show_shot() -> void:
 		if g.action in ["rewardSafe","rewardRisky"] and g.preview_tile.x >= 0:
 			var options: Dictionary = preload("res://scripts/mission_hack.gd").options(g.mission,actor,g.preview_tile)
 			if not options.is_empty(): lines.append("Safe %d%% · reveal / Intel or stun\nRisky %d%% · stun / control; failure alerts enemies" % [options.safe,options.risky])
-		lines.append("Tap again to confirm." if preload("res://scripts/phone_layout.gd").touch_device() else "Click again or Enter to confirm.")
+		lines.append("Choose a legal tile, then CONFIRM. CANCEL is free.")
 		g.shot_label.text = "\n".join(lines)
 		return
 	var target: Dictionary = {}
@@ -560,7 +582,8 @@ func _show_shot() -> void:
 		for option in InputControls.valid_targets(g.mission, actor, "push"):
 			if int(option.id) == int(target.id): legal = true
 		g.hit_big_label.text = "PUSH" if legal else "NO PUSH"
-		g.shot_label.text = "%s  HP %d\n%s\nNo hit or crit roll.\nCosts %d AP and %d Focus." % [target.name, int(target.hp), "Guaranteed knockback if confirmed." if legal else "Move into range with clear line of sight.", int(g.mission.abilities.push.ap), int(g.mission.abilities.push.focus)]
+		g.shot_label.text = "%s  HP %d\n%s\nNo hit or crit roll.\nCosts %d AP and %d Focus." % [target.name, int(target.hp), "Guaranteed knockback if confirmed." if legal else "Move into range with clear line of sight.", Ability.cost(g.mission.abilities.push, actor), int(g.mission.abilities.push.focus)]
+		if bool(g.mission.abilities.push.get("ends_turn", false)): g.shot_label.text += " Ends unit turn."
 		return
 	var info: Dictionary = targeting.shot_breakdown(g.mission, actor, target, g.action == "strike", int(actor.get("leap_aim", 0)) if g.action == "strike" else 0)
 	g.hit_big_label.text = "%d%% HIT" % int(info.hit)
@@ -569,9 +592,120 @@ func _show_shot() -> void:
 	var damage := Shot.damage_preview(actor, target)
 	g.hit_big_label.text = "%d%% HIT" % int(info.hit) if bool(info.los) and bool(info.range_ok) else "BLOCKED" if not bool(info.los) else "OUT OF RANGE"
 	g.shot_label.text = "%s  HP %d%s\nCRIT %d%%  ·  GRAZE %d%%\nDMG %d–%d  ·  ARMOR %d\nCRIT %d–%d  ·  GRAZE %d–%d\nSHRED %d on hit\n%s\n%s" % [target.name, int(target.hp), "  ·  FLANKED" if bool(info.flanked) else "", int(info.crit), int(info.graze), damage.normal[0], damage.normal[1], damage.armor, damage.critical[0], damage.critical[1], damage.graze[0], damage.graze[1], damage.shred, breakdown, "LOS CLEAR" if bool(info.los) else "LOS BLOCKED — red trace"]
-	if actor.has("ammo"): g.shot_label.text += "\nAMMO %d/%d · 2 AP" % [int(actor.ammo), int(actor.clip)]
+	if actor.has("ammo"): g.shot_label.text += "\nAMMO %d/%d" % [int(actor.ammo), int(actor.clip)]
+	if g.action in ["shoot", "strike"]: g.shot_label.text += "\n" + targeting.preview_cost40(g)
 	targeting.trace(actor, target)
 
 func _sync_aim_confirm31() -> void:
 	if phone != null and aim_ui != null and aim_ui.panel.visible and g.get_viewport().get_visible_rect().size.y > g.get_viewport().get_visible_rect().size.x and g.action in ["shoot", "strike"]:
 		aim_ui.confirm.text = "CONFIRM %s" % ("FIRE" if g.action == "shoot" else "STRIKE")
+
+static func touch_layout40() -> bool:
+	return Phone.touch_device() or Phone.narrow(Phone.window_size())
+
+func _frame_changed40(_size: Vector2, _safe: Rect2, _touch: bool) -> void:
+	_resize40()
+
+func _resize40() -> void:
+	if rebuilding40: return
+	# Existing phone controls adapt to orientation. Crossing the desktop boundary
+	# rebuilds only presentation; mission, selection and preview stay untouched.
+	if layout_touch40 != touch_layout40():
+		rebuilding40 = true
+		_rebuild40.call_deferred()
+	elif phone != null:
+		var size: Vector2 = g.overlay.size
+		var safe := Phone.safe_margins(size)
+		if size != last_layout_size40 or safe != last_layout_safe40:
+			last_layout_size40 = size; last_layout_safe40 = safe
+			phone._relayout.call_deferred()
+
+func _rebuild40() -> void:
+	if not is_instance_valid(g): return
+	if phone != null and g.overlay.resized.is_connected(phone._relayout): g.overlay.resized.disconnect(phone._relayout)
+	if phone != null and g.is_connected("input_busy_changed24", phone.feedback._busy_changed): g.disconnect("input_busy_changed24", phone.feedback._busy_changed)
+	if aim_ui != null and is_instance_valid(aim_ui.lighting):
+		aim_ui.lighting.reset(); g.remove_child(aim_ui.lighting); aim_ui.lighting.queue_free()
+	# World route helpers keep a presentation pointer outside the HUD subtree.
+	for node in g.highlights.get_children():
+		if node.get("objective_cue36") != null: node.objective_cue36 = null
+	var old_hud = g.hud
+	old_hud.hide(); g.remove_child(old_hud); old_hud.queue_free()
+	if is_instance_valid(g.portrait_viewport): g.portrait_viewport.queue_free()
+	g.portrait_model = null; g.portrait_kind = ""
+	phone = null; bar = null; night = null; aim_ui = null; preview_card26 = null; preview_text26 = null
+	g.action_buttons.clear()
+	_build_ui()
+	rebuilding40 = false
+	_refresh()
+
+func _monitor40() -> void:
+	_resize40()
+	if phone != null:
+		if phone.has_method("refresh_status40"): phone.refresh_status40()
+		if backup_picker40 != null: backup_picker40.refresh()
+	elif is_instance_valid(night): night.refresh()
+	_publish40()
+
+static func rect40(box: Rect2) -> Array:
+	return [box.position.x, box.position.y, box.size.x, box.size.y]
+
+func _publish40() -> void:
+	if not OS.has_feature("web") or not is_instance_valid(g.overlay) or not g.is_inside_tree(): return
+	var controls: Array = []
+	for node in g.overlay.find_children("*", "Button", true, false):
+		if not node.is_visible_in_tree(): continue
+		var clipped := false
+		var parent = node.get_parent()
+		while parent != null and parent != g.overlay:
+			if parent is ScrollContainer and not parent.get_global_rect().encloses(node.get_global_rect()): clipped = true
+			parent = parent.get_parent()
+		controls.append({"name": str(node.name), "text": node.text, "ability": str(node.get("ability_id") if node.get("ability_id") != null else node.get_meta("ability_id", "")), "enabled": not node.disabled, "rect": rect40(node.get_global_rect()), "reason": node.tooltip_text, "clipped": clipped})
+	var decision := {"observed": false, "visible": false, "ready": false, "contract": "unobserved"}
+	if g.has_meta("w40_turn_decision"):
+		var prompt = g.get_meta("w40_turn_decision")
+		if is_instance_valid(prompt): decision = prompt.snapshot40()
+	var units: Array = []
+	for member in g.mission.units:
+		var item := {}
+		for key in ["id", "name", "side", "hp", "max_hp", "armor", "ap", "ammo", "clip", "kit", "medpacs", "grenades", "x", "y", "cooldowns"]: item[key] = member.get(key)
+		var world := Vector3(float(member.get("x",0)),0.8,float(member.get("y",0)))
+		var screen: Vector2 = g.camera.unproject_position(world)
+		item["screen"] = [screen.x,screen.y]
+		units.append(item)
+	var move_tiles: Array = []
+	var actor: Dictionary = g.mission.unit_by_id(g.selected_id)
+	if not actor.is_empty() and g.action == "move":
+		var reachable: Dictionary = g.mission.reach_tiles(actor, mini(2,int(actor.get("ap",0))))
+		for tile in reachable.get("costs",{}):
+			var screen: Vector2 = g.camera.unproject_position(Vector3(tile.x,Shot.elevation(g.mission,tile)*0.7,tile.y))
+			move_tiles.append({"tile":[tile.x,tile.y],"screen":[screen.x,screen.y],"cost": reachable.get("costs",{}).get(tile,0),"ap": (1 if int(reachable.get("costs",{}).get(tile,0)) <= int(actor.get("mob",0)) else 2)})
+	var markers: Array = []
+	for marker in g.get_meta("w40_marker_geometry", []):
+		markers.append({"id":marker.id,"visible":marker.visible,"rect":rect40(marker.rect),"map":rect40(marker.map),"cssSize":[marker.css_size.x,marker.css_size.y]})
+	var data := {"stale":false,"activeScene":"battle","observedAtMs":Time.get_ticks_msec(),"zoom":g.zoom,"yaw":g.yaw,"markers":markers,"actionScroll": phone.ability_scroll.scroll_vertical if phone != null else 0, "moveTiles":move_tiles,"root": [g.overlay.size.x,g.overlay.size.y], "controls": controls, "mapRect": rect40(hud_safe_rect28()), "unit": g.mission.unit_by_id(g.selected_id), "units": units, "selected": g.selected_id, "target": g.target_id, "previewTile": [g.preview_tile.x,g.preview_tile.y], "action": g.action, "turn": g.mission.turn, "phase": g.mission.phase, "turnDecision": decision, "backup": backup_picker40.state() if backup_picker40 != null else {"reason":"BACKUP API unavailable"}, "cameraDragSerial": g.camera_drag_serial24, "inputBusy": g.is_input_busy24(), "phone": phone != null, "statusRect": rect40(phone.unit_plate.get_global_rect()) if phone != null else rect40(left_panel.get_global_rect()), "statusVisible": phone.unit_plate.is_visible_in_tree() if phone != null else left_panel.is_visible_in_tree(), "objectiveDetail": str(night.objective_cue(g.mission).detail), "status": phone.unit_card_readout.text if phone != null else g.selected_label.text, "endConfirm": phone.end_confirm if phone != null else g.end_turn_armed}
+	JavaScriptBridge.eval("window.w40HudProof = " + JSON.stringify(data) + "; window.w40HudProof.publishedAt = Date.now();")
+
+func hud_safe_rect28() -> Rect2:
+	# CAMERA integration hook: global viewport coordinates on both layouts.
+	# Desktop actions wrap with the selected kit; measure their actual bounds.
+	if phone != null: return phone.hud_safe_rect28()
+	if not is_instance_valid(g.overlay): return Rect2()
+	var base: Rect2 = g.overlay.get_global_rect().grow(-8)
+	var controls: Array = [left_panel, right_panel, desktop_bottom, preview_card26, g.result_panel, cue_row31, g.phase_banner]
+	if is_instance_valid(g.title_label): controls.append(g.title_label.get_parent().get_parent())
+	if bar != null: controls.append_array([bar.row, bar.popup])
+	if aim_ui != null: controls.append_array([aim_ui.panel, aim_ui.target_row])
+	if is_instance_valid(night): controls.append_array([night.phase_plate, night.activity_plate, night.pause_back])
+	if g.has_meta("w40_turn_decision"): controls.append(g.get_meta("w40_turn_decision"))
+	if is_instance_valid(backup_picker40): controls.append_array([backup_picker40.panel, backup_picker40.badge])
+	var blocked: Array[Rect2] = []
+	for control in controls:
+		if is_instance_valid(control) and control is Control and control.is_visible_in_tree(): blocked.append(control.get_global_rect())
+	return preload("res://scripts/hud_phone.gd").clear_board_rect40(base, blocked)
+
+func _exit40() -> void:
+	var frame = g.get_node_or_null("/root/W40Frame")
+	if frame != null and frame.is_connected("viewport_changed", _frame_changed40): frame.disconnect("viewport_changed", _frame_changed40)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("if (window.w40HudProof) { window.w40HudProof.stale = true; window.w40HudProof.activeScene = 'battle-exited'; window.w40HudProof.turnDecision = {observed:false, visible:false, ready:false, contract:'unobserved: battle exited'}; }")

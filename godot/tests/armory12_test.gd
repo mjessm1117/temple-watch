@@ -33,6 +33,17 @@ func roster_inside(screen: Control, label: String) -> void:
 	for card in screen.cards.values():
 		check(screen.card_scroll.get_global_rect().encloses(card.get_global_rect()), "%s roster card %s stays visible" % [label, card.name])
 
+func roster_reachable(screen: Control) -> void:
+	# The focused phone inspector uses a horizontal carousel, not a full-width roster.
+	for card in screen.cards.values():
+		var button: Button = card.get_child(0).get_child(0)
+		screen.card_scroll.ensure_control_visible(button)
+		for i in 2: await process_frame
+		check(screen.card_scroll.get_global_rect().grow(1).encloses(button.get_global_rect()), "phone roster target %s scrolls fully into view" % card.name)
+		check(button.size.x >= 44 and button.size.y >= 44, "phone roster target %s remains tappable" % card.name)
+	screen.card_scroll.scroll_horizontal = 0
+	await process_frame
+
 func run() -> void:
 	root.size = Vector2i(1366, 768)
 	var flow = root.get_node("CampaignFlow")
@@ -75,21 +86,24 @@ func run() -> void:
 	check(screen.change_gear("armor", "", "none") and screen.arsenal.active_slot == "armor", "equipping keeps the chosen slot open")
 	var troop_id := str(screen.selected[2])
 	var troop = flow.campaign.soldier(troop_id)
-	troop.rank = 2; troop.picks = []
+	troop.rank = 2; troop.s2_nodes = []
 	screen.inspect(2); screen.arsenal._show_skills()
 	check(screen.stage.actors[2].visible and absf(screen.stage.actors[2].position.x) < 0.01 and not screen.stage.actors[0].visible, "selection moves the center actor")
 	check(screen.arsenal.picker.get_node_or_null("SkillTree") != null, "rank choices appear as a skill tree")
-	var options: Array = Progression.tree_options(troop, Progression.pending_rank(troop))
-	check(not options.is_empty(), "trooper has a pending promotion choice")
-	screen.arsenal._choose_skill(str(options[0]))
-	check(troop.picks.has(options[0]), "one tap selects and saves a real skill")
-	check(Progression.pending_rank(troop) != 1, "selected rank is no longer pending")
+	check(Progression.training_points(troop) == 1, "rank 2 trooper has an optional training point")
+	var tree = screen.arsenal.picker.get_node_or_null("SkillTree")
+	if tree != null:
+		tree.cards.setup_1.pressed.emit()
+		check(troop.s2_nodes.is_empty() and not tree.confirm.disabled, "preview enables confirmation without spending a point")
+		tree.confirm.pressed.emit()
+	check(troop.s2_nodes.has("setup_1") and Progression.training_points(troop) == 0, "confirm saves the S2 upgrade and spends one point")
+	check(Progression.pending_rank(troop) == 0, "S2 training never creates a blocking promotion choice")
 	root.size = Vector2i(844, 390)
 	await process_frame
 	screen.inspect(0)
 	await process_frame
 	slots_inside(screen, "phone")
-	roster_inside(screen, "phone")
+	await roster_reachable(screen)
 	screen.arsenal._select_slot("weapon")
 	await process_frame
 	var phone_upgrade: Dictionary = screen.arsenal.offers.filter(func(o): return o.action == "base_mark")[0]
@@ -99,7 +113,8 @@ func run() -> void:
 	await process_frame
 	deltas_inside(screen, "phone")
 	check(screen.stage.actors[0].visible and absf(screen.stage.actors[0].position.x) < 0.01 and not screen.stage.actors[1].visible, "phone selection centers selected actor")
-	check(screen.stage_container.visible and screen.stage_container.size.y >= 200, "phone keeps actor visible")
+	check(screen.stage_container.visible and screen.stage_container.size.y >= 160, "phone keeps a readable actor preview beside the inspector")
+	check(not screen.stage_container.get_global_rect().intersects(screen.drawer.get_global_rect()), "phone actor preview does not overlap gear controls")
 	check(screen.drawer.get_global_rect().end.x <= screen.size.x and screen.drawer.get_global_rect().end.y <= screen.size.y, "phone picker fits screen")
 	check(screen.card_scroll.visible and screen.card_scroll.get_global_rect().end.y <= screen.size.y, "phone squad cards fit screen")
 	check(screen.arsenal.slot_row.get_child(0).custom_minimum_size.y >= 44, "phone gear targets are at least 44 px")

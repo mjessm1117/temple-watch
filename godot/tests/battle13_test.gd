@@ -67,6 +67,7 @@ func exercise(size: Vector2i) -> void:
 	await process_frame
 	game.demo_mode = true
 	if size.x < 1000:
+		check(game.hud_controls.bar == null and game.overlay.find_child("MoreActions", true, false) == null, "phone does not instantiate the desktop More button")
 		var initial: Dictionary = game.mission.unit_by_id(game.selected_id)
 		check_phone_tactical(game, initial, "start")
 		var available_at_start := 0
@@ -101,6 +102,24 @@ func exercise(size: Vector2i) -> void:
 	var options: Array[Dictionary] = InputControls.valid_targets(game.mission, actor, "shoot")
 	check(not options.is_empty(), "visible target exists at %s" % size)
 	if options.is_empty(): game.queue_free(); return
+	if size.x >= 1000:
+		var bar = game.hud_controls.bar
+		var ally: Dictionary = game.mission.living("player").filter(func(unit: Dictionary) -> bool: return unit.id != actor.id)[0]
+		var saved_ally := ally.duplicate()
+		ally.merge({"hp":0,"status":"down","x":actor.x + 1,"y":actor.y}, true)
+		game._refresh()
+		check(bar.more.is_visible_in_tree(), "desktop shared utility is reachable through More")
+		bar.more.pressed.emit()
+		await process_frame
+		var utility := bar.list.get_node_or_null("MoreAbility_revive") as Button
+		check(bar.popup.is_visible_in_tree() and utility != null and utility.is_visible_in_tree() and not utility.disabled, "desktop More opens the shared revive action")
+		if utility != null and not utility.disabled:
+			var ap: int = actor.ap
+			utility.pressed.emit()
+			check(game.action == "revive" and game.target_id == ally.id and actor.ap == ap, "desktop More opens a free revive preview for a downed ally")
+		ally.merge(saved_ally, true)
+		game._cancel_order()
+		bar.more.pressed.emit()
 	game.action = "shoot"
 	game.target_id = int(options[0].id)
 	game._frame_target()
@@ -147,13 +166,10 @@ func exercise(size: Vector2i) -> void:
 		check(viewport.encloses(phone.unit_card.get_global_rect()), "phone unit card fits")
 		check(phone.unit_card.text.contains(str(actor.name)), "phone unit name is complete")
 	else:
-		check(not game.hud_controls.left_panel.visible and not game.hud_controls.right_panel.visible, "tall panels fold away during aim")
+		check(game.hud_controls.left_panel.is_visible_in_tree() and game.selected_label.text.contains("HP") and game.selected_label.text.contains("ARMOR"), "desktop status keeps HP and armor during aim")
+		check(not game.hud_controls.right_panel.is_visible_in_tree(), "desktop detail panel folds during aim")
 		var bar = game.hud_controls.bar
-		var count := 0
-		for button in bar.copies.values():
-			if button.visible: count += 1; check(viewport.encloses(button.get_global_rect()), "action button fits")
-		check(count <= 5 and bar.more.visible, "desktop shows at most five actions plus More")
-		check(viewport.encloses(bar.more.get_global_rect()), "desktop More fits")
+		check(not bar.row.is_visible_in_tree() and not bar.popup.is_visible_in_tree(), "desktop action bar and More sheet fold during aim")
 		var end_turn: Button = null
 		for node in game.overlay.find_children("*", "Button", true, false):
 			if node.text == "END TURN": end_turn = node; break
@@ -162,6 +178,20 @@ func exercise(size: Vector2i) -> void:
 	check(not game.scene_view.sun.shadow_enabled, "Low keeps dynamic shadows disabled")
 	game._cancel_order()
 	check(not game.cam.preview_active and not game.cinematic and not aim.panel.visible, "cancel restores tactical view")
+	if size.x >= 1000:
+		var bar = game.hud_controls.bar
+		check(bar.more.is_visible_in_tree() and viewport.encloses(bar.more.get_global_rect()), "desktop More fits after aim")
+		var inline := 0
+		for mode in bar.copies:
+			if not bool(game.action_buttons[mode].get_meta("battle13_available", false)): continue
+			var button: Button = bar.copies[mode]
+			var overflow := bar.list.get_node_or_null("MoreAbility_" + mode) as Button
+			if button.is_visible_in_tree():
+				inline += 1
+				check(overflow == null and viewport.encloses(button.get_global_rect()), "desktop action appears only in the toolbar: " + mode)
+			else:
+				check(overflow != null and overflow.disabled == game.action_buttons[mode].disabled and overflow.tooltip_text == game.action_buttons[mode].tooltip_text, "desktop overflow preserves the action and its reason: " + mode)
+		check(inline == 5, "desktop toolbar shows five actions plus More")
 	game.action = "shoot"
 	game.target_id = int(target.id)
 	game._frame_target(); game._refresh()

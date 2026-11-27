@@ -2,6 +2,7 @@ extends SceneTree
 const Classes = preload("res://scripts/class_registry.gd")
 const Progression = preload("res://scripts/campaign/progression.gd")
 const Campaign = preload("res://scripts/campaign/state.gd")
+const Gear = preload("res://scripts/campaign/gear.gd")
 const Roster = preload("res://scripts/campaign/strat_roster.gd")
 const Mentor = preload("res://scripts/campaign/mentor17.gd")
 const Chains = preload("res://scripts/ability_chains.gd")
@@ -111,14 +112,20 @@ func run() -> void:
 	check(Roster.hire(game, "new-jedi"), "barracks hires Jedi")
 	var hired: Dictionary = game.state.roster.back()
 	check(hired.title == "Padawan" and hired.rank == 1 and hired.classes == ["guardian"], "Jedi joins as Padawan")
-	var pending: Dictionary = game.select_mission(0)
+	var pending: Dictionary = game.select_mission(0, ["u3", str(hired.id)])
 	var battle: RefCounted = BattleBridge.create(game, 7) if not pending.is_empty() else null
 	var recruit_battle: Dictionary = {}
+	var troop_battle: Dictionary = {}
 	if battle != null:
 		for member in battle.living("player"):
 			if str(member.get("rid", "")) == str(hired.id): recruit_battle = member
-	var class_kit: Array = recruit_battle.get("kit", []).filter(func(id): return id not in ["interact", "rewardSafe", "rewardRisky"])
-	check(class_kit == ["strike", "guard"] and int(recruit_battle.get("focus", 0)) <= 2, "new Padawan deploys with small starting kit")
+			if str(member.get("rid", "")) == "u3": troop_battle = member
+	var class_kit: Array = recruit_battle.get("kit", []).filter(func(id): return id not in ["interact", "rewardSafe", "rewardRisky", "backup"])
+	check(class_kit == ["strike", "guard", "w40_protect", "w40_force_push"], "new Padawan deploys with both Guardian starters")
+	var max_focus := int(Gear.battle_stats(game, str(hired.id)).maxF)
+	check(int(recruit_battle.get("focus", -1)) == max_focus and int(recruit_battle.get("focus_left", -1)) == max_focus, "new Padawan deploys with full Focus")
+	var troop_kit: Array = troop_battle.get("kit", [])
+	check("medpac" in troop_kit and "grenade" in troop_kit and int(troop_battle.get("medpacs", 0)) > 0 and int(troop_battle.get("grenades", 0)) > 0, "trooper deploys with usable basic medkit and frag")
 	hired.xp = 80
 	check(Progression.promote(hired, game.state.roster) and hired.title == "Knight" and hired.rank == 3, "Padawan promotes to Knight")
 	check(Classes.cross_train(hired, "Consular"), "promoted Knight cross-trains")

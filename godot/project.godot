@@ -9,6 +9,7 @@ config/features=PackedStringArray("4.4", "Forward Plus")
 [autoload]
 Graphics="*res://scripts/graphics_settings.gd"
 CampaignFlow="*res://scripts/campaign_bridge.gd"
+W40Frame="*res://scripts/w40_frame.gd"
 
 [editor_plugins]
 enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg", "res://addons/gdUnit4/plugin.cfg")

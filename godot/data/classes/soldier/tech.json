@@ -4,7 +4,8 @@
   "name": "Tech",
   "side": "soldier",
   "role": "Engineer",
-  "signature": "tech_probe_droid",
+  "signature": "w40_ion_pulse",
+  "legacy_signature": "tech_probe_droid",
   "branches": [
     "Slicer",
     "Engineer"
@@ -16,10 +17,37 @@
     "tech_emp_burst",
     "tech_remote_shield"
   ],
+  "legacy_kit": [
+    "tech_probe_droid",
+    "tech_emp_burst",
+    "tech_remote_shield"
+  ],
   "passives": [],
   "bonus_kit": [],
+  "legacy_bonus_kit": [],
   "bonus_passives": [],
   "tree": {
+    "columns": {
+      "setup": [
+        "setup_1",
+        "setup_2",
+        "setup_3"
+      ],
+      "finish": [
+        "finish_1",
+        "finish_2",
+        "finish_3"
+      ],
+      "rescue": [
+        "rescue_1",
+        "rescue_2",
+        "rescue_3"
+      ]
+    },
+    "mastery": "partner_mastery",
+    "capstones": []
+  },
+  "legacy_tree": {
     "trunk": {
       "1": [
         "tech_probe_droid"
@@ -64,6 +92,10 @@
       }
     }
   },
+  "starter_kit": [
+    "w40_ion_pulse",
+    "w40_shield_drone"
+  ],
   "abilities": {
     "tech_probe_droid": {
       "name": "Probe Droid",
@@ -665,6 +697,43 @@
       "charges": "soldier_capstone",
       "once_per_mission": true,
       "capstone_template": "tech"
+    },
+    "w40_ion_pulse": {
+      "name": "Ion Pulse",
+      "description": "Disrupt enemies with an ion burst.",
+      "effect": "w40_class_action",
+      "action": "ion_pulse",
+      "target": "enemy",
+      "range": 6,
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 2,
+      "ends_turn": false,
+      "attack": "guaranteed",
+      "damage": 1,
+      "droid_damage": 3,
+      "setup": true,
+      "details": "Hit a visible enemy within 6 tiles and cancel its overwatch. Deals 3 guaranteed damage to droids or 1 to others before armor.",
+      "chain": {},
+      "chain_name": "tech_w40"
+    },
+    "w40_shield_drone": {
+      "name": "Shield Drone",
+      "description": "Send a drone to shield an ally.",
+      "effect": "w40_class_action",
+      "action": "shield_drone",
+      "target": "ally_other",
+      "range": 5,
+      "ap": 1,
+      "cost": 1,
+      "focus": 0,
+      "cooldown": 2,
+      "ends_turn": false,
+      "shield": 3,
+      "details": "Give a visible ally within 5 tiles 3 shield. Shield lasts through the next enemy turn and refreshes to the greater amount.",
+      "chain": {},
+      "chain_name": "tech_w40"
     }
   },
   "base_stats": {

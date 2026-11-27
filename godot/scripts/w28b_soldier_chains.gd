@@ -3,7 +3,7 @@ extends RefCounted
 const CLASSES = ["trooper", "scout", "medic"]
 
 static func ranked_ids(row: Dictionary) -> Array:
-	var tree: Dictionary = row.get("tree", {})
+	var tree: Dictionary = row.get("legacy_tree", row.get("tree", {}))
 	var out: Array = []
 	for rank in ["1", "2"]:
 		out.append_array(tree.get("trunk", {}).get(rank, []))

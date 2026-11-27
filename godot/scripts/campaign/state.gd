@@ -17,6 +17,7 @@ const Contracts25 = preload("res://scripts/w25_economy_contracts.gd")
 # --- wave10 gear ---
 const ResearchQueue = preload("res://scripts/campaign/research_queue.gd")
 const Roster = preload("res://scripts/campaign/strat_roster.gd")
+const BasicGear = preload("res://scripts/campaign/w40_basic_gear.gd")
 const Ops = preload("res://scripts/campaign/strat_ops.gd")
 const Identity = preload("res://scripts/campaign/strat_identity.gd")
 const Council = preload("res://scripts/campaign/strat_council.gd")
@@ -73,6 +74,7 @@ func new_campaign(difficulty: String = "normal") -> void:
 		r.gear = {"w": 0 if jedi else 1, "armor": "robes" if jedi else "light",
 			"mods": [], "amods": [], "smods": [], "saber": 1 if jedi else 0,
 			"trait": "", "util": "none", "form": "shiiCho", "mk": {"w": 1, "a": 1, "s": 1}}
+		BasicGear.ensure(r)
 		r.pick = Progression.pending_rank(r)
 		state.roster.append(r)
 	story = Story.new(state)
@@ -125,8 +127,14 @@ func _migrate() -> void:
 		for key in ["mods", "amods", "smods"]:
 			if not r.gear.has(key): r.gear[key] = []
 		if not r.gear.has("mk"): r.gear.mk = {}
+		BasicGear.ensure(r)
 		if not r.has("assign"): r.assign = ""
 		if not r.has("stress"): r.stress = 0
+		# Older completed retrains recorded the reopened rank-one choice only in pick.
+		if r.picks.is_empty() and int(r.pick) == 1 and not r.get("s2_legacy_picks", []).is_empty():
+			r.rank_retraining = true
+		# Refresh saved promotion badges using the current S2/legacy distinction.
+		r.pick = Progression.pending_rank(r)
 	story = Story.new(state)
 	# --- wave10 story ---
 	preload("res://scripts/campaign/bond_story.gd").ensure(state)
