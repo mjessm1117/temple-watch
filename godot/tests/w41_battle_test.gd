@@ -247,12 +247,41 @@ func rotation_checks() -> void:
 				check(button.is_visible_in_tree() and game.get_viewport().get_visible_rect().encloses(button.get_global_rect()), "%s %s remains reachable" % [viewport,button.name])
 
 
+func deferred_teardown_checks() -> void:
+	# Dispatch presentation work after detaching, then after freeing its owner.
+	var controls = game.hud_controls
+	var aim = controls.aim_ui
+	var original_hud = game.hud
+	game.action = "shoot"
+	game.target_id = int(game.mission.living("enemy")[0].id)
+	aim.panel.show(); aim.confirm.text = "LEAVING BATTLE"
+	controls.rebuilding40 = true
+	controls._sync_aim_confirm31.call_deferred()
+	aim.refresh.call_deferred()
+	aim._restore_phone_action.call_deferred()
+	controls._rebuild40.call_deferred()
+	root.remove_child(game)
+	await frames(3)
+	check(not game.is_inside_tree(), "battle stays detached while queued callbacks finish")
+	check(is_instance_valid(original_hud) and game.hud == original_hud, "pending resize does not replace a detached battle HUD")
+	check(not controls.rebuilding40, "discarded resize releases its pending flag")
+	check(aim.confirm.text == "LEAVING BATTLE", "pending aim callbacks do not alter an exited screen")
+	game.free()
+	controls.rebuilding40 = true
+	controls._sync_aim_confirm31.call_deferred()
+	aim.refresh.call_deferred()
+	aim._restore_phone_action.call_deferred()
+	controls._rebuild40.call_deferred()
+	await frames(3)
+	check(not controls.rebuilding40, "callbacks tolerate a freed battle and clear pending resize")
+
 func run() -> void:
 	layout_checks()
 	await fixture()
 	if hud != null and margins != null:
 		await integration_checks()
 		await rotation_checks()
+		await deferred_teardown_checks()
 	if is_instance_valid(game): game.queue_free()
 	await frames()
 	Phone.test_window_size = Vector2i.ZERO; Phone.test_touch = -1; Phone.test_mobile = -1; Phone.test_scale = 0

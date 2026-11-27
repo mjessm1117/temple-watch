@@ -383,6 +383,7 @@ func _show_shot() -> void:
 	targeting.trace(actor, target)
 
 func _sync_aim_confirm31() -> void:
+	if not is_instance_valid(g) or not g.is_inside_tree() or g.is_queued_for_deletion(): return
 	if phone != null and aim_ui != null and aim_ui.panel.visible and g.get_viewport().get_visible_rect().size.y > g.get_viewport().get_visible_rect().size.x and g.action in ["shoot", "strike"]:
 		aim_ui.confirm.text = "CONFIRM %s" % ("FIRE" if g.action == "shoot" else "STRIKE")
 
@@ -407,7 +408,9 @@ func _resize40() -> void:
 			phone._relayout.call_deferred()
 
 func _rebuild40() -> void:
-	if not is_instance_valid(g): return
+	if not is_instance_valid(g) or not g.is_inside_tree() or g.is_queued_for_deletion():
+		rebuilding40 = false
+		return
 	if phone != null and g.overlay.resized.is_connected(phone._relayout): g.overlay.resized.disconnect(phone._relayout)
 	if phone != null and g.is_connected("input_busy_changed24", phone.feedback._busy_changed): g.disconnect("input_busy_changed24", phone.feedback._busy_changed)
 	if aim_ui != null and is_instance_valid(aim_ui.lighting):

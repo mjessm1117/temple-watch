@@ -167,6 +167,7 @@ func _style_action(button: Button, background: Color, foreground: Color) -> void
 	button.add_theme_color_override("font_pressed_color", foreground)
 
 func refresh() -> void:
+	if not is_instance_valid(g) or not g.is_inside_tree() or g.is_queued_for_deletion(): return
 	if panel == null: return
 	var actor: Dictionary = g.mission.unit_by_id(g.selected_id)
 	var kind: String = Targeting39.preview_kind40(g)
@@ -319,6 +320,7 @@ func _layout_landscape39() -> void:
 	odds_detail.add_theme_font_size_override("font_size", roundi(12 / scale39))
 
 func _restore_phone_action() -> void:
+	if not is_instance_valid(g) or not g.is_inside_tree() or g.is_queued_for_deletion(): return
 	if is_instance_valid(confirm) and panel.visible and phone:
 		confirm.text = "SHOOT" if g.action == "shoot" else "STRIKE" if g.action == "strike" else "CONFIRM"
 
