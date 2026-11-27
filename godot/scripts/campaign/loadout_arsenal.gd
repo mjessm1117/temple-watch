@@ -38,9 +38,11 @@ func setup(owner_screen: Control, id: String) -> void:
 	var c = host.flow.session(); var r: Dictionary = c.soldier(id)
 	var jedi := Progression.is_jedi(r)
 	jedi_actor = jedi; actor_color = str(r.get("col", actor_color))
-	feature_row = VBoxContainer.new() if S.phone() or host.size.x < 600 else HBoxContainer.new()
+	var scrolling_inventory := S.scrolling_inventory()
+	feature_row = VBoxContainer.new() if scrolling_inventory or host.size.x < 600 else HBoxContainer.new()
 	feature_row.add_theme_constant_override("separation", 6); add_child(feature_row)
-	slot_row = GridContainer.new(); slot_row.columns = 1 if S.phone() else 4
+	slot_row = GridContainer.new()
+	slot_row.columns = 1 if scrolling_inventory else 2 if host.size.x < 500 else 3 if host.size.x < 720 else 4
 	slot_row.size_flags_horizontal = SIZE_EXPAND_FILL
 	slot_row.add_theme_constant_override("h_separation", 8 if S.phone() else 5)
 	slot_row.add_theme_constant_override("v_separation", 8 if S.phone() else 4)
@@ -58,7 +60,7 @@ func setup(owner_screen: Control, id: String) -> void:
 	secondary_button.name = "SecondarySlots"; secondary_button.custom_minimum_size.y = 44
 	secondary_button.add_theme_color_override("font_disabled_color", Color("e5eff1"))
 	add_child(secondary_button)
-	secondary_button.visible = false
+	secondary_button.visible = S.phone() and not scrolling_inventory
 	_apply_secondary()
 	_update_preview()
 	hangar_sign = UI.label("HANGAR 07", 14, S.CYAN)
@@ -155,8 +157,9 @@ func _toggle_secondary() -> void:
 
 func _apply_secondary() -> void:
 	if slot_row == null: return
+	var collapse_secondary := S.phone() and not S.scrolling_inventory() and not secondary_open
 	for slot in slot_row.get_children():
-		if slot is Control: slot.visible = true
+		if slot is Control: slot.visible = not collapse_secondary or slot.name in ["Slot_weapon", "Slot_armor", "Slot_utility"]
 
 func _build_slots(r: Dictionary, jedi: bool) -> void:
 	var primary := "SABER" if jedi else "WEAPON"
@@ -168,7 +171,7 @@ func _build_slots(r: Dictionary, jedi: bool) -> void:
 	_slot("armor", "ARMOR", str(armor.get("n", "Empty")), int(r.gear.mk.get("armor:" + str(r.gear.armor), 1)), "armor_jedi" if jedi else "armor_troop")
 	var utility: Dictionary = Details.basic_kit(r).get("utility", {})
 	_slot("utility", "UTILITY", Details.kit_lines(r)[-1] if utility.is_empty() else str(utility.label), 1, "utility_empty" if utility.is_empty() else "st_hp")
-	if S.phone():
+	if S.scrolling_inventory():
 		var kit_lines := Details.kit_lines(r)
 		var basics: Array = Details.basic_kit(r).get("basic", [])
 		for i in basics.size():
@@ -201,7 +204,7 @@ func _build_slots(r: Dictionary, jedi: bool) -> void:
 	_slot("evolution", "PATH", "Rank %d" % int(r.rank), 1, "st_will")
 
 func _slot(key: String, title: String, value: String, mark: int, icon: String) -> void:
-	if S.phone():
+	if S.scrolling_inventory():
 		_phone_slot(key, title, value, mark, icon)
 		return
 	var compact := S.phone()
@@ -276,7 +279,7 @@ func _mark(level: int) -> String:
 func _select_slot(slot: String) -> void:
 	_clear_reviews()
 	active_slot = slot; host.armory_slot = slot; skill_view = false; _filter()
-	if S.phone():
+	if S.scrolling_inventory():
 		update_phone_detail()
 		if host.size.x < 500 and not slot.begins_with("basic_") and slot not in ["saber", "backup"]: _show_slot_offers()
 		return
@@ -299,7 +302,7 @@ func _select_slot(slot: String) -> void:
 				break
 
 func _update_preview() -> void:
-	if S.phone(): return
+	if S.scrolling_inventory(): return
 	if is_instance_valid(preview_card):
 		preview_card.get_parent().remove_child(preview_card); preview_card.queue_free()
 	var key := active_slot if active_slot != "" else "weapon"
@@ -317,7 +320,9 @@ func _exit_tree() -> void:
 
 func _show_gear() -> void:
 	host.armory_skills = false
-	skill_view = false; feature_row.visible = true; kit_bar.visible = not S.phone(); secondary_button.visible = false; _filter()
+	skill_view = false; feature_row.visible = true; kit_bar.visible = not S.phone()
+	secondary_button.visible = S.phone() and not S.scrolling_inventory()
+	_filter()
 	if get_parent() is ScrollContainer: get_parent().scroll_vertical = 0
 
 func _show_skills() -> void:
@@ -360,14 +365,15 @@ func lock_reason(c, item: Dictionary, cost: int, kyber: int = 0) -> String:
 func offer(action: String, kind: String, key: String, title: String, reason: String, cost: int, kyber: int = 0, tip: String = "") -> void:
 	var slot := _offer_slot(action, kind)
 	var compact := S.phone()
+	var scrolling_inventory := S.scrolling_inventory()
 	var equipped := reason == "Equipped"
 	var card := S.panel(); card.add_theme_stylebox_override("panel", S.box(Color("14232a"), S.EDGE, 3 if compact else 5))
 	picker.add_child(card); offer_cards.append({"slot":slot, "node":card})
 	var column := S.column(2); card.add_child(column)
-	var heading: BoxContainer = VBoxContainer.new() if compact else HBoxContainer.new(); heading.add_theme_constant_override("separation", 8 if compact else 5); column.add_child(heading)
+	var heading: BoxContainer = VBoxContainer.new() if scrolling_inventory else HBoxContainer.new(); heading.add_theme_constant_override("separation", 8 if scrolling_inventory else 5); column.add_child(heading)
 	var icon := TextureRect.new(); icon.texture = Art16.tile_for(slot, jedi_actor, _offer_mark(action, kind, key), actor_color, {"weapon":"saber" if jedi_actor else "blaster", "armor":"armor", "utility":"utility", "base_mod":"module", "armor_mod":"armor_mod", "form":"form", "evolution":"path"}.get(slot, "module"))
 	icon.custom_minimum_size = Vector2(42, 42); icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; heading.add_child(icon); icon.visible = not compact
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; heading.add_child(icon); icon.visible = not scrolling_inventory
 	var info := S.column(0); info.size_flags_horizontal = SIZE_EXPAND_FILL; heading.add_child(info)
 	var upgrade := action in ["upgrade", "base_mark", "armor_mark"]
 	var mark := _offer_mark(action, kind, key)
@@ -375,7 +381,7 @@ func offer(action: String, kind: String, key: String, title: String, reason: Str
 	if upgrade: item_name = "Forge to Mk " + _mark(mark)
 	if action == "utility" and key == "none": item_name = "Utility slot: empty"
 	var name_label := UI.label(item_name, 14)
-	name_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if compact else TextServer.OVERRUN_TRIM_ELLIPSIS; info.add_child(name_label)
+	name_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if scrolling_inventory else TextServer.OVERRUN_TRIM_ELLIPSIS; info.add_child(name_label)
 	var tier_label := UI.label(("OPTIONAL SLOT" if action == "utility" else "Mk " + _mark(mark)) + ("  ·  %d Cr" % cost if cost > 0 else "") + (" + %d Ky" % kyber if kyber > 0 else ""), 14, _tier_color(mark))
 	info.add_child(tier_label)
 	var callback: Callable = host.change_gear.bind(action, kind, key)
@@ -437,7 +443,7 @@ func _clear_reviews() -> void:
 		if is_instance_valid(row): row.visible = false
 	if is_instance_valid(host):
 		host.hide_purchase_review()
-		if S.phone(): update_phone_detail()
+		if S.scrolling_inventory(): update_phone_detail()
 	previewing_model = false
 
 func _notification(what: int) -> void:
@@ -539,7 +545,7 @@ func _slot_description(key: String) -> String:
 	return "Review equipment for this slot."
 
 func update_phone_detail(entry: Dictionary = {}) -> void:
-	if not S.phone() or not is_instance_valid(host.item_detail): return
+	if not S.scrolling_inventory() or not is_instance_valid(host.item_detail): return
 	S.clear(host.item_detail)
 	host.item_detail.add_theme_constant_override("separation", 2)
 	var key := active_slot if active_slot != "" else "weapon"

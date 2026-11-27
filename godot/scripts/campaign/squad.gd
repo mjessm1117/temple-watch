@@ -131,7 +131,7 @@ func _ready() -> void:
 	lineup_next = S.button("›", navigate_soldier.bind(1)); lineup_next.name = "LineupNext"; add_child(lineup_next); wire_button(lineup_next)
 	for arrow in [lineup_previous, lineup_next]: arrow.add_theme_color_override("font_color", S.RED)
 	swap_button = S.button("SWAP", _tab.bind("roster")); add_child(swap_button); wire_button(swap_button)
-	skill_confirm = S.button("CONFIRM", _primary_action); skill_confirm.name = "SkillConfirm"; add_child(skill_confirm); wire_button(skill_confirm)
+	skill_confirm = S.button("CONFIRM", _confirm_skill); skill_confirm.name = "SkillConfirm"; add_child(skill_confirm); wire_button(skill_confirm)
 	card_row = HBoxContainer.new(); card_row.add_theme_constant_override("separation", 6)
 	card_scroll = preload("res://scripts/touch_scroll.gd").new(); card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	card_scroll.z_index = 1
@@ -213,7 +213,7 @@ func _layout() -> void:
 	Layout.layout(self)
 
 func _sync_roster_visibility() -> void:
-	if is_instance_valid(card_scroll): card_scroll.visible = focus_index < 0 or not S.phone()
+	if is_instance_valid(card_scroll): card_scroll.visible = focus_index < 0 or not S.scrolling_inventory()
 
 func _layout_drawer_children() -> void:
 	Layout.drawer_children(self)
@@ -314,7 +314,7 @@ func _clear_phone_drawer() -> void:
 func _build_drawer() -> void:
 	_clear_phone_drawer()
 	S.clear(drawer); choices.clear()
-	if S.phone():
+	if S.scrolling_inventory():
 		_build_phone_drawer()
 		return
 	drawer_content = Control.new(); drawer.add_child(drawer_content)
@@ -384,8 +384,8 @@ func _fill_drawer(scroll: ScrollContainer, r: Dictionary) -> void:
 
 func _primary_action() -> void:
 	if focus_index < 0: _deploy()
+	elif not S.scrolling_inventory(): _deploy()
 	elif armory_skills: _confirm_skill()
-	elif not S.phone(): _deploy()
 	elif review_bar.visible: _accept_review()
 	else: _back()
 

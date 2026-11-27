@@ -29,6 +29,7 @@ static func layout(h) -> void:
 	if not is_instance_valid(h.header): return
 	var compact := S.phone()
 	var bucket := "portrait" if h.size.x < 500 else "landscape" if compact else "desktop"
+	if compact and not S.scrolling_inventory(): bucket = "compact_armory"
 	if h.focus_index >= 0 and h.layout_bucket != "" and bucket != h.layout_bucket:
 		h.layout_bucket = bucket
 		h._build_drawer()
@@ -38,6 +39,9 @@ static func layout(h) -> void:
 		h.compact_layout = compact; h._draw_cards()
 	if not compact:
 		desktop(h)
+		return
+	if h.focus_index >= 0 and not S.scrolling_inventory():
+		compact_armory(h)
 		return
 	var rects := geometry(h.size, h.layout_safe)
 	var safe: Rect2 = rects.bounds
@@ -108,9 +112,45 @@ static func layout(h) -> void:
 		h.swap_button.hide(); h.deploy.hide(); h.skill_confirm.hide()
 		place(h.review_bar, Rect2(Vector2(rects.footer.position.x + 80, rects.footer.position.y - 4), Vector2(rects.footer.size.x - 80, 60)))
 
+static func compact_armory(h) -> void:
+	# A compact mouse inspector keeps gear comparisons and the squad carousel
+	# together. The touch inventory has its own three-column/portrait workspace.
+	var safe: Rect2 = Phone.safe_rect(h.size)
+	var footer := Rect2(Vector2(safe.position.x + 8, safe.end.y - 60), Vector2(safe.size.x - 16, 52))
+	var stage_width := clampf(safe.size.x * 0.23, 130, 250)
+	h.header.hide(); h.notice.hide(); h.counter.hide()
+	h.lineup_previous.hide(); h.lineup_next.hide(); h.swap_button.hide()
+	h.footer.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	place(h.footer, footer)
+	h.footer.show()
+	place(h.footer_bg, Rect2(Vector2(0, footer.position.y - 4), Vector2(h.size.x, h.size.y - footer.position.y + 4)))
+	h.deploy.visible = not h.from_temple
+	h.deploy.text = "DEPLOY"
+	h.skill_confirm.visible = h.armory_skills
+	place(h.skill_confirm, Rect2(Vector2(footer.position.x + 80, footer.position.y), Vector2(116, 52)))
+	h.stage_container.show()
+	h.stage_container.custom_minimum_size.y = 0
+	place(h.stage_container, Rect2(safe.position + Vector2(0, 4), Vector2(stage_width, maxf(160, safe.size.y - 160))))
+	h.stage.camera.keep_aspect = Camera3D.KEEP_HEIGHT
+	h.stage.camera.fov = 30
+	h.card_scroll.show()
+	h.card_scroll.process_mode = Node.PROCESS_MODE_INHERIT
+	h.card_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	place(h.card_scroll, Rect2(Vector2(safe.position.x + 6, footer.position.y - 90), Vector2(stage_width - 6, 86)))
+	h.card_row.add_theme_constant_override("separation", 8)
+	for card in h.cards.values(): card.custom_minimum_size = Vector2(120, 86)
+	h.card_row.reset_size()
+	h.drawer.color = S.PANEL
+	h.drawer.clip_contents = true
+	place(h.drawer, Rect2(safe.position + Vector2(stage_width + 6, 4), Vector2(safe.size.x - stage_width - 12, footer.position.y - safe.position.y - 8)))
+	drawer_children(h)
+	if h.review_bar.visible:
+		h.deploy.hide(); h.skill_confirm.hide()
+		place(h.review_bar, Rect2(Vector2(footer.position.x + 80, footer.position.y - 4), Vector2(footer.size.x - 80, 60)))
+
 static func drawer_children(h) -> void:
 	if not is_instance_valid(h.drawer_content) or h.drawer_content.get_parent() != h.drawer: return
-	if S.phone():
+	if S.scrolling_inventory():
 		if not is_instance_valid(h.soldier_info) or h.soldier_info.get_parent() != h.drawer_content: return
 		place(h.drawer_content, Rect2(Vector2.ZERO, h.drawer.size))
 		var portrait: bool = h.size.x < 500

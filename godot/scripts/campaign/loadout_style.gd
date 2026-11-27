@@ -14,6 +14,12 @@ static func phone() -> bool:
 	var layout = preload("res://scripts/phone_layout.gd")
 	return layout.touch_device() or layout.narrow(layout.window_size())
 
+static func scrolling_inventory() -> bool:
+	var layout = preload("res://scripts/phone_layout.gd")
+	# Wide mouse windows retain the compact armory grid. Touch devices and
+	# portrait windows use the loadout's single-column inventory instead.
+	return phone() and (layout.touch_device() or layout.logical_viewport().x < 500)
+
 static func box(color: Color = PANEL, edge: Color = EDGE, padding: int = 12) -> StyleBoxFlat:
 	var s := Theme13.panel_style(padding)
 	s.bg_color = color; s.border_color = edge
