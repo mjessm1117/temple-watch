@@ -21,6 +21,7 @@ static func button(view, box: Control, text: String, action: Callable, enabled: 
 
 static func build(view) -> void:
 	if view.room_picker != null: view.room_picker.hide()
+	forge(view)
 	var c = view.campaign
 	var p := Base.power(c.state)
 	var box: VBoxContainer = view._card("TEMPLE WORKS", "Power %d / %d · rooms take 7 work days; free artisans add 50%% speed. Excavation needs a free artisan for 5 days." % [p.used, p.capacity])
@@ -110,8 +111,9 @@ static func build(view) -> void:
 		button(view, box, "Online" if c.state.mods.spire.get(id, false) else "Build · 350 Cr + 2 Kyber", Base.spire.bind(c, str(id)), not c.state.mods.spire.get(id, false))
 
 static func projects(view) -> void:
-	# --- wave10 gear ---
 	preload("res://scripts/campaign/research_screen.gd").render(view)
+
+static func forge(view) -> void:
 	var c = view.campaign
 	var box: VBoxContainer = view._card("FORGE PROJECTS", "One engineering project at a time. Requires a powered Forge; assigned artisans accelerate production.")
 	for id in Data.get_table("temple", "PROJECTS"):
