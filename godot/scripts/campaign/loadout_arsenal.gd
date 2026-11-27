@@ -287,8 +287,9 @@ func _select_slot(slot: String) -> void:
 	# One owner for the list position: the container's scroll value, set once per tap.
 	if get_parent() is ScrollContainer:
 		var scroll := get_parent() as ScrollContainer
+		if not is_inside_tree() or is_queued_for_deletion(): return
 		await get_tree().process_frame
-		if not is_instance_valid(scroll): return
+		if not is_inside_tree() or is_queued_for_deletion() or not is_instance_valid(scroll): return
 		scroll.scroll_vertical = maxi(0, int(picker.position.y) - 20) if S.phone() else 0
 		scroll.notification(Container.NOTIFICATION_SORT_CHILDREN)
 		for entry in offers:
@@ -522,14 +523,20 @@ func _phone_slot(key: String, title: String, value: String, mark: int, icon: Str
 		pip.color = _tier_color(mark) if i < mark else Color("2b3d44")
 		pip.visible = key not in ["utility", "saber"] and not key.begins_with("basic_") and value != "Empty"
 		pip.size = Vector2(10, 3); pip.mouse_filter = Control.MOUSE_FILTER_IGNORE; button.add_child(pip)
-	var fit := func() -> void:
-		item.size = Vector2(maxf(1, button.size.x - 58), 0)
-		tier.position.y = maxf(62, item.position.y + item.get_minimum_size().y + 4)
-		button.custom_minimum_size.y = maxf(88, tier.position.y + tier.get_minimum_size().y + 8)
-		for i in 3: button.get_node("TierPip%d" % i).position = Vector2(52 + 14 * i, button.custom_minimum_size.y - 4)
+	var fit := _fit_phone_slot.bind(weakref(button))
 	button.resized.connect(fit)
 	item.minimum_size_changed.connect(fit)
 	fit.call_deferred()
+
+func _fit_phone_slot(reference: WeakRef) -> void:
+	var button := reference.get_ref() as Button
+	if button == null or button.is_queued_for_deletion(): return
+	var item := button.get_node("ItemName") as Label
+	var tier := button.get_node("Tier") as Label
+	item.size = Vector2(maxf(1, button.size.x - 58), 0)
+	tier.position.y = maxf(62, item.position.y + item.get_minimum_size().y + 4)
+	button.custom_minimum_size.y = maxf(88, tier.position.y + tier.get_minimum_size().y + 8)
+	for i in 3: button.get_node("TierPip%d" % i).position = Vector2(52 + 14 * i, button.custom_minimum_size.y - 4)
 
 func _slot_description(key: String) -> String:
 	var stats := Gear.battle_stats(host.flow.session(), soldier_id)
@@ -562,7 +569,9 @@ func update_phone_detail(entry: Dictionary = {}) -> void:
 	host.item_detail.add_child(review); host.wire_button(review)
 
 func _show_slot_offers() -> void:
+	if not is_inside_tree() or is_queued_for_deletion(): return
 	if active_slot == "": active_slot = "weapon"; host.armory_slot = active_slot; _filter()
 	var scroll := get_parent() as ScrollContainer
 	await get_tree().process_frame
+	if not is_inside_tree() or is_queued_for_deletion(): return
 	if is_instance_valid(scroll): scroll.scroll_vertical = int(picker.position.y)

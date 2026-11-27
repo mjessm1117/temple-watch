@@ -3,7 +3,7 @@ extends RefCounted
 const S = preload("res://scripts/campaign/loadout_style.gd")
 const Phone = preload("res://scripts/phone_layout.gd")
 
-static func geometry(view: Vector2, safe: Vector4) -> Dictionary:
+static func geometry(view: Vector2, safe: Vector4, from_temple: bool = false) -> Dictionary:
 	var bounds := Rect2(Vector2(safe.x, safe.y), view - Vector2(safe.x + safe.z, safe.y + safe.w))
 	var portrait := view.x < 500
 	var content := bounds.grow(-8)
@@ -16,7 +16,7 @@ static func geometry(view: Vector2, safe: Vector4) -> Dictionary:
 	var drawer := Rect2(Vector2(stage.end.x + 8, content.position.y), Vector2(right, body_height))
 	var inventory := Rect2(content.position, Vector2(left, body_height))
 	if portrait:
-		stage = Rect2(Vector2(content.position.x, content.position.y + 60), Vector2(content.size.x, floorf(bounds.size.y * 0.28)))
+		stage = Rect2(Vector2(content.position.x, content.position.y + 60), Vector2(content.size.x, ceilf(bounds.size.y * 0.45) if from_temple else floorf(bounds.size.y * 0.28)))
 		drawer = Rect2(content.position, Vector2(content.size.x, body_height))
 		inventory = Rect2(Vector2(content.position.x, stage.end.y + 108), Vector2(content.size.x, footer.position.y - stage.end.y - 116))
 	return {"bounds":bounds, "footer":footer, "stage":stage, "drawer":drawer, "inventory":inventory}
@@ -37,13 +37,16 @@ static func layout(h) -> void:
 	h.layout_safe = Phone.safe_margins(h.size)
 	if compact != h.compact_layout:
 		h.compact_layout = compact; h._draw_cards()
+	for card in h.cards.values():
+		var identity: Control = card.get_node_or_null("RosterContent/RosterIdentity")
+		if identity != null: identity.visible = compact and h.size.x < 500 and h.focus_index < 0
 	if not compact:
 		desktop(h)
 		return
 	if h.focus_index >= 0 and not S.scrolling_inventory():
 		compact_armory(h)
 		return
-	var rects := geometry(h.size, h.layout_safe)
+	var rects := geometry(h.size, h.layout_safe, h.from_temple)
 	var safe: Rect2 = rects.bounds
 	var portrait: bool = h.size.x < 500
 	var focused: bool = h.focus_index >= 0
@@ -93,7 +96,7 @@ static func layout(h) -> void:
 		drawer_children(h)
 	else:
 		h.stage_container.show()
-		var plate_height := 104 if not portrait and h.selected.size() >= 6 else 86
+		var plate_height := 152 if portrait else 104 if h.selected.size() >= 6 else 86
 		var plate_y: float = rects.footer.position.y - plate_height - 8
 		var band_top: float = safe.position.y + (64 if h.hint_first_visit else 44)
 		place(h.stage_container, Rect2(Vector2(safe.position.x + (8 if portrait else 60), band_top), Vector2(safe.size.x - (16 if portrait else 120), plate_y - band_top - 8)))
@@ -177,8 +180,9 @@ static func drawer_children(h) -> void:
 			child.size = Vector2(h.drawer_content.size.x, maxf(44, h.drawer_content.size.y - top - (56 if h.review_bar.visible else 0)))
 		else:
 			var height := 28.0 if child.name == "SelectedSoldier" else 44.0
+			if S.phone(): height = maxf(height, child.get_combined_minimum_size().y)
 			child.size = Vector2(h.drawer_content.size.x, height)
-			top += height + 2
+			top += height + (8 if S.phone() and child is HBoxContainer else 2)
 
 static func footer_rect(h, margin: float, top: float, bottom: float) -> void:
 	h.footer.anchor_left = 0.0; h.footer.anchor_right = 1.0

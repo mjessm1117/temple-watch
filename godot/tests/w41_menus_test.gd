@@ -165,7 +165,8 @@ func research_layout(home: Control, c: RefCounted, bounds: Rect2, prefix: String
 		if row != null:
 			var name_label := row.find_child("ProjectName", true, false) as Label
 			var status := row.find_child("ProjectStatus", true, false) as Label
-			check(name_label.autowrap_mode == TextServer.AUTOWRAP_OFF and name_label.get_line_count() == 1, prefix + id + " occupies one line")
+			var project: Dictionary = Research.Data.get_table("research", "RESEARCH")[id]
+			check(name_label.text == str(project.n) and name_label.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART and fits(name_label, row.get_global_rect()), prefix + id + " has its exact name wrapped inside its grid card")
 			check(status.text != "" and fits(status, row.get_global_rect()), prefix + id + " has a status badge")
 	if scroll != null:
 		scroll.scroll_vertical = 100
@@ -220,6 +221,55 @@ func capture(display: SubViewport, size: Vector2i, phase: String) -> void:
 	var path := "/tmp/w41-menus-%dx%d-%s.png" % [size.x, size.y, phase]
 	check(display.get_texture().get_image().save_png(path) == OK, "capture " + path)
 
+func rotation() -> void:
+	Phone.test_window_size = Vector2i(844, 390)
+	Phone.test_scale = 1.0
+	Phone.test_touch = 0; Phone.test_mobile = 0
+	root.size = Phone.test_window_size; root.content_scale_size = root.size
+	var display := SubViewport.new()
+	display.size = Phone.test_window_size
+	root.add_child(display)
+	var flow: Node = root.get_node("CampaignFlow")
+	var c := Campaign.new()
+	c.state.wings.archives = 1; c.state.res.credits = 1000
+	flow.campaign = c; flow.story = c.story; flow.active = true
+	var home: Control = Scene.instantiate()
+	display.add_child(home)
+	await frames()
+	home.set_meta(Research.SELECTED, "r2_reliable_fire")
+	home._change_page("Research")
+	await frames()
+	var instance := home.get_instance_id()
+	var selected := str(home.get_meta(Research.SELECTED))
+	var title: String = home.find_child("ResearchProjectTitle", true, false).text
+	var resources: Dictionary = c.state.res.duplicate(true)
+	var research: Dictionary = c.state.research.duplicate(true)
+	for size in [Vector2i(844, 390), Vector2i(390, 844), Vector2i(844, 390)]:
+		Phone.test_window_size = size
+		root.size = size; root.content_scale_size = size
+		display.size = size
+		await frames(8)
+		var bounds := Rect2(Vector2.ZERO, Vector2(size))
+		var prefix := "rotation %dx%d " % [size.x, size.y]
+		navigation(home, bounds, prefix)
+		var controls: Array[Control] = []
+		for key in TAB_KEYS: controls.append(home.nav_buttons[key])
+		for name in ["TempleBack", "MoreCommands", "PrimaryAction"]:
+			controls.append(home.find_child(name, true, false))
+		for i in controls.size():
+			var control := controls[i]
+			check(control != null and control.is_visible_in_tree() and fits(control, bounds) and control.size.x >= 52 and control.size.y >= 52, prefix + str(control.name) + " remains a visible 52px target inside the viewport")
+			for j in range(i + 1, controls.size()):
+				check(not control.get_global_rect().intersects(controls[j].get_global_rect()), prefix + str(control.name) + " does not overlap " + str(controls[j].name))
+		check(home.get_instance_id() == instance and home.get_parent() == display, prefix + "retains the same Temple instance")
+		check(home.panel_open and home.page == "Research" and str(home.get_meta(Research.SELECTED)) == selected, prefix + "preserves the open Research page and selected project")
+		check(home.find_child("ResearchProjectTitle", true, false).text == title, prefix + "still displays the selected project")
+		check(c.state.res == resources and c.state.research == research, prefix + "does not spend resources or alter research")
+		for name in ["ResearchProjectList", "ResearchDetailScroll"]:
+			check(fits(home.find_child(name, true, false), bounds), prefix + name + " fits the viewport")
+	display.queue_free()
+	await frames(2)
+
 func primary_routes() -> void:
 	Phone.test_window_size = Vector2i(844, 390)
 	Phone.test_scale = 1.0
@@ -261,7 +311,9 @@ func run() -> void:
 	check(FileAccess.file_exists("res://scripts/campaign/temple_nav.gd"), "shared navigation extracted to temple_nav.gd")
 	for size in [Vector2i(1024, 768), Vector2i(768, 1024), Vector2i(844, 390), Vector2i(390, 844), Vector2i(1366, 768)]:
 		await scenario(size)
-	if "--capture-only" not in OS.get_cmdline_user_args(): await primary_routes()
+	if "--capture-only" not in OS.get_cmdline_user_args():
+		await rotation()
+		await primary_routes()
 	Phone.test_window_size = Vector2i.ZERO
 	Phone.test_scale = 0.0
 	Phone.test_touch = -1

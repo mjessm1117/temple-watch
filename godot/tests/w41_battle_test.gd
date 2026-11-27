@@ -101,6 +101,8 @@ func fixture() -> void:
 	preload("res://scripts/campaign/strat_preferences.gd").set_value("motion", false)
 	RescueSettings.set_battle_value("auto_select", false)
 	game = load("res://scenes/rescue.tscn").instantiate()
+	# Replacing the scene script constructs another unparented camera owner.
+	game.cam.free()
 	game.set_script(EndProbe)
 	root.add_child(game)
 	await frames(16)

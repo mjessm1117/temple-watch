@@ -416,8 +416,10 @@ func _refresh() -> void:
     elif pending > 0: call_deferred("_focus_pending", pending)
 
 func _focus_pending(level: int) -> void:
-    await get_tree().process_frame
-    await get_tree().process_frame
+    for frame in 2:
+        if not is_inside_tree() or is_queued_for_deletion(): return
+        await get_tree().process_frame
+    if not is_inside_tree() or is_queued_for_deletion(): return
     if is_instance_valid(scroll) and rank_rows.has(level) and is_instance_valid(rank_rows[level]):
         var row: Control = rank_rows[level]
         var choices := row.get_node_or_null("ChoiceGrid") as Control

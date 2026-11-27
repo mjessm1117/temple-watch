@@ -43,6 +43,8 @@ var room_picker: PanelContainer
 var phone_grid: Control
 var mini_galaxy: Control
 var more_panel: PanelContainer
+var shell_size := Vector2.ZERO
+var shell_resize_pending := false
 func _ready() -> void:
 	campaign = get_node("/root/CampaignFlow").session()
 	get_node("/root/CampaignFlow").active = true
@@ -55,6 +57,7 @@ func _ready() -> void:
 		panel_open = true; campaign.state.events11.summary.shown = true
 		get_node("/root/CampaignFlow").save()
 	_show_page()
+	resized.connect(Nav.queue_resize.bind(self))
 	if panel_open: _slide_station()
 	if get_tree().current_scene == self: get_node("/root/CampaignFlow").temple_story.call_deferred()
 
@@ -71,6 +74,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_G:
 			_open_galaxy(); get_viewport().set_input_as_handled()
 func _build_shell() -> void:
+	shell_size = size
 	var compact := Phone.narrow(Phone.window_size())
 	var portrait := compact and get_viewport_rect().size.x < get_viewport_rect().size.y
 	var safe := Phone.safe_margins(get_viewport_rect().size)
@@ -131,7 +135,7 @@ func _build_shell() -> void:
 	mini_galaxy = GalaxyCard.new(); add_child(mini_galaxy)
 	mini_galaxy.setup(campaign, compact)
 	mini_galaxy.opened.connect(_open_galaxy)
-	mini_galaxy.position = Vector2(get_viewport_rect().size.x - safe.z - mini_galaxy.custom_minimum_size.x - 12, safe.y + 56) if compact and not portrait else Vector2(safe.x + (12 if compact else 25), safe.y + (56 if compact else 340))
+	mini_galaxy.position = Vector2(get_viewport_rect().size.x - safe.z - mini_galaxy.custom_minimum_size.x - 12, safe.y + 64) if compact and not portrait else Vector2(safe.x + (12 if compact else 25), safe.y + (64 if compact else 340))
 	if compact and not portrait:
 		for child in mini_galaxy.get_children():
 			if child is Label and child.visible:
@@ -166,7 +170,7 @@ func _build_room_picker() -> void:
 	room_picker.offset_left = safe.x + 12; room_picker.offset_right = -safe.z - 12
 	room_picker.anchor_top = 1.0 if portrait else 0.0
 	room_picker.offset_top = -minf(430.0, get_viewport_rect().size.y * 0.52) if portrait else safe.y + 112
-	room_picker.offset_bottom = -safe.w - 126
+	room_picker.offset_bottom = -safe.w - Nav.footer_height(self) - 16
 	add_child(room_picker)
 	var scroll := preload("res://scripts/touch_scroll.gd").new(); scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	room_picker.add_child(scroll)
@@ -187,6 +191,9 @@ func _build_room_picker() -> void:
 		if id == "archives": action = " · Archives" + action
 		var button := UI.button("%s%s" % [Nav.ROOM_NAMES.get(str(id), info.name), action], _select_phone_room.bind(str(id)))
 		button.name = "DrawerRoom_" + str(id); button.custom_minimum_size.y = 44
+		button.tooltip_text = button.text
+		button.clip_text = true
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		list.add_child(button)
 
 func _toggle_rooms() -> void:
@@ -262,12 +269,12 @@ func _close_station() -> void:
 	panel_tween.tween_callback(func(): station_panel.hide())
 
 func _slide_station() -> void:
-	if not panel_open: return
+	if not is_inside_tree() or is_queued_for_deletion() or not panel_open: return
 	if panel_tween != null: panel_tween.kill()
 	if selected_room != "" and not Prefs.get_value("motion"):
 		station_panel.hide()
 		await get_tree().create_timer(0.5).timeout
-		if not panel_open: return
+		if not is_inside_tree() or is_queued_for_deletion() or not panel_open: return
 	station_panel.show()
 	_sync_ui_safe_rect.call_deferred()
 	Nav.layout_station(self)

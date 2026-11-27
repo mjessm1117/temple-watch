@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+suite_count=0
 test_log=$(mktemp)
 test_data=$(mktemp -d)
 export XDG_DATA_HOME="$test_data"
@@ -13,6 +14,8 @@ fi
 run_suite() {
   local suite="$1"
   shift
+  suite_count=$((suite_count + 1))
+  printf 'SUITE %03d %s %s\n' "$suite_count" "$suite" "$*"
   set +e
   "${GODOT_BIN:-/home/jess/projects/.tools/godot/godot}" --headless --path . -s "tests/$suite.gd" "$@" 2>&1 | tee "$test_log"
   test_status=${PIPESTATUS[0]}
@@ -21,7 +24,10 @@ run_suite() {
     echo "Godot reported a failure in $suite." >&2
     exit 1
   fi
-  if [ "$test_status" -ne 0 ]; then exit "$test_status"; fi
+  if [ "$test_status" -ne 0 ]; then
+    echo "FAIL $suite exited $test_status" >&2
+    exit "$test_status"
+  fi
 }
 # Real process restarts, with no rendering-method CLI override.
 run_suite graphics_boot_test -- --save=low
@@ -154,3 +160,41 @@ run_suite w41_loadout_test
 run_suite w41_skills_test
 run_suite w41_menus_test
 run_suite w41_battle_test
+
+# Standalone regression suites omitted by earlier lane integrations.
+# w38bar_test and w40_hud_test remain outside the gate: both leak their
+# replaced camera fixture on the pre-W41 base (e9df2a8), despite passing assertions.
+run_suite controls_test
+run_suite fx_test
+run_suite gate26_pacing_test
+run_suite phone26_hud_test
+run_suite preview26_test
+run_suite side26_readability_test
+run_suite skills_test
+run_suite w17_art2_anim_test
+run_suite w17_art3_aim_test
+run_suite w17_art4_test
+run_suite w17_art_anim_test
+run_suite w36_hud_test
+run_suite w36_route_test
+run_suite w36_turn_test
+run_suite w37_arc_test
+run_suite w37_endings_test
+run_suite w37_identity_test
+run_suite w37_phone_story_test
+run_suite w38ai_test
+run_suite w38hit_test
+run_suite w38mission_test
+run_suite w39_aiturn_test
+run_suite w39_coverflank_test
+run_suite w39_readout_test
+run_suite w39_tough_test
+run_suite w40_backup_test
+run_suite w40_camera_test
+run_suite w40_frame_test
+run_suite w40_loadout_test
+run_suite w40_research_tree_test
+run_suite w40_skill_tree_test
+run_suite w41_rankup_phone_test
+
+printf 'All %d Godot suite invocations passed.\n' "$suite_count"

@@ -180,7 +180,9 @@ func refresh() -> void:
 	cine_toggle.text = "Cinematics: On" if g.action_camera else "Cinematics: Off"
 	if phone and g.hud_controls.phone != null:
 		var phone_hud = g.hud_controls.phone
-		phone_hud.ability_tray.show()
+		var margins = g.hud_controls.night.margin_buttons
+		var margin_mode: bool = is_instance_valid(margins) and margins.active
+		phone_hud.ability_tray.visible = not margin_mode
 		var column: Rect2 = preload("res://scripts/w34a_action_column.gd").box(phone_hud.overlay.size, phone_hud.unit_plate.get_rect())
 		if active and phone_hud.overlay.size.y > phone_hud.overlay.size.x:
 			column.position.y = 126
@@ -189,7 +191,7 @@ func refresh() -> void:
 		preload("res://scripts/hud_phone_layout.gd").place(phone_hud.action_art, column)
 		g.hud_controls.phone.camera_rail.visible = not active
 		g.hud_controls.phone.camera_art.visible = not active
-		g.hud_controls.phone.end_button.visible = not active
+		g.hud_controls.phone.end_button.visible = not active and not margin_mode
 		g.hud_controls.phone.unit_plate.show()
 
 	elif g.hud_controls.desktop_bottom != null:
@@ -279,7 +281,7 @@ func refresh() -> void:
 	if phone and portrait: _restore_phone_action.call_deferred()
 
 func _layout_landscape39() -> void:
-	if not is_instance_valid(panel) or not panel.visible: return
+	if not is_instance_valid(panel) or not panel.is_inside_tree() or panel.is_queued_for_deletion() or not panel.visible: return
 	var root_size := panel.get_parent_control().size
 	var css := preload("res://scripts/phone_layout.gd").logical_size(preload("res://scripts/phone_layout.gd").window_size())
 	var scale39 := css.x / maxf(1.0, root_size.x)

@@ -10,15 +10,38 @@ const ORDER = ["Roster", "Research", "Command", "Galaxy"]
 const TITLES = {"Roster":"Squad Bay", "Research":"Research", "Command":"Strategy", "Galaxy":"Deploy", "Arsenal":"Armory", "Build":"Build", "Legacy":"Memorial", "Teams":"Teams", "Codex":"Journal"}
 const ROOM_NAMES = {"barracks":"Squad Bay", "archives":"Research", "council":"Strategy", "war":"Deploy"}
 
+static func single_row(view) -> bool:
+	return Phone.narrow(Phone.window_size()) and view.size.x >= 640 and view.size.x > view.size.y
+
+static func footer_height(view) -> int:
+	return 52 if single_row(view) else 112
+
+static func queue_resize(view) -> void:
+	if view.shell_resize_pending: return
+	view.shell_resize_pending = true
+	refresh_resized_shell.call_deferred(weakref(view))
+
+static func refresh_resized_shell(reference: WeakRef) -> void:
+	var view = reference.get_ref()
+	if view == null: return
+	view.shell_resize_pending = false
+	if not view.is_inside_tree() or view.is_queued_for_deletion() or view.size.is_equal_approx(view.shell_size): return
+	# Rebuild once per viewport change, preserving the active page and campaign.
+	view._refresh_shell()
+
 static func build(view, compact: bool, safe: Vector4) -> void:
+	var inline_nav := single_row(view)
+	var height := footer_height(view)
 	var background := Panel.new(); background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	background.add_theme_stylebox_override("panel", UI.style(UI.BG)); view.add_child(background)
-	background.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); background.offset_top = -safe.w - 122
-	var footer := UI.column(6); footer.name = "TempleNavigation"
+	background.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); background.offset_top = -safe.w - height - 12
+	var footer: BoxContainer = HBoxContainer.new() if inline_nav else UI.column(8)
+	footer.add_theme_constant_override("separation", 8); footer.name = "TempleNavigation"
 	view.add_child(footer); footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	footer.offset_left = safe.x + 12; footer.offset_right = -safe.z - 12
-	footer.offset_top = -safe.w - 118; footer.offset_bottom = -safe.w - 8
-	var nav := HBoxContainer.new(); nav.name = "NavigationTabs"; nav.add_theme_constant_override("separation", 4)
+	footer.offset_top = -safe.w - height - 8; footer.offset_bottom = -safe.w - 8
+	var nav := HBoxContainer.new(); nav.name = "NavigationTabs"; nav.add_theme_constant_override("separation", 8)
+	nav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(nav)
 	for key in ORDER + ["Arsenal", "Build", "Legacy", "Teams", "Codex"]:
 		var button := UI.button(TITLES[key], view._change_page.bind(key))
@@ -26,9 +49,14 @@ static func build(view, compact: bool, safe: Vector4) -> void:
 		Tabs.decorate(button, key); button.text = TITLES[key]
 		button.add_theme_font_size_override("font_size", 14 if compact else 16)
 		button.get_node("Icon").hide()
+		if inline_nav:
+			button.custom_minimum_size.x = 52
+			button.clip_text = true
+			button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		if key in ORDER: nav.add_child(button)
 		view.nav_buttons[key] = button
 	var actions := HBoxContainer.new(); actions.name = "NavigationActions"; footer.add_child(actions)
+	actions.add_theme_constant_override("separation", 8)
 	var back_button := UI.button("← Back", back.bind(view)); back_button.name = "TempleBack"; back_button.custom_minimum_size = Vector2(94, 52)
 	actions.add_child(back_button)
 	var more := UI.button("More", view._toggle_more); more.name = "MoreCommands"; more.custom_minimum_size = Vector2(64, 52)
@@ -39,6 +67,16 @@ static func build(view, compact: bool, safe: Vector4) -> void:
 	for state in ["normal", "hover", "pressed", "focus"]:
 		primary.add_theme_stylebox_override(state, UI.style(Color("263b40") if state == "normal" else Color("31505a"), UI.GOLD))
 	actions.add_child(primary)
+	if inline_nav:
+		back_button.custom_minimum_size.x = 64
+		more.custom_minimum_size.x = 52
+		primary.custom_minimum_size.x = 116
+		for button in [back_button, more, primary]:
+			button.clip_text = true
+			button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			button.reparent(footer)
+		footer.move_child(back_button, 0)
+		footer.remove_child(actions); actions.queue_free()
 	view.notice_label = UI.label("Select a room to manage the Order.", 14, UI.MUTED)
 	view.notice_label.name = "TempleNotice"; view.notice_label.hide(); view.add_child(view.notice_label)
 	view.notice_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -51,7 +89,7 @@ static func build(view, compact: bool, safe: Vector4) -> void:
 	view.more_panel = UI.panel(UI.SURFACE_RAISED); view.more_panel.name = "MorePanel"; view.add_child(view.more_panel)
 	view.more_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	view.more_panel.offset_left = safe.x + 12; view.more_panel.offset_right = -safe.z - 12
-	view.more_panel.offset_top = -safe.w - 318; view.more_panel.offset_bottom = -safe.w - 126
+	view.more_panel.offset_top = -safe.w - height - 208; view.more_panel.offset_bottom = -safe.w - height - 16
 	var extras := GridContainer.new(); extras.columns = 2 if view.size.x < 600 else 3; view.more_panel.add_child(extras)
 	for key in ["Arsenal", "Build", "Legacy", "Teams", "Codex"]: extras.add_child(view.nav_buttons[key])
 	var settings := UI.button("Settings", func(): view.get_node("/root/CampaignFlow").open_settings())
@@ -103,7 +141,7 @@ static func layout_station(view) -> void:
 	view.station_panel.offset_left = safe.x + 12 if portrait or research else 0
 	view.station_panel.offset_right = -safe.z - 12
 	view.station_panel.offset_top = safe.y + (112 if compact else 172) if research or not portrait else maxf(safe.y + 112, view.size.y * 0.47)
-	view.station_panel.offset_bottom = -safe.w - 126
+	view.station_panel.offset_bottom = -safe.w - footer_height(view) - 16
 	var heading: Control = view.station_panel.find_child("StationHeading", true, false)
 	if heading != null: heading.get_parent().visible = not research
 	if research:

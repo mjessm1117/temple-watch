@@ -26,8 +26,11 @@ static func add_task_rail(view, compact: bool, safe: Vector4) -> void:
 	view.add_child(rail)
 	rail.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	rail.offset_left = safe.x + 12
-	rail.offset_right = -safe.z - (132 if compact and view.size.x > view.size.y else 12)
-	rail.offset_top = safe.y + (56 if compact else 114); rail.offset_bottom = rail.offset_top + 44
+	rail.offset_right = -safe.z - 12
+	if compact and view.size.x > view.size.y:
+		# Keep the central cutaway clear and leave a separate Galaxy target.
+		rail.offset_right = minf(-safe.z - 140, view.size.x * -0.66 - 8)
+	rail.offset_top = safe.y + (64 if compact else 114); rail.offset_bottom = rail.offset_top + 44
 	var caption := UI.label(label, 14, UI.TEXT); caption.name = "PriorityBannerText"
 	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption.offset_left = 10; caption.offset_right = -10

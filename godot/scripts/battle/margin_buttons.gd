@@ -38,7 +38,11 @@ class MarginButton extends Button:
 			inspected.emit()
 	func _draw() -> void:
 		var ink := Color("72838c") if disabled else Color("e9d39f")
-		var c := Vector2(size.x * 0.5, 25)
+		var lines := caption.replace("OVERWATCH", "OVER\nWATCH").replace("END TURN", "END\nTURN").split("\n")
+		var icon_y := (16 if lines.size() > 1 else 25) if badge == "" else (24 if lines.size() > 1 else 31)
+		var icon_scale := 1.0 if badge == "" else (0.45 if lines.size() > 1 else 0.65)
+		draw_set_transform(Vector2(size.x * 0.5, icon_y), 0, Vector2.ONE * icon_scale)
+		var c := Vector2.ZERO
 		match kind:
 			"wait":
 				for x in [-5, 5]: draw_line(c + Vector2(x, -10), c + Vector2(x, 10), ink, 4)
@@ -59,10 +63,13 @@ class MarginButton extends Button:
 			"end": draw_colored_polygon(PackedVector2Array([c + Vector2(-8, -12), c + Vector2(10, 0), c + Vector2(-8, 12)]), ink)
 			"more":
 				for x in [-12, 0, 12]: draw_circle(c + Vector2(x, 0), 3, ink)
+		draw_set_transform(Vector2.ZERO)
 		var font := get_theme_font("font")
-		var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		draw_string(font, Vector2((size.x - width) * 0.5, size.y - 7), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, ink)
-		if badge != "": draw_string(font, Vector2(4, 12), badge, HORIZONTAL_ALIGNMENT_LEFT, size.x - 8, 10, ink)
+		var font_size := get_theme_font_size("font_size")
+		for i in lines.size():
+			var width := font.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			draw_string(font, Vector2((size.x - width) * 0.5, size.y - 3 - (lines.size() - i - 1) * font_size), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
+		if badge != "": draw_string(font, Vector2(4, 14), badge, HORIZONTAL_ALIGNMENT_LEFT, size.x - 8, font_size, ink)
 
 var g
 var phone
@@ -90,7 +97,7 @@ func setup() -> void:
 		button.custom_minimum_size = Vector2(BUTTON, BUTTON)
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_filter = Control.MOUSE_FILTER_STOP
-		button.add_theme_font_size_override("font_size", 10)
+		button.add_theme_font_size_override("font_size", 14)
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color("183b49") if entry[0] == "end" else Color("101b26f5")
 		style.border_color = Color("e7bf69") if entry[0] == "end" else Color("7899a6")
@@ -132,16 +139,27 @@ static func strip_layout(area: Vector2, board: Rect2) -> Dictionary:
 	# card. Taller tablets have room for them underneath the action buttons.
 	var camera_left := left >= 200
 	if compact and not camera_left and (left < 144 or right < 128): return {}
-	var y := 52.0 if compact else maxf(100, (area.y - 352) * 0.5)
+	# Three left commands must clear the 64px unit plate, even at 1.2 UI scale.
+	var y := minf(52, area.y - 64 - GAP - (BUTTON * 3 + GAP * 2)) if compact else maxf(100, (area.y - 352) * 0.5)
+	var right_y := maxf(60, y) if compact else y
+	var camera_y := maxf(54, y) if compact else y + 216
 	var x := area.x - BUTTON - GAP
 	return {"wait": Rect2(8, y, BUTTON, BUTTON),
 		"overwatch": Rect2(8, y + 72, BUTTON, BUTTON),
 		"dash": Rect2(8, y + 144, BUTTON, BUTTON),
-		"primary": Rect2(x, y, BUTTON, BUTTON),
-		"backup": Rect2(x, y + 72, BUTTON, BUTTON),
+		"primary": Rect2(x, right_y, BUTTON, BUTTON),
+		"backup": Rect2(x, right_y + 72, BUTTON, BUTTON),
 		"end": Rect2(x, area.y - 72, BUTTON, BUTTON),
 		"more": Rect2((136 if camera_left else 80) if compact else 8, y + 144 if compact else y + 216, BUTTON, BUTTON),
-		"camera": Rect2((80 if camera_left else area.x - 124) if compact else area.x - 52, y if compact else y + 216, 44, 148)}
+		"camera": Rect2((80 if camera_left else area.x - 124) if compact else area.x - 52, camera_y, 44, 148)}
+
+func chain_hint_button(mode: String) -> Button:
+	_process(0)
+	if not active: return null
+	var actor: Dictionary = g.mission.unit_by_id(g.selected_id)
+	var primary := "shoot" if "shoot" in actor.get("kit", []) else "strike"
+	var key := "primary" if mode == primary else "dash" if mode == "move" else "overwatch" if mode == "overwatch" else "more"
+	return buttons[key]
 
 func projected_board() -> Rect2:
 	var camera: Camera3D = g.camera

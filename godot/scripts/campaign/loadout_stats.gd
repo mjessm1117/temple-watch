@@ -31,6 +31,7 @@ static func name_plate(c, r: Dictionary, action: Callable, portrait: Texture2D =
 	plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var content := S.column(2)
+	content.name = "RosterContent"
 	plate.add_child(content)
 	var select := S.button("", action)
 	select.custom_minimum_size.y = 52
@@ -45,7 +46,7 @@ static func name_plate(c, r: Dictionary, action: Callable, portrait: Texture2D =
 	soldier_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	select.add_child(soldier_name)
 	soldier_name.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	soldier_name.offset_left = 28
+	soldier_name.offset_left = 43
 	soldier_name.offset_right = -4
 
 	var class_icon := TextureRect.new()
@@ -86,6 +87,17 @@ static func name_plate(c, r: Dictionary, action: Callable, portrait: Texture2D =
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(summary)
+	var identity := S.column(2)
+	identity.name = "RosterIdentity"
+	identity.hide()
+	content.add_child(identity)
+	var class_label := UI.label(str(r.get("cls", "")), 14)
+	class_label.name = "ClassName"; identity.add_child(class_label)
+	var tier := UI.label(Roster.rank_tier_label(r), 14, S.GOLD)
+	tier.name = "RankTier"; identity.add_child(tier)
+	var tag := Roster.chain_tag_label(r)
+	var chain := UI.label("CHAIN · %s" % (tag if tag != "" else "—"), 14, S.CYAN)
+	chain.name = "ChainTag"; identity.add_child(chain)
 	if not Roster.ready(r):
 		plate.modulate = Color("899194")
 	return plate
@@ -95,12 +107,16 @@ static func _visible_name(label: Label, full_name: String) -> String:
 	var font_size := label.get_theme_font_size("font_size")
 	var first := full_name.get_slice(" ", 0)
 	for candidate in [full_name, first]:
-		if font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= label.size.x:
+		if _name_width(candidate, font, font_size) <= label.size.x:
 			return candidate
 	var shortened := first
-	while shortened.length() > 1 and font.get_string_size(shortened + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > label.size.x:
+	while shortened.length() > 1 and _name_width(shortened + "…", font, font_size) > label.size.x:
 		shortened = shortened.left(shortened.length() - 1)
 	return shortened + "…"
+
+static func _name_width(text: String, font: Font, font_size: int) -> float:
+	# Keep names readable when the theme font falls back during startup/export.
+	return maxf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x, ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
 
 static func header(host, r: Dictionary) -> HBoxContainer:
 	var result := HBoxContainer.new()

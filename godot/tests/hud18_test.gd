@@ -112,7 +112,16 @@ func exercise(dimensions: Vector2i) -> void:
 	await process_frame
 	check(game.pivot.distance_to(pivot) < 0.03, "drag from tag leaves camera still")
 	check(not hud.explanation.visible, "tag drag does not open explanation")
-	var pip_start: Vector2 = phone.momentum_pips.get_global_rect().get_center()
+	# The resolver fixture above enters a synthetic aim mode. Return to the
+	# tactical HUD before testing its actual momentum entry control.
+	game._cancel_order()
+	await game.cam.await_return24()
+	for i in 3: await process_frame
+	var momentum_control: Control = phone.momentum_strike if phone.momentum_strike.is_visible_in_tree() else phone.more_button
+	if not momentum_control.is_visible_in_tree(): momentum_control = game.hud_controls.night.margin_buttons.buttons.more
+	check(momentum_control.is_visible_in_tree(), "momentum entry control is visible")
+	var pip_start: Vector2 = momentum_control.get_global_rect().get_center()
+	check(game.cam.touch._control_at(root, pip_start) == momentum_control, "momentum gesture hits its visible control")
 	pivot = game.pivot
 	touch(pip_start, true); previous = pip_start
 	for i in 8:

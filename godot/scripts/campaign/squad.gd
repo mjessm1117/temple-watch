@@ -66,6 +66,8 @@ var lineup_next: Button
 var lineup_index := 0
 var swipe_start := Vector2.ZERO
 var swipe_active := false
+var swipe_roster := false
+var layout_settle_pending := false
 var hint_first_visit := false
 
 static func open_from_temple(tree: SceneTree, focus: String = "", soldier_id: String = "") -> Control:
@@ -211,6 +213,23 @@ func _cancel_review() -> void:
 
 func _layout() -> void:
 	Layout.layout(self)
+	if not layout_settle_pending:
+		layout_settle_pending = true
+		_settle_layout.call_deferred()
+
+func _settle_layout() -> void:
+	# Wrapped labels update their minimum size after containers sort. Settle
+	# explicit screen changes without continually resetting the roster scroll.
+	for frame in 2:
+		if not is_inside_tree() or is_queued_for_deletion():
+			layout_settle_pending = false
+			return
+		await get_tree().process_frame
+		if not is_inside_tree() or is_queued_for_deletion():
+			layout_settle_pending = false
+			return
+		Layout.layout(self)
+	layout_settle_pending = false
 
 func _sync_roster_visibility() -> void:
 	if is_instance_valid(card_scroll): card_scroll.visible = focus_index < 0 or not S.scrolling_inventory()
@@ -390,6 +409,7 @@ func _primary_action() -> void:
 	else: _back()
 
 func navigate_soldier(direction: int) -> void:
+	if not is_inside_tree() or is_queued_for_deletion(): return
 	if selected.is_empty(): return
 	if focus_index >= 0: inspect(posmod(focus_index + direction, selected.size()))
 	else:
@@ -514,8 +534,6 @@ func _make_audio() -> void:
 	wav.data = samples; wav.loop_mode = AudioStreamWAV.LOOP_FORWARD; wav.loop_end = 22050; hum.stream = wav; hum.play()
 
 func _process(_delta: float) -> void:
-	# Graphics reapplies legacy squad geometry each frame; this screen owns its phone layout.
-	if S.phone(): Layout.layout(self)
 	if not Phone.safe_margins(size).is_equal_approx(layout_safe):
 		_layout()
 	if OS.has_feature("web"):
@@ -529,39 +547,8 @@ func _process(_delta: float) -> void:
 		hover_index = index; stage.highlight(index)
 		if index >= 0 and audio: audio.play()
 
-func _probe_rect(control: Control) -> Array:
-	var rect := control.get_global_rect()
-	var origin := get_global_rect().position
-	return [rect.position.x - origin.x, rect.position.y - origin.y, rect.size.x, rect.size.y]
-
 func _publish_probe() -> void:
-	var buttons: Array = []
-	for node in find_children("*", "Button", true, false):
-		var button := node as Button
-		if not button.is_visible_in_tree(): continue
-		buttons.append({"name": button.name, "text": button.text, "rect": _probe_rect(button), "enabled": not button.disabled})
-	var kit: Array = []
-	if focus_index >= 0 and focus_index < selected.size(): kit = Details.kit_lines(flow.session().soldier(str(selected[focus_index])))
-	var roster_names: Array = []
-	for soldier in flow.session().state.roster: roster_names.append({"id": str(soldier.id), "name": str(soldier.n)})
-	var drawer_scroll: ScrollContainer = inventory_scroll if focus_index >= 0 and is_instance_valid(inventory_scroll) else null
-	if drawer_scroll == null and focus_index >= 0 and drawer.visible and is_instance_valid(drawer_content):
-		for child in drawer_content.get_children():
-			if child is ScrollContainer:
-				drawer_scroll = child
-				break
-	var data := {"size": [size.x, size.y], "origin": [get_global_rect().position.x, get_global_rect().position.y],
-		"safe": [Phone.safe_margins(size).x, Phone.safe_margins(size).y, Phone.safe_margins(size).z, Phone.safe_margins(size).w],
-		"selected": selected.duplicate(), "roster": roster_names, "focus": focus_index, "tab": drawer_tab, "skills": armory_skills,
-		"credits": int(flow.session().state.res.credits), "kit": kit,
-		"footer": _probe_rect(footer), "deploy": _probe_rect(deploy), "drawer": _probe_rect(drawer),
-		"footerLocal": [footer.position.x, footer.position.y, footer.size.x, footer.size.y],
-		"deployLocal": [footer.position.x + deploy.position.x, footer.position.y + deploy.position.y, deploy.size.x, deploy.size.y],
-		"reviewBar": _probe_rect(review_bar) if review_bar.visible else [],
-		"rosterScroll": _probe_rect(card_scroll), "drawerScroll": _probe_rect(drawer_scroll) if drawer_scroll != null else [],
-		"rosterOffset": card_scroll.scroll_horizontal, "gearOffset": drawer_scroll.scroll_vertical if drawer_scroll != null else 0,
-		"buttons": buttons}
-	JavaScriptBridge.eval("window.tw_loadout_data = " + JSON.stringify(data))
+	preload("res://scripts/campaign/loadout_probe.gd").publish(self)
 
 func _exit_tree() -> void:
 	if OS.has_feature("web"): JavaScriptBridge.eval("window.tw_loadout_data = null")
@@ -573,12 +560,19 @@ func _input(event: InputEvent) -> void:
 	var up: bool = event is InputEventScreenTouch and not event.pressed or event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed
 	if down:
 		swipe_start = event.position
-		swipe_active = (stage_container.is_visible_in_tree() and stage_container.get_global_rect().has_point(swipe_start)) or (focus_index < 0 and card_scroll.get_global_rect().has_point(swipe_start)) or (focus_index >= 0 and is_instance_valid(soldier_info) and soldier_info.get_global_rect().has_point(swipe_start))
+		# Only the portrait lineup is a paged soldier selector. Other roster
+		# lists retain their drag/tap gesture through the release event.
+		swipe_roster = S.phone() and size.x < 500 and focus_index < 0 and card_scroll.is_visible_in_tree() and card_scroll.get_global_rect().has_point(swipe_start)
+		swipe_active = swipe_roster or (stage_container.is_visible_in_tree() and stage_container.get_global_rect().has_point(swipe_start)) or (focus_index >= 0 and is_instance_valid(soldier_info) and soldier_info.is_visible_in_tree() and soldier_info.get_global_rect().has_point(swipe_start))
 	if up and swipe_active:
 		swipe_active = false
 		var delta: Vector2 = event.position - swipe_start
 		if absf(delta.x) >= 48 and absf(delta.x) > absf(delta.y) * 1.5:
-			navigate_soldier(-1 if delta.x > 0 else 1); get_viewport().set_input_as_handled()
+			if swipe_roster:
+				# Finish ScrollContainer's release before snapping to the next card.
+				navigate_soldier.call_deferred(-1 if delta.x > 0 else 1)
+			else:
+				navigate_soldier(-1 if delta.x > 0 else 1); get_viewport().set_input_as_handled()
 		elif focus_index < 0 and delta.length() < 16 and stage_container.get_global_rect().has_point(swipe_start):
 			inspect(lineup_index if S.phone() and size.x < 500 else clampi(int((event.position.x - stage_container.position.x) / (stage_container.size.x / maxf(1, selected.size()))), 0, selected.size() - 1))
 	if down and not S.phone() and focus_index < 0 and stage_container.get_global_rect().has_point(event.position):

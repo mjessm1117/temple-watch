@@ -311,6 +311,7 @@ func _cancel() -> void:
 	comparison.text = "Preview cancelled. No training points, credits or days spent."
 
 func _show_preview() -> void:
+	if not is_inside_tree() or is_queued_for_deletion(): return
 	var scroll: Node = get_parent()
 	while scroll != null and not scroll is ScrollContainer: scroll = scroll.get_parent()
 	if scroll != null:

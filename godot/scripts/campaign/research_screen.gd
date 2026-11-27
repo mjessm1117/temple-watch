@@ -93,9 +93,16 @@ static func render(view) -> void:
 	split.add_theme_constant_override("separation", 8)
 	view.page_content.add_child(split)
 	var list := _scroll_column(split, "ResearchProjectList", 0.44)
+	_first_study(list, view, data, tiers)
 	for index in tiers.size():
 		list.add_child(UI.label(str(tiers[index].n), 14, UI.GOLD))
-		for id in tiers[index].ids: _project_row(view, list, data, str(id))
+		var grid := GridContainer.new()
+		grid.name = "ResearchTier" + str(index + 1); grid.columns = 2
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_theme_constant_override("h_separation", 4)
+		grid.add_theme_constant_override("v_separation", 6)
+		list.add_child(grid)
+		for id in tiers[index].ids: _project_row(view, grid, data, str(id))
 	var expanded := bool(view.get_meta(ADVANCED, false))
 	list.add_child(action_button("Hide Advanced" if expanded else "Advanced projects", _toggle_advanced.bind(view)))
 	if expanded:
@@ -144,24 +151,30 @@ static func _card(parent: VBoxContainer, title: String, description: String = ""
 	if description != "": column.add_child(UI.label(description, 14, UI.MUTED))
 	return column
 
-static func _project_row(view, parent: VBoxContainer, data: Dictionary, id: String) -> void:
+static func _project_row(view, parent: Container, data: Dictionary, id: String) -> void:
 	var c = view.campaign
 	var reason := Queue.queue_blocker(c, id)
 	var status := "Done" if reason == "Complete" else "Active" if reason == "In progress" else "Queued" if reason == "Queued" else "Locked" if reason != "" else "Ready"
 	var button := action_button("", _review.bind(view, id))
+	var tiled := parent is GridContainer
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if tiled: button.custom_minimum_size.y = 96
 	button.name = id
 	button.tooltip_text = "%s · %s" % [data[id].n, reason if reason != "" else "Ready to research"]
 	button.toggle_mode = true
 	button.button_pressed = id == str(view.get_meta(SELECTED, ""))
 	parent.add_child(button)
-	var row := HBoxContainer.new()
+	var row: BoxContainer = VBoxContainer.new() if tiled else HBoxContainer.new()
+	row.name = "ProjectContent"
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 7; row.offset_right = -7
+	row.offset_left = 4 if tiled else 7; row.offset_right = -row.offset_left
+	if tiled: row.offset_top = 6; row.offset_bottom = -6
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(row)
 	var title := UI.label(str(data[id].n), 14)
 	title.name = "ProjectName"
-	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if tiled else TextServer.AUTOWRAP_OFF
+	if tiled: title.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -170,6 +183,8 @@ static func _project_row(view, parent: VBoxContainer, data: Dictionary, id: Stri
 	var badge := UI.label(status, 14, UI.ACCENT if status in ["Ready", "Active", "Done"] else UI.MUTED)
 	badge.name = "ProjectStatus"
 	badge.autowrap_mode = TextServer.AUTOWRAP_OFF
+	badge.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	badge.clip_text = true
 	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var chip := UI.style(UI.PANEL_ALT, UI.BORDER)
@@ -177,6 +192,17 @@ static func _project_row(view, parent: VBoxContainer, data: Dictionary, id: Stri
 	badge.add_theme_stylebox_override("normal", chip)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(badge)
+	if tiled:
+		var fit := _fit_project_card.bind(weakref(button))
+		button.resized.connect(fit)
+		title.minimum_size_changed.connect(fit)
+		fit.call_deferred()
+
+static func _fit_project_card(reference: WeakRef) -> void:
+	var button := reference.get_ref() as Button
+	if button == null or not button.is_inside_tree() or button.is_queued_for_deletion(): return
+	var content := button.get_node("ProjectContent") as VBoxContainer
+	button.custom_minimum_size.y = maxf(96, content.get_combined_minimum_size().y + 12)
 
 static func primary_action(view) -> Dictionary:
 	var id := str(view.get_meta(SELECTED, ""))
@@ -236,7 +262,6 @@ static func _header(view, data: Dictionary, tiers: Array, parent: VBoxContainer)
 		if short != "": top.add_child(UI.label(short, 14, UI.DANGER))
 		var error := str(view.get_meta("w40_archive_error", ""))
 		if error != "": top.add_child(UI.label(error, 14, UI.DANGER))
-	_first_study(top, view, data, tiers)
 	var workers := []
 	for worker in c.state.facility.workers:
 		if str(worker.wing) == "archives": workers.append(str(worker.n))
@@ -319,7 +344,8 @@ static func _details(view, data: Dictionary, parent: VBoxContainer) -> void:
 		cost.reparent(facts); days.reparent(facts)
 	var description := UI.label(str(project.desc), 14)
 	description.name = "ResearchDescription"; panel.add_child(description)
-	panel.add_child(UI.label(_requirements(data, id, project), 14, UI.MUTED))
+	var requirements := UI.label(_requirements(data, id, project), 14, UI.MUTED)
+	requirements.name = "StudyRequirements"; panel.add_child(requirements)
 	var follow := _follow_on(c.state, project)
 	if follow != "": panel.add_child(UI.label(follow, 14))
 	var reason := Queue.queue_blocker(c, id)

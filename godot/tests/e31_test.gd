@@ -105,10 +105,17 @@ func _chain_hint(game: Node3D) -> void:
 	game._refresh()
 	var button: Button = game.action_buttons[mode]
 	if game.hud_controls.bar != null: button = game.hud_controls.bar.copies[mode]
+	elif game.hud_controls.phone != null and game.hud_controls.night.margin_buttons.active:
+		button = game.hud_controls.night.margin_buttons.chain_hint_button(mode)
 	var pulsed: bool = game.hud_controls.chain_hint_turn31 == game.mission.turn
-	check(pulsed and game.mission.ability_reason(int(actor.id), mode) == "" and button.visible and button.has_meta("w31e_hint_pulse") and button.get_node_or_null("W31EChainHintPulse") != null, "available chain ability button pulses in tray")
+	check(pulsed and game.mission.ability_reason(int(actor.id), mode) == "" and button != null and button.is_visible_in_tree() and button.has_meta("w31e_hint_pulse") and button.get_meta("w31e_hint_ability", "") == mode and button.get_node_or_null("W31EChainHintPulse") != null, "available chain ability pulses on its visible entry control")
 	game._refresh()
 	check(game.hud_controls.chain_hint_turn31 == game.mission.turn, "chain hint stays once per turn")
+	if button != null and button.name == "Margin_more":
+		game.hud_controls.phone._toggle("more")
+		var item: Button = game.hud_controls.phone.popup_body.get_node_or_null("MoreAbility_" + mode)
+		check(item != null and item.is_visible_in_tree() and not item.disabled, "hinted chain ability remains available in More")
+		game.hud_controls.phone._close()
 
 func _bench(game: Node3D) -> void:
 	game.mission = Combat.adopt(Mission.new(2201))

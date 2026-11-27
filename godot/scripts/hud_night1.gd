@@ -62,6 +62,7 @@ func setup(left_box: VBoxContainer, right_box: VBoxContainer) -> void:
 	_setup_margin_buttons.call_deferred()
 
 func _setup_margin_buttons() -> void:
+	if not is_inside_tree() or is_queued_for_deletion() or not is_instance_valid(g) or not g.is_inside_tree(): return
 	# The phone action bar is owned by w30d_ability_hud.gd. Attach after its
 	# setup so this presentation adapter can reuse its command/confirmation flow.
 	margin_buttons = preload("res://scripts/battle/margin_buttons.gd").new()
