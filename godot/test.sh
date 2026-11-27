@@ -150,3 +150,7 @@ run_suite mapart33_test
 run_suite readability33_test
 run_suite w34b_facing_test --rendering-method gl_compatibility --resolution 844x390
 run_suite w34c_enemyturn_test
+run_suite w41_loadout_test
+run_suite w41_skills_test
+run_suite w41_menus_test
+run_suite w41_battle_test

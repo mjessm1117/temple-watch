@@ -20,6 +20,17 @@ func check(ok: bool, message: String) -> void:
 func frames(count: int = 3) -> void:
 	for i in count: await process_frame
 
+func close_station() -> void:
+	temple._close_station()
+	# The deferred safe-area update can replace the camera's return tween.
+	await process_frame
+	if temple.panel_tween != null and temple.panel_tween.is_running():
+		await temple.panel_tween.finished
+	if temple.temple_view.camera_tween != null and temple.temple_view.camera_tween.is_running():
+		await temple.temple_view.camera_tween.finished
+	# Project room hit targets from the final camera position before input.
+	await frames(2)
+
 func open_temple() -> void:
 	# Add before assigning current_scene so the visual fixture does not consume story events.
 	temple = Scene.instantiate(); root.add_child(temple); current_scene = temple
@@ -101,14 +112,14 @@ func run() -> void:
 		temple.temple_view.buttons[id].pressed.emit(); await frames(1)
 		check(temple.page == room.tab and temple.panel_open, "room button opens " + str(id))
 		temple._close_station()
-	temple._close_station(); await create_timer(0.2).timeout
+	await close_station()
 	var click := InputEventMouseButton.new(); click.position = temple.temple_view.buttons.archives.get_global_rect().get_center()
 	click.button_index = MOUSE_BUTTON_LEFT; click.pressed = true; root.push_input(click, true)
 	click = click.duplicate(); click.pressed = false; root.push_input(click, true)
 	await frames()
 	check(temple.page == "Research" and temple.panel_open, "projected room responds to actual mouse click")
 	await shot("research")
-	temple._close_station(); await create_timer(0.2).timeout
+	await close_station()
 	var hover := InputEventMouseMotion.new(); hover.position = temple.temple_view.buttons.medical.get_global_rect().get_center()
 	root.push_input(hover, true); await frames()
 	temple.temple_view._hover("medical")
