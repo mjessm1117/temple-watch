@@ -107,6 +107,9 @@ func setup(c: RefCounted, id: String) -> void:
     transition.add_child(to_label)
     var gains := UI.label(_gain_text(r), 14, UI.ACCENT)
     gains.name = "StatGains"
+    if view_size.y < 420.0:
+        gains.autowrap_mode = TextServer.AUTOWRAP_OFF
+        gains.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
     right.add_child(gains)
     scroll = preload("res://scripts/touch_scroll.gd").new()
     scroll.name = "RankupScroll"
@@ -265,8 +268,10 @@ func _ability_card(id: String, active: bool, earned: bool = false, show_metric: 
     var effect := UI.label(effect_text, 14, UI.TEXT if active or earned else UI.MUTED)
     effect.name = "Effect_" + id
     effect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if active else TextServer.AUTOWRAP_OFF
-    effect.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if active else TextServer.OVERRUN_TRIM_ELLIPSIS
+    # A compact card keeps its height at every accessibility text size.
+    # Ellipsize the effect instead of wrapping it below the fixed card bounds.
+    effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if active and not compact else TextServer.AUTOWRAP_OFF
+    effect.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if active and not compact else TextServer.OVERRUN_TRIM_ELLIPSIS
     effect.custom_minimum_size.y = 24 if compact else 52 if active and narrow_card else 38 if active else 18
     stack.add_child(effect)
     var chain_text := _chain_text(definition)
@@ -415,7 +420,10 @@ func _focus_pending(level: int) -> void:
     await get_tree().process_frame
     await get_tree().process_frame
     if is_instance_valid(scroll) and rank_rows.has(level) and is_instance_valid(rank_rows[level]):
-        scroll.scroll_vertical = maxi(0, int(rank_rows[level].position.y) + 4)
+        var row: Control = rank_rows[level]
+        var choices := row.get_node_or_null("ChoiceGrid") as Control
+        # Keep the choices visible even when larger text makes the rank heading taller.
+        scroll.scroll_vertical = maxi(0, int(row.position.y + choices.position.y)) if choices != null else maxi(0, int(row.position.y) + 4)
 
 func _save() -> void:
     var flow := get_node_or_null("/root/CampaignFlow")
