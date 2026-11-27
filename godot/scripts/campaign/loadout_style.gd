@@ -32,7 +32,7 @@ static func column(gap: int = 6) -> VBoxContainer:
 
 static func button(text: String, action: Callable, enabled: bool = true) -> Button:
 	var b := Button.new(); b.text = text; b.disabled = not enabled
-	b.custom_minimum_size.y = 44 if phone() else 36
+	b.custom_minimum_size = Vector2(52, 52) if phone() else Vector2(0, 36)
 	b.add_theme_font_size_override("font_size", 14)
 	Theme13.style_button(b)
 	b.pressed.connect(action); return b
@@ -43,3 +43,10 @@ static func icon(key: String) -> Texture2D:
 
 static func clear(node: Node) -> void:
 	for child in node.get_children(): node.remove_child(child); child.queue_free()
+
+static func compact_review(button: Button) -> void:
+	button.add_theme_font_size_override("font_size", 14)
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var style: StyleBox = button.get_theme_stylebox(state).duplicate()
+		style.content_margin_top = 2; style.content_margin_bottom = 2
+		button.add_theme_stylebox_override(state, style)
