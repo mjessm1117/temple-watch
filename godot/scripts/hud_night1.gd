@@ -24,6 +24,7 @@ var next_chip_update := 0.0
 var pause_back: ColorRect
 var pause_panel: PanelContainer
 var settings_box: VBoxContainer
+var margin_buttons: Control
 
 func setup(left_box: VBoxContainer, right_box: VBoxContainer) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -58,6 +59,15 @@ func setup(left_box: VBoxContainer, right_box: VBoxContainer) -> void:
 	activity_plate.add_theme_stylebox_override("panel", panel_style()); add_child(activity_plate)
 	activity = label("", 16, Color("f4dfb3")); activity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; activity_plate.add_child(activity)
 	build_pause()
+	_setup_margin_buttons.call_deferred()
+
+func _setup_margin_buttons() -> void:
+	# The phone action bar is owned by w30d_ability_hud.gd. Attach after its
+	# setup so this presentation adapter can reuse its command/confirmation flow.
+	margin_buttons = preload("res://scripts/battle/margin_buttons.gd").new()
+	margin_buttons.g = g
+	g.overlay.add_child(margin_buttons)
+	margin_buttons.setup()
 
 func _layout_phase_plate() -> void:
 	var half_width := minf(170.0, maxf(100.0, size.x * 0.5 - 8.0))
@@ -195,7 +205,7 @@ func build_pause() -> void:
 		box.add_theme_constant_override("separation", 8); scroll.add_child(box)
 	else: pause_panel.add_child(box)
 	box.add_child(label("BATTLE PAUSED", 25, Color("e9c77b")))
-	var resume := Button.new(); resume.text = "RESUME  ·  ESC"; resume.pressed.connect(func() -> void: pause_back.visible = false); box.add_child(resume)
+	var resume := Button.new(); resume.text = "RESUME" if phone or OS.has_feature("web") else "RESUME  ·  ESC"; resume.pressed.connect(func() -> void: pause_back.visible = false); box.add_child(resume)
 	var settings := Button.new(); settings.text = "SETTINGS"; settings.pressed.connect(func() -> void: settings_box.visible = not settings_box.visible); box.add_child(settings)
 	settings_box = VBoxContainer.new(); settings_box.visible = false; box.add_child(settings_box)
 	settings_box.add_child(preload("res://scripts/graphics_options.gd").new())
