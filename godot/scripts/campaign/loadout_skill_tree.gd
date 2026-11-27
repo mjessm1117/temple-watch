@@ -4,6 +4,8 @@ const S = preload("res://scripts/campaign/loadout_style.gd")
 const UI = preload("res://scripts/campaign/ui.gd")
 const Progression = preload("res://scripts/campaign/progression.gd")
 const Classes = preload("res://scripts/class_registry.gd")
+const SkillCard = preload("res://scripts/campaign/skill_card.gd")
+signal pending_changed(has_pending: bool)
 var host: Control
 var soldier_id := ""
 var selected_key := ""
@@ -53,11 +55,15 @@ func build() -> void:
 	selected_key = ""; selected_rank = 0
 	var r: Dictionary = host.flow.session().soldier(soldier_id)
 	Progression.migrate(r)
-	add_child(_label("BUILD A COMBO · %s" % str(r.cls).to_upper(), 17, S.GOLD))
-	add_child(_label("%d training point%s saved · 1 per rank after the first" % [Progression.training_points(r), "" if Progression.training_points(r) == 1 else "s"], 14, S.CYAN))
-	add_child(_label("Training points are separate from AP and Focus. Save them and deploy now."))
+	var intro := HBoxContainer.new(); intro.name = "TrainingIntro"; add_child(intro)
+	var points := Progression.training_points(r)
+	var summary := _label("%d training point%s · tap an ability" % [points, "" if points == 1 else "s"], 12, S.CYAN)
+	summary.name = "Summary"; summary.autowrap_mode = TextServer.AUTOWRAP_OFF
+	summary.size_flags_horizontal = SIZE_EXPAND_FILL; intro.add_child(summary)
+	var help := S.button("?", _show_help); help.name = "TrainingHelp"
+	help.custom_minimum_size = Vector2(44, 44); help.tooltip_text = "About training points"; intro.add_child(help)
 	comparison = _label("Preview an upgrade, then CONFIRM to spend 1 training point.", 14, S.CYAN)
-	comparison.name = "SkillPreview"; comparison.custom_minimum_size.y = 44; add_child(comparison)
+	comparison.name = "Description"; comparison.custom_minimum_size.y = 44; add_child(comparison)
 	cancel = S.button("CANCEL PREVIEW", _cancel, false)
 	cancel.name = "CancelSkillPreview"; cancel.custom_minimum_size.y = 44; cancel.hide(); add_child(cancel)
 	confirm = host.skill_confirm
@@ -104,6 +110,7 @@ func build() -> void:
 	if blocker != "" and not r.s2_nodes.is_empty(): add_child(_label(blocker, 12, S.MUTED))
 	add_child(_label("Respec refunds S2 training points. Free through rank 3, then 30 Cr and 1 day. Between missions only; veteran powers are retained.", 12, S.MUTED))
 	_rank_overview(r)
+	pending_changed.emit(false)
 
 func _rank_overview(r: Dictionary) -> void:
 	var legacy: bool = not r.get("picks", []).is_empty() or bool(r.get("rank_retraining", false))
@@ -112,17 +119,12 @@ func _rank_overview(r: Dictionary) -> void:
 	var side_name := "jedi" if Progression.is_jedi(r) else "soldier"
 	var specs: Dictionary = Classes.legacy_tree(str(r.cls)).get("specs", {})
 	var catalog := Classes.ability_catalog()
-	var phone := host.size.x < 900
-	var ranks: BoxContainer = S.column(7) if phone else HBoxContainer.new()
+	var ranks := S.column(7)
 	ranks.name = "RankColumns"; add_child(ranks)
-	var col_width := clampf((maxf(450.0, host.size.x - 215.0) - 14.0) / 3.0, 145.0, 238.0)
 	for rank in range(1, Classes.ranks(side_name).size() + 1):
 		var column := S.column(4); column.name = "Rank%d" % rank
 		column.custom_minimum_size.y = 44
-		if phone: ranks.add_child(column)
-		elif rank > 3: add_child(column)
-		else:
-			column.custom_minimum_size.x = col_width; ranks.add_child(column)
+		ranks.add_child(column)
 		columns[rank] = column; rows[rank] = column
 		var tier := str(Classes.rank_data(side_name, rank).get("tier", ""))
 		var rank_title := str(Classes.rank_data(side_name, rank).get("tier", ""))
@@ -137,11 +139,16 @@ func _rank_overview(r: Dictionary) -> void:
 		reason.name = "LockReason"; column.add_child(reason)
 		if not legacy: continue
 		var entries := _rank_entries(r, rank, specs)
-		var pair: BoxContainer = HBoxContainer.new() if not phone and rank <= 3 else S.column(4)
+		var paths := HBoxContainer.new(); paths.name = "ClassPaths"; column.add_child(paths)
+		for entry in entries:
+			var path_label := _label(str(entry.branch), 12, S.CYAN)
+			path_label.size_flags_horizontal = SIZE_EXPAND_FILL; paths.add_child(path_label)
+		var pair := HBoxContainer.new()
+		pair.add_theme_constant_override("separation", 6)
 		pair.name = "Pair%d" % rank; column.add_child(pair)
 		for entry in entries:
 			var key := str(entry.id)
-			var width := (col_width - 4) * 0.5 if not phone and rank <= 3 else 0.0
+			var width := 44.0
 			var card := _card(r, rank, key, str(entry.branch), width, locked, catalog)
 			pair.add_child(card)
 			if not cards.has(key): cards[key] = card
@@ -166,114 +173,124 @@ func _rank_entries(r: Dictionary, rank: int, specs: Dictionary) -> Array:
 
 func _card(r: Dictionary, rank: int, key: String, branch: String, width: float, locked: bool, catalog: Dictionary) -> Button:
 	var ability: Dictionary = catalog.get(key, {})
-	var picked: bool = r.get("picks", []).size() >= rank and str(r.get("picks", [])[rank - 1]) == key
-	var options: Array = Progression.tree_options(r, rank)
 	var available: bool = Progression.set_choice(r.duplicate(true), rank, key, not locked)
-	var reason := ""
-	if rank > Progression.skill_rank(r): reason = "Reach " + str(Classes.rank_data("jedi" if Progression.is_jedi(r) else "soldier", rank).get("tier", "rank %d" % rank))
-	elif key not in options: reason = "Choose %s at rank 3" % branch
-	elif rank > r.get("picks", []).size() + 1: reason = "Choose earlier rank"
-	elif locked and rank <= r.get("picks", []).size() and not picked: reason = "Already chosen"
-	var card := S.button("", _preview.bind(rank, key), available)
-	card.name = "Skill_" + key; card.custom_minimum_size = Vector2(maxf(width, 44.0), 136 if width > 0 else 144)
-	card.size_flags_horizontal = SIZE_EXPAND_FILL
-	UI.style_button(card)
-	card.add_theme_stylebox_override("normal", S.box(Color("22434b") if picked else Color("172b32"), S.GOLD if picked else S.EDGE, 4))
-	card.add_theme_stylebox_override("disabled", S.box(Color("142025"), Color("344047"), 4))
-	card.tooltip_text = str(ability.get("description", "")); card.mouse_filter = Control.MOUSE_FILTER_PASS
-	var info := S.column(0)
-	info.mouse_filter = Control.MOUSE_FILTER_IGNORE; card.add_child(info)
-	info.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	info.offset_left = 4; info.offset_right = -4; info.offset_top = 2; info.offset_bottom = -2
-	var top := HBoxContainer.new(); top.mouse_filter = Control.MOUSE_FILTER_IGNORE; info.add_child(top)
-	var icon := TextureRect.new(); icon.name = "SkillIcon"
-	icon.texture = S.icon(_icon(ability)); icon.custom_minimum_size = Vector2(18, 18)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_child(icon)
-	var state := UI.label("PICKED" if picked else reason if reason != "" else "OPEN", 10, S.GOLD if picked else S.MUTED if reason != "" else S.GREEN)
-	state.name = "LockReason"
-	state.clip_text = true; state.autowrap_mode = TextServer.AUTOWRAP_OFF
-	state.size_flags_horizontal = SIZE_EXPAND_FILL; state.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; top.add_child(state)
-	var name_label := UI.label(str(ability.get("name", key)).to_upper() + "  ·  " + branch, 10, S.TEXT)
-	name_label.name = "AbilityName"; name_label.clip_text = true; name_label.autowrap_mode = TextServer.AUTOWRAP_OFF; info.add_child(name_label)
-	var description := UI.label(str(ability.get("description", _effect_line(ability))), 9, S.TEXT)
-	description.name = "Description"
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.max_lines_visible = 3
-	description.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	description.custom_minimum_size.y = 46 if width <= 0 else 34
-	info.add_child(description)
-	var chain: Label = UI.label("", 8, S.GREEN)
-	chain.name = "Chain"; chain.mouse_filter = Control.MOUSE_FILTER_IGNORE; info.add_child(chain)
-	var chain_data: Dictionary = ability.get("chain", {}) if ability.get("chain", {}) is Dictionary else {}
-	var chip_names := []
-	for kind in ["apply", "consume"]:
-		var tags: Variant = chain_data.get(kind, [])
-		if not tags is Array: continue
-		for tag in tags:
-			if not tag is Dictionary or str(tag.get("tag", "")) == "": continue
-			chip_names.append(("+" if kind == "apply" else "↳") + str(tag.tag))
-	chain.text = "  ".join(chip_names)
-	chain.clip_text = false; chain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	chain.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	var card := SkillCard.new()
+	card.name = "Skill_" + key
+	card.ability_name = str(ability.get("name", key))
+	card.icon_path = "res://assets/loadout/icons/%s.svg" % _icon(ability)
+	card.cost_text = "%d AP · %d Focus" % [int(ability.get("ap", ability.get("cost", 1))), int(ability.get("focus", 0))]
+	card.is_active = available
+	card.custom_minimum_size = Vector2(maxf(width, 44.0), 136)
+	card.build()
+	card.disabled = not available
+	card.pressed.connect(_preview.bind(rank, key))
+	card.tooltip_text = branch + " · " + str(ability.get("description", ""))
+	# Retain the Description/Chain inspection API; visible details live in the shared strip.
+	var description := _label(str(ability.get("description", _effect_line(ability))), 12)
+	description.name = "Description"; description.max_lines_visible = 3
+	card.add_child(description); description.hide()
+	var chain := _label(_chain_text(ability), 12, S.GREEN)
+	chain.name = "Chain"; card.add_child(chain); chain.hide()
+	if card.disabled: _add_inspect(card, _preview.bind(rank, key))
 	return card
 
+static func _chain_text(ability: Dictionary) -> String:
+	var chain: Variant = ability.get("chain", {})
+	if not chain is Dictionary: return ""
+	var tags := []
+	for kind in ["apply", "consume"]:
+		for tag in chain.get(kind, []):
+			if tag is Dictionary and str(tag.get("tag", "")) != "":
+				tags.append(("+" if kind == "apply" else "↳") + str(tag.tag))
+	return " · ".join(tags)
+
+func _add_inspect(card: Button, action: Callable) -> void:
+	# Locked/owned cards remain unavailable to learn, but can still be inspected.
+	var inspect := Button.new(); inspect.name = "Inspect"
+	inspect.tooltip_text = "Inspect " + card.ability_name
+	inspect.mouse_filter = Control.MOUSE_FILTER_PASS
+	for state in ["normal", "hover", "pressed"]: inspect.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	inspect.pressed.connect(action); card.add_child(inspect)
+	inspect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
 func _node_card(r: Dictionary, id: String, node: Dictionary) -> PanelContainer:
-	var panel := S.panel(); panel.name = "Node_" + id; panel.size_flags_horizontal = SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", S.box(S.PANEL, S.EDGE, 6))
-	var content := S.column(6); content.size_flags_horizontal = SIZE_EXPAND_FILL; panel.add_child(content)
-	var learned: bool = id in r.s2_nodes
-	var reason := Progression.can_learn(r, id)
-	content.add_child(_label("TIER %d · RANK %d" % [int(node.tier), int(node.rank)], 12, S.MUTED))
-	var title := _label(str(node.name), 14, S.GOLD); title.name = "AbilityName"; content.add_child(title)
-	var effect := _label(str(node.description), 12); effect.name = "Description"; content.add_child(effect)
-	content.add_child(_label("1 training point", 12, S.CYAN))
-	var requirement := "Rank %d" % int(node.rank)
-	if node.has("requires"): requirement += " + " + str(Progression.nodes()[node.requires].name)
-	if id == "partner_mastery": requirement += " + any Tier 3"
-	content.add_child(_label(requirement, 12, S.MUTED))
-	var state := _label("LEARNED" if learned else reason if reason != "" else "AVAILABLE", 12, S.GREEN if learned else S.MUTED if reason != "" else S.CYAN)
-	state.name = "LockReason"; content.add_child(state)
-	var button := S.button("LEARNED" if learned else "PREVIEW", _preview.bind(int(node.rank), id), reason == "")
-	button.name = "Skill_" + id; button.custom_minimum_size = Vector2(44, 44)
-	button.add_theme_font_size_override("font_size", 12)
-	button.mouse_filter = Control.MOUSE_FILTER_PASS; content.add_child(button); cards[id] = button
+	var panel := PanelContainer.new(); panel.name = "Node_" + id
+	panel.size_flags_horizontal = SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var content := S.column(3); content.size_flags_horizontal = SIZE_EXPAND_FILL; panel.add_child(content)
+	var rank := _label("Rank %d" % int(node.rank), 12, S.MUTED); content.add_child(rank)
+	var card := SkillCard.new(); card.name = "Skill_" + id
+	card.ability_name = str(node.name); card.cost_text = "1 TP"
+	card.icon_path = "res://assets/loadout/icons/%s.svg" % {"Setup":"mark", "Finish":"shoot", "Rescue":"stabilize", "Partner":"guard"}.get(str(node.column), "sense")
+	card.is_active = Progression.can_learn(r, id) == ""
+	card.build(); card.disabled = Progression.can_learn(r, id) != ""
+	card.pressed.connect(_preview.bind(int(node.rank), id))
+	content.add_child(card); cards[id] = card
+	var description := _label(str(node.description), 12); description.name = "Description"
+	content.add_child(description); description.hide()
+	if card.disabled: _add_inspect(card, _preview.bind(int(node.rank), id))
 	return panel
+
+func has_pending() -> bool:
+	return selected_key != ""
+
+func _set_pending(key: String = "", rank: int = 0) -> void:
+	selected_key = key; selected_rank = rank
+	confirm.disabled = not has_pending()
+	cancel.disabled = not has_pending(); cancel.visible = has_pending()
+	for id in cards:
+		cards[id].modulate = S.GOLD if str(id) == key or str(id) == "%d:%s" % [rank, key] else Color.WHITE
+	pending_changed.emit(has_pending())
+
+func _show_help() -> void:
+	var dialog := AcceptDialog.new(); dialog.name = "TrainingHelpDialog"
+	dialog.title = "Training points"
+	dialog.dialog_text = "Earn 1 training point per rank after the first. Training points are separate from AP and Focus. Tap any ability to see its effect and prerequisites, then CONFIRM to spend a point. You can save points and deploy now. Setup, Finish and Rescue are paths shared by every class."
+	dialog.dialog_autowrap = true
+	add_child(dialog)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(mini(360, int(get_viewport_rect().size.x) - 24), 250))
 
 func _preview(rank: int, key: String) -> void:
 	if not Progression.nodes().has(key):
 		_preview_rank(rank, key)
 		return
 	var r: Dictionary = host.flow.session().soldier(soldier_id)
-	if Progression.can_learn(r, key) != "": return
-	selected_key = key; selected_rank = rank
 	var node: Dictionary = Progression.nodes()[key]
-	comparison.text = "%s · %s\nCONFIRM: spend 1 training point (%d to %d)." % [node.name, node.description, Progression.training_points(r), Progression.training_points(r) - 1]
-	confirm.disabled = false; cancel.disabled = false; cancel.show()
+	var reason := Progression.can_learn(r, key)
+	var prereqs := str(Progression.nodes()[node.requires].name) if node.has("requires") else "None"
+	if key == "partner_mastery": prereqs = "Any Tier 3 upgrade"
+	var status := "Unlocked"
+	if key in r.s2_nodes: status = "Already have"
+	elif int(r.rank) < int(node.rank): status = "Locked — needs Rank %d" % int(node.rank)
+	elif reason != "": status = "Locked — " + reason
+	_set_pending(key if reason == "" else "", rank if reason == "" else 0)
+	comparison.text = "%s · %s\nRank %d · Prereqs: %s\n%s%s" % [node.name, node.description, int(node.rank), prereqs, status, " · CONFIRM: spend 1 training point (%d to %d)." % [Progression.training_points(r), Progression.training_points(r) - 1] if reason == "" else ""]
 	_show_preview.call_deferred()
-	for id in cards: cards[id].modulate = S.GOLD if id == key else Color.WHITE
 
 func _preview_rank(rank: int, key: String) -> void:
 	var r: Dictionary = host.flow.session().soldier(soldier_id)
 	var locked := bool(host.flow.session().state.get("skill_picks_locked", false))
-	if locked and rank <= r.get("picks", []).size(): return
-	if not Progression.set_choice(r.duplicate(true), rank, key, not locked): return
-	if selected_key == key and selected_rank == rank:
-		_confirm(); return
-	selected_key = key; selected_rank = rank
-	var catalog := Classes.ability_catalog()
-	var current: Dictionary = catalog.get(key, {})
-	var options: Array = Progression.tree_options(r, rank)
-	var other := str(options[0] if str(options[0]) != key else options[1]) if options.size() > 1 else ""
-	var rival: Dictionary = catalog.get(other, {})
-	comparison.text = "%s  %s %s   VS   %s  %s %s" % [str(current.get("name", key)), _main_number(current), _metric(current), str(rival.get("name", other)), _main_number(rival), _metric(rival)] if other != "" else "%s  ·  %s" % [str(current.get("name", key)), str(current.get("description", _effect_line(current)))]
-	confirm.disabled = false
-	cancel.disabled = false; cancel.show()
+	var picked: bool = r.get("picks", []).size() >= rank and str(r.picks[rank - 1]) == key
+	var available := not picked and Progression.set_choice(r.duplicate(true), rank, key, not locked)
+	var ability: Dictionary = Classes.ability_catalog().get(key, {})
+	var branch := "class path"
+	for entry in _rank_entries(r, rank, Classes.legacy_tree(str(r.cls)).get("specs", {})):
+		if str(entry.id) == key: branch = str(entry.branch)
+	var prereqs := "None" if rank == 1 else "Rank %d choice" % (rank - 1)
+	if rank >= 4: prereqs += " · " + branch
+	var status := "Unlocked"
+	if picked: status = "Already have"
+	elif rank > Progression.skill_rank(r): status = "Locked — needs Rank %d" % rank
+	elif locked and rank <= r.get("picks", []).size(): status = "Locked — rank choice already committed"
+	elif key not in Progression.tree_options(r, rank): status = "Locked — needs " + branch
+	elif not available: status = "Locked — choose earlier ranks"
+	_set_pending(key if available else "", rank if available else 0)
+	comparison.text = "%s · %s\nRank %d · Prereqs: %s\n%s" % [str(ability.get("name", key)), str(ability.get("description", _effect_line(ability))), rank, prereqs, status]
+	var chain := _chain_text(ability)
+	if chain != "": comparison.text += "\n" + chain
 	_show_preview.call_deferred()
-	var selected_card: Control = rows[rank].get_node("Pair%d/Skill_%s" % [rank, key])
-	for id in cards:
-		cards[id].modulate = S.GOLD if cards[id] == selected_card else Color.WHITE
 
 func _preview_respec() -> void:
 	var campaign = host.flow.session()
@@ -284,17 +301,14 @@ func _preview_respec() -> void:
 		comparison.text = blocker
 		_show_preview.call_deferred()
 		return
-	selected_key = "respec"; selected_rank = 0
-	for card in cards.values(): card.modulate = Color.WHITE
+	_set_pending("respec")
 	comparison.text = "Refund %d S2 training points. %s. CONFIRM to respec; cancel to keep your build." % [r.s2_nodes.size(), "Free at this rank" if int(r.rank) <= 3 else "Spend 30 Cr and advance 1 campaign day"]
 	confirm.disabled = false; cancel.disabled = false; cancel.show()
 	_show_preview.call_deferred()
 
 func _cancel() -> void:
-	selected_key = ""; selected_rank = 0
+	_set_pending()
 	comparison.text = "Preview cancelled. No training points, credits or days spent."
-	confirm.disabled = true; cancel.disabled = true; cancel.hide()
-	for card in cards.values(): card.modulate = Color.WHITE
 
 func _show_preview() -> void:
 	var scroll: Node = get_parent()
@@ -312,7 +326,7 @@ func _confirm() -> void:
 	elif Progression.nodes().has(selected_key):
 		if not Progression.learn(r, selected_key): return
 	elif not Progression.set_choice(r, selected_rank, selected_key, not bool(c.state.get("skill_picks_locked", false))): return
-	selected_key = ""; selected_rank = 0
+	_set_pending()
 	host.flow.save(); host._refresh(); host.arsenal._show_skills()
 
 # Read-only geometry/state telemetry for real-export phone proof; never injects gameplay input.
