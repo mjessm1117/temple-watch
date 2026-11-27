@@ -11,6 +11,7 @@ const StrategyUI = preload("res://scripts/campaign/strat_ui.gd")
 const Base = preload("res://scripts/campaign/strat_base.gd")
 const HomeBadges = preload("res://scripts/campaign/home_badges.gd")
 const HomeTabs = preload("res://scripts/campaign/home_tabs.gd")
+const Nav = preload("res://scripts/campaign/temple_nav.gd")
 const HomeResources = preload("res://scripts/campaign/home_resources.gd")
 const GalaxyCard = preload("res://scripts/campaign/home12_galaxy_card.gd")
 const Prefs = preload("res://scripts/campaign/strat_preferences.gd")
@@ -57,13 +58,16 @@ func _ready() -> void:
 	if panel_open: _slide_station()
 	if get_tree().current_scene == self: get_node("/root/CampaignFlow").temple_story.call_deferred()
 
+func _process(_delta: float) -> void:
+	Nav.update_notice(self)
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		var names := ["Command", "Roster", "Research", "Build", "Arsenal", "Teams", "Legacy"]
+		var names := Nav.ORDER + ["Build", "Arsenal", "Teams"]
 		if event.keycode >= KEY_1 and event.keycode <= KEY_7:
 			_change_page(names[event.keycode - KEY_1]); get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_ESCAPE and panel_open:
-			_close_station(); get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_ESCAPE:
+			Nav.back(self); get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_G:
 			_open_galaxy(); get_viewport().set_input_as_handled()
 func _build_shell() -> void:
@@ -110,49 +114,8 @@ func _build_shell() -> void:
 	for row in [title, resources]:
 		for child in row.get_children():
 			if child is Label: child.autowrap_mode = TextServer.AUTOWRAP_OFF
-	var foot_bg := ColorRect.new(); add_child(foot_bg); foot_bg.color = Color(0.02, 0.05, 0.065, 0.84)
-	foot_bg.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); foot_bg.offset_top = -116 if portrait else -64 if compact else -97
-	foot_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var footer := UI.column(7); add_child(footer); footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	footer.offset_left = safe.x + (12 if compact else 20); footer.offset_right = -safe.z - (12 if compact else 20)
-	footer.offset_top = -safe.w - (112 if portrait else 60 if compact else 88); footer.offset_bottom = -safe.w - (12 if compact else 14)
-	notice_label = UI.label("Select a room to manage the Order.  •  Gold: module ready  •  Dark: awaiting construction", 14, UI.MUTED)
-	if compact: notice_label.hide()
-	notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; footer.add_child(notice_label)
-	var nav := GridContainer.new(); nav.columns = 3 if portrait else 6 if compact else 10
-	nav.add_theme_constant_override("h_separation", 8 if compact else 7)
-	nav.add_theme_constant_override("v_separation", 4); footer.add_child(nav)
-	var names := ["Galaxy", "Arsenal", "Roster", "Research", "Build", "Command", "Legacy", "Teams", "Codex"]
-	var titles := {"Galaxy":"Galaxy", "Arsenal":"Armory", "Roster":"Squad", "Research":"Archives", "Build":"Build", "Command":"Council", "Legacy":"Memorial", "Teams":"Teams", "Codex":"Journal"}
-	for name in names:
-		var target: String = "Council" if name == "Command" else name
-		var button := UI.button(name, _change_page.bind(target)); button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size.y = 44
-		HomeTabs.decorate(button, name)
-		button.text = "   " + str(titles[name])
-		if compact: button.add_theme_font_size_override("font_size", 14)
-		button.mouse_entered.connect(func(): temple_view.sound.play())
-		if not compact or name in ["Galaxy", "Roster", "Research", "Build", "Command"]: nav.add_child(button)
-		nav_buttons[name] = button
-	var menu_button := UI.button("Menu", func(): get_node("/root/CampaignFlow").go("menu"))
-	menu_button.name = "MenuCommand"
-	menu_button.custom_minimum_size.y = 44; menu_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if compact:
-		var more := UI.button("More" if Phone.touch_device() else "⋯  More", _toggle_more); more.name = "MoreCommands"
-		more.custom_minimum_size.y = 48; more.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nav.add_child(more)
-		more_panel = UI.panel(Color(0.045, 0.09, 0.115, 0.98)); add_child(more_panel)
-		more_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		more_panel.offset_left = safe.x + 12; more_panel.offset_right = -safe.z - 12
-		more_panel.offset_top = -168 if portrait else -116; more_panel.offset_bottom = -116 if portrait else -64
-		var extras := HBoxContainer.new(); more_panel.add_child(extras)
-		for name in ["Arsenal", "Legacy", "Teams", "Codex"]:
-			var button: Button = nav_buttons[name]
-			button.custom_minimum_size.y = 48; button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			extras.add_child(button)
-		extras.add_child(menu_button); more_panel.hide()
-	else: nav.add_child(menu_button)
-	var readout := UI.column(5); add_child(readout); readout.position = Vector2(25, 124); readout.size.x = 200
+	Nav.build(self, compact, safe)
+	var readout := UI.column(5); add_child(readout); readout.position = Vector2(25, 172); readout.size.x = 200
 	readout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	readout.add_child(UI.label("THE ORDER ENDURES", 13, UI.ACCENT))
 	var active := 0; var wounded := 0; var built := 0
@@ -164,7 +127,6 @@ func _build_shell() -> void:
 	readout.add_child(UI.label("%d active · %d wounded\n%d / 8 wings online\n%d missions waiting" % [active, wounded, built, campaign.state.options.size()], 13, UI.MUTED))
 	readout.add_child(HomeResources.power_label(campaign))
 	readout.add_child(UI.label("%d staff · squad %d\nSith Darkness %d / 12" % [campaign.state.facility.workers.size(), campaign.squad_capacity(), campaign.darkness_segments()], 13, UI.ACCENT))
-	if not Phone.touch_device(): readout.add_child(UI.label("1–7 stations\nG galaxy · Esc close", 12, Color("627d87")))
 	if compact: readout.hide()
 	mini_galaxy = GalaxyCard.new(); add_child(mini_galaxy)
 	mini_galaxy.setup(campaign, compact)
@@ -186,7 +148,6 @@ func _build_shell() -> void:
 	var column := UI.column(8); station_panel.add_child(column)
 	var top := HBoxContainer.new(); column.add_child(top)
 	var heading := UI.label("TEMPLE STATION", UI.TYPE_CAPTION, UI.GOLD); heading.name = "StationHeading"; heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(heading)
-	top.add_child(UI.button("Temple view" if Phone.touch_device() else "← Temple view", _close_station))
 	var scroll := preload("res://scripts/touch_scroll.gd").new(); scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; column.add_child(scroll)
 	page_content = UI.column(13); page_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL; scroll.add_child(page_content)
@@ -194,6 +155,7 @@ func _build_shell() -> void:
 		_build_room_picker()
 		if portrait: room_picker.show()
 		phone_grid = null
+	Nav.layout_station(self)
 	_sync_ui_safe_rect.call_deferred()
 
 func _build_room_picker() -> void:
@@ -203,18 +165,17 @@ func _build_room_picker() -> void:
 	var portrait := get_viewport_rect().size.x < get_viewport_rect().size.y
 	room_picker.offset_left = safe.x + 12; room_picker.offset_right = -safe.z - 12
 	room_picker.anchor_top = 1.0 if portrait else 0.0
-	room_picker.offset_top = -minf(430.0, get_viewport_rect().size.y * 0.52) if portrait else safe.y + 58
-	room_picker.offset_bottom = -safe.w - (118 if portrait else 66)
+	room_picker.offset_top = -minf(430.0, get_viewport_rect().size.y * 0.52) if portrait else safe.y + 112
+	room_picker.offset_bottom = -safe.w - 126
 	add_child(room_picker)
 	var scroll := preload("res://scripts/touch_scroll.gd").new(); scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	room_picker.add_child(scroll)
 	var list := UI.column(8); list.size_flags_horizontal = Control.SIZE_EXPAND_FILL; scroll.add_child(list)
-	var close := UI.button("SHOW TEMPLE" if portrait else "CLOSE ROOMS", _toggle_rooms); close.custom_minimum_size.y = 44; list.add_child(close)
-	var ordered := ["war"]
+	var ordered := ["barracks", "archives", "council", "war"]
 	for id in temple_view.rooms:
-		if id != "war" and not (not temple_view.rooms[id].built and temple_view.rooms[id].kind in ["spire", "vault", "annex"]): ordered.append(id)
+		if id not in ordered and not (not temple_view.rooms[id].built and temple_view.rooms[id].kind in ["spire", "vault", "annex"]): ordered.append(id)
 	for id in temple_view.rooms:
-		if not temple_view.rooms[id].built and temple_view.rooms[id].kind in ["spire", "vault", "annex"]: ordered.append(id)
+		if id not in ordered and not temple_view.rooms[id].built and temple_view.rooms[id].kind in ["spire", "vault", "annex"]: ordered.append(id)
 	for id in ordered:
 		if not temple_view.rooms.has(id): continue
 		if not temple_view.rooms[id].built and temple_view.rooms[id].kind in ["spire", "vault", "annex"] and not list.has_node("SealedGroup"):
@@ -223,16 +184,28 @@ func _build_room_picker() -> void:
 		var key: String = TempleView.badge_key(str(id))
 		var badge: Dictionary = HomeBadges.collect(campaign).get(key, {})
 		var action := "  ·  %d %s" % [int(badge.count), str(badge.action)] if not badge.is_empty() else ""
-		var button := UI.button("%s%s" % [info.name, action], _select_phone_room.bind(str(id)))
+		if id == "archives": action = " · Archives" + action
+		var button := UI.button("%s%s" % [Nav.ROOM_NAMES.get(str(id), info.name), action], _select_phone_room.bind(str(id)))
 		button.name = "DrawerRoom_" + str(id); button.custom_minimum_size.y = 44
 		list.add_child(button)
 
 func _toggle_rooms() -> void:
-	if room_picker != null: room_picker.visible = not room_picker.visible
+	if room_picker != null:
+		var opening := not room_picker.visible
+		if opening and panel_open: _close_station()
+		room_picker.visible = opening
+		if opening:
+			if more_panel != null: more_panel.hide()
+			move_child(room_picker, get_child_count() - 1)
 	_sync_ui_safe_rect.call_deferred()
 
 func _toggle_more() -> void:
-	if more_panel != null: more_panel.visible = not more_panel.visible
+	if more_panel != null:
+		more_panel.visible = not more_panel.visible
+		if more_panel.visible:
+			if room_picker != null: room_picker.hide()
+			move_child(more_panel, get_child_count() - 1)
+		_sync_ui_safe_rect.call_deferred()
 
 func _select_phone_room(id: String) -> void:
 	room_picker.hide()
@@ -276,6 +249,7 @@ func _open_medical25() -> bool:
 
 func _close_station() -> void:
 	panel_open = false
+	Nav.update(self)
 	temple_view.restore_camera()
 	if room_picker != null and get_viewport_rect().size.x < get_viewport_rect().size.y: room_picker.show()
 	_sync_ui_safe_rect.call_deferred()
@@ -296,16 +270,12 @@ func _slide_station() -> void:
 		if not panel_open: return
 	station_panel.show()
 	_sync_ui_safe_rect.call_deferred()
-	var portrait := get_viewport_rect().size.x < get_viewport_rect().size.y
-	station_panel.offset_bottom = -Phone.safe_margins(get_viewport_rect().size).w - (118 if portrait else 66 if Phone.narrow(Phone.window_size()) else 100)
+	Nav.layout_station(self)
 	if Prefs.get_value("motion"):
 		station_panel.modulate.a = 1.0; return
 	station_panel.modulate.a = 0.0
-	station_panel.offset_left = 50; station_panel.offset_right = 30
-	panel_tween = create_tween().set_parallel(true)
+	panel_tween = create_tween()
 	panel_tween.tween_property(station_panel, "modulate:a", 1.0, 0.22)
-	panel_tween.tween_property(station_panel, "offset_left", 12.0 if get_viewport_rect().size.x < get_viewport_rect().size.y else 0.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	panel_tween.tween_property(station_panel, "offset_right", -12.0 if Phone.narrow(Phone.window_size()) else -20.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _refresh_shell() -> void:
 	if panel_tween != null: panel_tween.kill()
@@ -316,6 +286,8 @@ func _refresh_shell() -> void:
 	if panel_open and selected_room != "" and temple_view.rooms.has(selected_room): temple_view.focus_room(selected_room)
 
 func _change_page(name: String, room_id: String = "") -> void:
+	HomeTabs.visit(self, "Command" if name == "Council" else name)
+	if more_panel != null: more_panel.hide()
 	if room_picker != null: room_picker.hide()
 	selected_room = room_id
 	if name == "Galaxy": _open_galaxy(); return
@@ -327,6 +299,11 @@ func _change_page(name: String, room_id: String = "") -> void:
 
 func _show_page() -> void:
 	UI.clear(page_content)
+	page_content.size_flags_vertical = Control.SIZE_EXPAND_FILL if page == "Research" else Control.SIZE_FILL
+	page_content.get_parent().vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if page == "Research" else ScrollContainer.SCROLL_MODE_AUTO
+	Nav.layout_station(self)
+	_sync_ui_safe_rect()
+	Nav.update.call_deferred(self)
 	var heading := station_panel.find_child("StationHeading", true, false) as Label
 	if heading != null: heading.text = (str(temple_view.rooms[selected_room].name).to_upper() if selected_room != "" and temple_view.rooms.has(selected_room) else page.to_upper())
 	HomeTabs.update(nav_buttons, HomeBadges.collect(campaign), page, panel_open)
@@ -390,7 +367,7 @@ func _remember25() -> void:
 func _sync_ui_safe_rect() -> void:
 	if not is_instance_valid(temple_view) or not temple_view.is_inside_tree() or not temple_view.has_method("set_ui_safe_rect"): return
 	var covered := Rect2()
-	if is_instance_valid(station_panel) and panel_open and station_panel.visible:
+	if is_instance_valid(station_panel) and panel_open:
 		covered = station_panel.get_global_rect()
 	elif is_instance_valid(room_picker) and room_picker.visible:
 		covered = room_picker.get_global_rect()
@@ -424,10 +401,8 @@ func _command() -> void:
 	command.add_child(UI.label("Edicts: %s" % ", ".join(campaign.state.strategy.edict), 14, UI.MUTED))
 	var next := "A story mission awaits." if int(campaign.state.step) in [0, 2] else "%d crises await your decision." % campaign.state.options.size()
 	var box := _card("NEXT DEPLOYMENT", next)
-	box.add_child(UI.button("OPEN GALAXY  >" if Phone.touch_device() else "OPEN GALAXY  →", _open_galaxy))
 	box.add_child(UI.button("Rest 7 days", _rest))
 	var flow = get_node("/root/CampaignFlow")
-	if not campaign.state.pending_mission.is_empty(): box.add_child(UI.button("Resume deployment", func(): flow.go("squad")))
 	var era := int(campaign.state.era)
 	if era < 3 and (campaign.state.flags.get("boss_or_won" if era == 1 else "boss_ru_won", false) or campaign.state.flags.get("temple_scarred" if era == 1 else "e2_bomb_fired", false)):
 		box.add_child(UI.button("Begin the next era >" if Phone.touch_device() else "Begin the next era →", flow.advance_era))
@@ -478,8 +453,6 @@ func _roster() -> void:
 
 func _research() -> void:
 	StrategyUI.projects(self)
-	if int(campaign.state.wings.archives) == 0:
-		_card("ARCHIVES REQUIRED", "Build Archives to begin research.")
 
 func _arsenal() -> void:
 	var row := HFlowContainer.new(); page_content.add_child(row)
@@ -511,7 +484,7 @@ func _arsenal() -> void:
 		if Gear.slots(r, kind) == 0: continue
 		var slot_name := "SABER" if kind == "s" else "WEAPON" if kind == "w" else "ARMOR"
 		var equipped: Array = gear["smods" if kind == "s" else "mods" if kind == "w" else "amods"]
-		box = _card("%s MODULES" % slot_name, ("%d / %d slots  ·  tap to fit" if Phone.touch_device() else "%d / %d slots  ·  click to fit") % [equipped.size(), Gear.slots(r, kind)])
+		box = _card("%s MODULES" % slot_name, "%d / %d slots" % [equipped.size(), Gear.slots(r, kind)])
 		var module_row := HFlowContainer.new(); box.add_child(module_row)
 		var pool: Dictionary = Data.get_table("gear", "SMODS" if kind == "s" else "W_MODS" if kind == "w" else "AMODS")
 		for key in pool:
@@ -552,7 +525,7 @@ func _legacy() -> void:
 		var identity := "%s%s  ·  %s  ·  %d kills  ·  %d missions" % [r.n, " “%s”" % r.nick if str(r.get("nick", "")) != "" else "", r.cls, int(r.kills), int(r.missions)]
 		var box := _card(identity, "Rank %d  ·  %s" % [int(r.rank), str(r.status)])
 		StrategyUI.identity(self, box, r)
-		var nick := LineEdit.new(); nick.placeholder_text = "Nickname" if Phone.touch_device() else "Enter a nickname and press Enter"; nick.max_length = int(Data.get_table("legacy", "NICK_MAX")); nick.text_submitted.connect(_set_nick.bind(str(r.id))); box.add_child(nick)
+		var nick := LineEdit.new(); nick.placeholder_text = "Nickname"; nick.max_length = int(Data.get_table("legacy", "NICK_MAX")); nick.text_submitted.connect(_set_nick.bind(str(r.id))); box.add_child(nick)
 		if str(r.status) == "active" and int(r.rank) >= 4: box.add_child(UI.button("Retire to the Order", _retire.bind(str(r.id))))
 	var bonds := _card("BONDS", "Comrades gain bond points when they survive missions together.")
 	for pair in campaign.state.bonds:

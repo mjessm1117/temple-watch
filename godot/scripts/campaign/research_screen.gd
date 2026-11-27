@@ -4,6 +4,7 @@ const Queue = preload("res://scripts/campaign/research_queue.gd")
 const Rules = preload("res://scripts/campaign/w40_research_rules.gd")
 const UI = preload("res://scripts/campaign/ui.gd")
 const Theme13 = preload("res://scripts/armory13_theme.gd")
+const Phone = preload("res://scripts/phone_layout.gd")
 
 const SELECTED = "w32c_research_id"
 const ADVANCED = "w40_advanced_research"
@@ -11,7 +12,8 @@ const ACTIONS = {"loadout": "Assign extra medkit", "forms": "Choose Jedi form", 
 
 static func action_button(label: String, action: Callable, enabled: bool = true) -> Button:
 	var control := UI.button(label, action, enabled)
-	control.custom_minimum_size.y = 44
+	control.custom_minimum_size.y = 52
+	control.clip_text = true
 	control.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	control.tooltip_text = label
 	return control
@@ -26,10 +28,12 @@ static func _queue(view, id: String) -> void:
 		view._refresh_shell()
 
 static func _review(view, id: String) -> void:
+	var previous := view.find_child("ResearchProjectList", true, false) as ScrollContainer
+	var position := previous.scroll_vertical if previous != null else 0
 	view.set_meta(SELECTED, id)
 	view._show_page()
-	var scroll: ScrollContainer = view.page_content.get_parent()
-	scroll.set_deferred("scroll_vertical", 0)
+	var list := view.find_child("ResearchProjectList", true, false) as ScrollContainer
+	if list != null: list.set_deferred("scroll_vertical", position)
 
 static func _dismiss(view) -> void:
 	view.campaign.state.research.last = ""
@@ -62,7 +66,7 @@ static func _discard_legacy_plan(view, id: String) -> void:
 
 static func _toggle_advanced(view) -> void:
 	view.set_meta(ADVANCED, not bool(view.get_meta(ADVANCED, false)))
-	view._show_page()
+	_review(view, str(view.get_meta(SELECTED, "")))
 
 static func render(view) -> void:
 	if view.room_picker != null: view.room_picker.hide()
@@ -70,30 +74,141 @@ static func render(view) -> void:
 	Queue.ensure(c.state)
 	var data: Dictionary = Data.get_table("research", "RESEARCH")
 	var tiers: Array = Data.get_table("research", "R2_TIERS")
-	_details(view, data)
-	_header(view, data, tiers)
+	var selected := str(view.get_meta(SELECTED, ""))
+	if not data.has(selected):
+		selected = str(c.state.research.cur)
+		if not data.has(selected):
+			selected = str(tiers[0].ids[0])
+			for id in tiers[0].ids:
+				if Queue.can_queue(c, str(id)):
+					selected = str(id)
+					break
+		view.set_meta(SELECTED, selected)
+	var outer: ScrollContainer = view.page_content.get_parent()
+	outer.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	view.page_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var split := HBoxContainer.new()
+	split.name = "ResearchSplit"
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation", 8)
+	view.page_content.add_child(split)
+	var list := _scroll_column(split, "ResearchProjectList", 0.44)
+	for index in tiers.size():
+		list.add_child(UI.label(str(tiers[index].n), 14, UI.GOLD))
+		for id in tiers[index].ids: _project_row(view, list, data, str(id))
+	var expanded := bool(view.get_meta(ADVANCED, false))
+	list.add_child(action_button("Hide Advanced" if expanded else "Advanced projects", _toggle_advanced.bind(view)))
+	if expanded:
+		for branch in Data.get_table("research", "RES_TREE"):
+			list.add_child(UI.label(str(branch.n), 14, UI.GOLD))
+			for id in branch.ids:
+				if not Rules.is_replaced_legacy(str(id)): _project_row(view, list, data, str(id))
+	var detail := _scroll_column(split, "ResearchDetailScroll", 0.56)
+	var flavour: Node = view.page_content.get_node_or_null("RoomFlavour")
+	if flavour != null: flavour.reparent(detail)
+	_details(view, data, detail)
+	if flavour != null: detail.move_child(flavour, detail.get_child_count() - 1)
+	_header(view, data, tiers, detail)
 	var last := str(c.state.research.last)
 	if data.has(last):
 		var complete: Dictionary = data[last]
-		var toast: VBoxContainer = view._card("COMPLETED · " + str(complete.n), str(complete.desc))
+		var toast := _card(detail, "COMPLETED · " + str(complete.n), str(complete.desc))
 		_add_outcome(toast, view, last, complete)
 		toast.add_child(action_button("Dismiss", _dismiss.bind(view)))
-	for index in tiers.size():
-		_tier(view, data, tiers, index)
-	var workshop: VBoxContainer = view._card(Rules.HUYANG_TITLE, Rules.HUYANG_DESCRIPTION)
+	var workshop := _card(detail, Rules.HUYANG_TITLE, Rules.HUYANG_DESCRIPTION)
 	workshop.get_parent().name = "HuyangWorkshop"
-	var advanced: VBoxContainer = view._card("Advanced")
-	var expanded := bool(view.get_meta(ADVANCED, false))
-	advanced.add_child(action_button("Hide Advanced projects" if expanded else "Show Advanced projects", _toggle_advanced.bind(view)))
-	if expanded:
-		for branch in Data.get_table("research", "RES_TREE"):
-			advanced.add_child(UI.label(str(branch.n), 17, UI.GOLD))
-			for id in branch.ids:
-				if not Rules.is_replaced_legacy(str(id)):
-					_project_card(view, advanced, data, str(id))
-		_legacy_plans(view, data, advanced)
+	if expanded: _legacy_plans(view, data, detail)
 	Theme13.apply_tree(view.page_content)
+	sync_progress(view)
 	_enable_proof(view)
+
+static func _scroll_column(parent: Container, node_name: String, ratio: float) -> VBoxContainer:
+	var scroll := preload("res://scripts/touch_scroll.gd").new()
+	scroll.name = node_name
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_stretch_ratio = ratio
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	parent.add_child(scroll)
+	var column := UI.column(6)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(column)
+	return column
+
+static func _card(parent: VBoxContainer, title: String, description: String = "") -> VBoxContainer:
+	var panel := UI.panel(UI.SURFACE_RAISED)
+	parent.add_child(panel)
+	var column := UI.column(7)
+	panel.add_child(column)
+	column.add_child(UI.label(title, 17, UI.GOLD))
+	if description != "": column.add_child(UI.label(description, 14, UI.MUTED))
+	return column
+
+static func _project_row(view, parent: VBoxContainer, data: Dictionary, id: String) -> void:
+	var c = view.campaign
+	var reason := Queue.queue_blocker(c, id)
+	var status := "Done" if reason == "Complete" else "Active" if reason == "In progress" else "Queued" if reason == "Queued" else "Locked" if reason != "" else "Ready"
+	var button := action_button("", _review.bind(view, id))
+	button.name = id
+	button.tooltip_text = "%s · %s" % [data[id].n, reason if reason != "" else "Ready to research"]
+	button.toggle_mode = true
+	button.button_pressed = id == str(view.get_meta(SELECTED, ""))
+	parent.add_child(button)
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 7; row.offset_right = -7
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(row)
+	var title := UI.label(str(data[id].n), 14)
+	title.name = "ProjectName"
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(title)
+	var badge := UI.label(status, 14, UI.ACCENT if status in ["Ready", "Active", "Done"] else UI.MUTED)
+	badge.name = "ProjectStatus"
+	badge.autowrap_mode = TextServer.AUTOWRAP_OFF
+	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var chip := UI.style(UI.PANEL_ALT, UI.BORDER)
+	chip.set_content_margin_all(3)
+	badge.add_theme_stylebox_override("normal", chip)
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(badge)
+
+static func primary_action(view) -> Dictionary:
+	var id := str(view.get_meta(SELECTED, ""))
+	var data: Dictionary = Data.get_table("research", "RESEARCH")
+	return {"label": "Start Research", "enabled": data.has(id) and Queue.can_queue(view.campaign, id), "action": _queue.bind(view, id)}
+
+static func sync_progress(view) -> void:
+	var column: VBoxContainer = view.page_content
+	var previous := column.get_node_or_null("ResearchProgress")
+	if previous != null:
+		column.remove_child(previous)
+		previous.queue_free()
+	var active := str(view.campaign.state.research.cur)
+	var data: Dictionary = Data.get_table("research", "RESEARCH")
+	if view.page != "Research" or not data.has(active): return
+	var project: Dictionary = data[active]
+	var progress := UI.column(3)
+	progress.name = "ResearchProgress"
+	column.add_child(progress)
+	var status := "%s — %d days left" % [project.n, Queue.eta(view.campaign, active)]
+	var blocker := Queue.archive_blocker(view.campaign.state)
+	if blocker != "": status += " · Paused: " + blocker
+	var caption := UI.label(status, 14, UI.GOLD)
+	caption.name = "ResearchProgressLabel"
+	progress.add_child(caption)
+	var bar := ProgressBar.new()
+	bar.name = "ResearchProgressBar"
+	bar.custom_minimum_size.y = 8
+	bar.show_percentage = false
+	bar.max_value = maxf(1.0, float(project.days))
+	bar.value = float(view.campaign.state.research.prog)
+	progress.add_child(bar)
 
 static func _legacy_plans(view, data: Dictionary, advanced: VBoxContainer) -> void:
 	var c = view.campaign
@@ -107,10 +222,10 @@ static func _legacy_plans(view, data: Dictionary, advanced: VBoxContainer) -> vo
 		actions.add_child(action_button("Review", _review.bind(view, str(id)), Queue.can_queue(c, str(id))))
 		actions.add_child(action_button("Remove plan", _discard_legacy_plan.bind(view, str(id))))
 
-static func _header(view, data: Dictionary, tiers: Array) -> void:
+static func _header(view, data: Dictionary, tiers: Array, parent: VBoxContainer) -> void:
 	var c = view.campaign
 	var archive := Queue.archive_blocker(c.state)
-	var top: VBoxContainer = view._card("Mission breakthroughs")
+	var top := _card(parent, "Mission breakthroughs")
 	top.get_parent().name = "ResearchOverview"
 	if archive != "": top.add_child(UI.label(archive, 15, UI.GOLD))
 	if int(c.state.wings.archives) <= 0 and c.state.build != "archives":
@@ -170,79 +285,47 @@ static func _first_study(top: VBoxContainer, view, data: Dictionary, tiers: Arra
 	top.add_child(first)
 	top.add_child(UI.label("%s · %s" % [Queue.cost_text(project.cost), project.desc], 14))
 
-static func _details(view, data: Dictionary) -> void:
+static func _details(view, data: Dictionary, parent: VBoxContainer) -> void:
 	var id := str(view.get_meta(SELECTED, ""))
 	if not data.has(id): return
 	var c = view.campaign
 	var project: Dictionary = data[id]
 	var done := Rules.has_unlock(c.state, id)
-	var panel: VBoxContainer = view._card(("Completed · " if done else "CONFIRM RESEARCH · ") + str(project.n), str(project.desc))
+	var panel := _card(parent, str(project.n))
 	panel.get_parent().name = "ResearchDetails"
-	if done:
-		_outcome_options(panel, view, str(project.get("next", "")))
-	else:
-		panel.add_child(UI.label(_schedule(c, project, id), 14, UI.GOLD))
-		panel.add_child(UI.label(_requirements(data, id, project), 14, UI.MUTED))
-		var follow := _follow_on(c.state, project)
-		if follow != "": panel.add_child(UI.label(follow, 14))
-		var reason := Queue.start_blocker(c, id)
-		if reason != "": panel.add_child(UI.label("Starts when ready · " + reason, 14, UI.DANGER))
-		panel.add_child(action_button("Confirm study", _queue.bind(view, id), Queue.can_queue(c, id)))
-	panel.add_child(action_button("Close", _review.bind(view, "")))
-
-static func _tier(view, data: Dictionary, tiers: Array, index: int) -> void:
-	var tier: Dictionary = tiers[index]
-	var description := "Powered Archives"
-	if index > 0:
-		description = "Any %d %s projects and %d completed tactical missions (%d/%d)" % [int(tier.projects), tiers[index - 1].n, int(tier.missions), mini(Rules.mission_count(view.campaign.state), int(tier.missions)), int(tier.missions)]
-	var section: VBoxContainer = view._card(str(tier.n), description)
-	var grid := GridContainer.new()
-	grid.name = "ResearchTier" + str(index + 1)
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	section.add_child(grid)
-	for id in tier.ids:
-		_project_card(view, grid, data, str(id))
-
-static func _project_card(view, parent: Container, data: Dictionary, id: String) -> void:
-	var c = view.campaign
-	var project: Dictionary = data[id]
-	var panel := UI.panel(UI.PANEL_ALT)
-	panel.name = id
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(panel)
-	var column := UI.column(5)
-	panel.add_child(column)
-	column.add_child(UI.label(str(project.n), 17, UI.GOLD))
-	var cost := UI.label(_schedule(c, project, id), 14, UI.ACCENT)
-	cost.name = "StudyCost"
-	column.add_child(cost)
-	var outcome := UI.label(str(project.desc), 14)
-	outcome.name = "StudyOutcome"
-	column.add_child(outcome)
+	panel.get_child(0).name = "ResearchProjectTitle"
+	var art := TextureRect.new()
+	art.name = "ResearchThumbnail"
+	var art_name: String = {"loadout": "utility", "forms": "saber", "blaster": "blaster", "armor": "armor"}.get(str(project.get("next", "")), "module")
+	art.texture = load("res://assets/loadout/icons13/%s.png" % art_name)
+	art.custom_minimum_size = Vector2(48, 48) if Phone.narrow(Phone.window_size()) else Vector2(64, 64)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	panel.add_child(art)
+	var cost := UI.label(Queue.cost_text(project.cost), 14, UI.ACCENT)
+	cost.name = "ResearchCost"; panel.add_child(cost)
+	var days := UI.label("%d days · %d at current rate" % [int(project.days), Queue.eta(c, id)], 14, UI.GOLD)
+	days.name = "ResearchDays"; panel.add_child(days)
+	if view.size.x >= 600 and view.size.y < 600:
+		var hero := HBoxContainer.new()
+		hero.add_theme_constant_override("separation", 8)
+		panel.add_child(hero); panel.move_child(hero, 0)
+		art.reparent(hero)
+		art.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var facts := UI.column(2)
+		facts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hero.add_child(facts)
+		panel.get_node("ResearchProjectTitle").reparent(facts)
+		cost.reparent(facts); days.reparent(facts)
+	var description := UI.label(str(project.desc), 14)
+	description.name = "ResearchDescription"; panel.add_child(description)
+	panel.add_child(UI.label(_requirements(data, id, project), 14, UI.MUTED))
 	var follow := _follow_on(c.state, project)
-	if follow != "":
-		var follow_on := UI.label(follow, 14, UI.MUTED)
-		follow_on.name = "StudyFollowOn"
-		column.add_child(follow_on)
-	var requirements := UI.label(_requirements(data, id, project), 14, UI.MUTED)
-	requirements.name = "StudyRequirements"
-	column.add_child(requirements)
+	if follow != "": panel.add_child(UI.label(follow, 14))
 	var reason := Queue.queue_blocker(c, id)
-	var done := reason == "Complete"
 	if reason == "": reason = Queue.start_blocker(c, id)
-	if reason != "": column.add_child(UI.label(reason, 14, UI.ACCENT if done else UI.MUTED))
-	if done:
-		_add_outcome(column, view, id, project)
-	elif Queue.can_queue(c, id):
-		var review := action_button("Review", _review.bind(view, id))
-		review.name = "ReviewStudy"
-		column.add_child(review)
-
-static func _schedule(c, project: Dictionary, id: String) -> String:
-	var expected := Queue.eta(c, id)
-	return "%s · %d base days\n%d campaign days at current rate" % [Queue.cost_text(project.cost), int(project.days), expected]
+	if reason != "": panel.add_child(UI.label(reason, 14, UI.ACCENT if done else UI.MUTED))
+	if done: _outcome_options(panel, view, str(project.get("next", "")))
 
 static func _follow_on(state: Dictionary, project: Dictionary) -> String:
 	var follow := str(project.get("follow_on", ""))

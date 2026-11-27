@@ -40,4 +40,8 @@ static func collect(c) -> Dictionary:
 		var id: String = keys[(int(c.state.month) - 1) % keys.size()]
 		if not c.state.strategy.votes.has("%d:%s" % [c.state.month, id]):
 			result["Command"] = {"count":1, "why":"Council vote pending: %s" % votes[id].n, "action":"Vote"}
+	for key in result:
+		var count := int(result[key].count)
+		var item: String = {"Galaxy":"mission", "Research":"research opportunity", "Roster":"squad update", "Build":"build opportunity", "Command":"strategy decision"}.get(key, "update")
+		result[key]["label"] = "%d %s%s available" % [count, item, "s" if count != 1 else ""]
 	return result

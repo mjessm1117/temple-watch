@@ -1,0 +1,121 @@
+extends RefCounted
+## Shared Temple navigation: a stable tab rail and one level of Back.
+const UI = preload("res://scripts/campaign/ui.gd")
+const Phone = preload("res://scripts/phone_layout.gd")
+const Tabs = preload("res://scripts/campaign/home_tabs.gd")
+const Badges = preload("res://scripts/campaign/home_badges.gd")
+const Research = preload("res://scripts/campaign/research_screen.gd")
+const Squad = preload("res://scripts/campaign/squad.gd")
+const ORDER = ["Roster", "Research", "Command", "Galaxy"]
+const TITLES = {"Roster":"Squad Bay", "Research":"Research", "Command":"Strategy", "Galaxy":"Deploy", "Arsenal":"Armory", "Build":"Build", "Legacy":"Memorial", "Teams":"Teams", "Codex":"Journal"}
+const ROOM_NAMES = {"barracks":"Squad Bay", "archives":"Research", "council":"Strategy", "war":"Deploy"}
+
+static func build(view, compact: bool, safe: Vector4) -> void:
+	var background := Panel.new(); background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	background.add_theme_stylebox_override("panel", UI.style(UI.BG)); view.add_child(background)
+	background.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); background.offset_top = -safe.w - 122
+	var footer := UI.column(6); footer.name = "TempleNavigation"
+	view.add_child(footer); footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	footer.offset_left = safe.x + 12; footer.offset_right = -safe.z - 12
+	footer.offset_top = -safe.w - 118; footer.offset_bottom = -safe.w - 8
+	var nav := HBoxContainer.new(); nav.name = "NavigationTabs"; nav.add_theme_constant_override("separation", 4)
+	footer.add_child(nav)
+	for key in ORDER + ["Arsenal", "Build", "Legacy", "Teams", "Codex"]:
+		var button := UI.button(TITLES[key], view._change_page.bind(key))
+		button.custom_minimum_size = Vector2(0, 52); button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		Tabs.decorate(button, key); button.text = TITLES[key]
+		button.add_theme_font_size_override("font_size", 14 if compact else 16)
+		button.get_node("Icon").hide()
+		if key in ORDER: nav.add_child(button)
+		view.nav_buttons[key] = button
+	var actions := HBoxContainer.new(); actions.name = "NavigationActions"; footer.add_child(actions)
+	var back_button := UI.button("← Back", back.bind(view)); back_button.name = "TempleBack"; back_button.custom_minimum_size = Vector2(94, 52)
+	actions.add_child(back_button)
+	var more := UI.button("More", view._toggle_more); more.name = "MoreCommands"; more.custom_minimum_size = Vector2(64, 52)
+	actions.add_child(more)
+	var spacer := Control.new(); spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL; actions.add_child(spacer)
+	var primary := UI.button("Deploy", advance.bind(view)); primary.name = "PrimaryAction"; primary.custom_minimum_size = Vector2(172, 52)
+	primary.add_theme_color_override("font_color", UI.GOLD)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		primary.add_theme_stylebox_override(state, UI.style(Color("263b40") if state == "normal" else Color("31505a"), UI.GOLD))
+	actions.add_child(primary)
+	view.notice_label = UI.label("Select a room to manage the Order.", 14, UI.MUTED)
+	view.notice_label.name = "TempleNotice"; view.notice_label.hide(); view.add_child(view.notice_label)
+	view.notice_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	view.notice_label.offset_left = safe.x + 12; view.notice_label.offset_right = -safe.z - 12
+	view.notice_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	view.notice_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	view.notice_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	view.notice_label.mouse_filter = Control.MOUSE_FILTER_IGNORE; view.notice_label.z_index = 4
+	view.notice_label.add_theme_stylebox_override("normal", UI.style(UI.PANEL_ALT, UI.GOLD))
+	view.more_panel = UI.panel(UI.SURFACE_RAISED); view.more_panel.name = "MorePanel"; view.add_child(view.more_panel)
+	view.more_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	view.more_panel.offset_left = safe.x + 12; view.more_panel.offset_right = -safe.z - 12
+	view.more_panel.offset_top = -safe.w - 318; view.more_panel.offset_bottom = -safe.w - 126
+	var extras := GridContainer.new(); extras.columns = 2 if view.size.x < 600 else 3; view.more_panel.add_child(extras)
+	for key in ["Arsenal", "Build", "Legacy", "Teams", "Codex"]: extras.add_child(view.nav_buttons[key])
+	var settings := UI.button("Settings", func(): view.get_node("/root/CampaignFlow").open_settings())
+	settings.name = "MenuCommand"; settings.custom_minimum_size.y = 52; extras.add_child(settings)
+	view.more_panel.hide()
+
+static func back(view) -> void:
+	if view.more_panel != null and view.more_panel.visible:
+		view.more_panel.hide(); return
+	if view.panel_open:
+		view._close_station(); return
+	if view.room_picker != null and view.room_picker.visible:
+		view._toggle_rooms(); return
+	view.get_node("/root/CampaignFlow").go("menu")
+
+static func advance(view) -> void:
+	if view.panel_open and view.page == "Research":
+		var next: Dictionary = Research.primary_action(view)
+		if bool(next.get("enabled", false)): next.action.call()
+	elif view.panel_open and view.page == "Roster":
+		Squad.open_from_temple(view.get_tree(), view.selected_id)
+	elif not view.campaign.state.pending_mission.is_empty():
+		view.get_node("/root/CampaignFlow").save()
+		view.get_node("/root/CampaignFlow").go("squad")
+	else: view._open_galaxy()
+
+static func update(view) -> void:
+	var primary := view.find_child("PrimaryAction", true, false) as Button
+	if primary == null: return
+	primary.text = "Prepare Squad" if view.panel_open and view.page == "Roster" else "Deploy"
+	primary.disabled = false
+	if view.panel_open and view.page == "Research":
+		var next: Dictionary = Research.primary_action(view)
+		primary.text = str(next.get("label", "Start Research")); primary.disabled = not bool(next.get("enabled", false))
+	var banner: Control = view.find_child("TaskRailCard", true, false)
+	if banner != null: banner.visible = not (view.panel_open and view.page == "Research")
+	var progress: Node = view.station_panel.find_child("ResearchProgress", true, false)
+	if progress != null: progress.visible = view.panel_open and view.page == "Research"
+	Tabs.update(view.nav_buttons, Badges.collect(view.campaign), view.page, view.panel_open)
+	Tabs.explain_first_visit(view)
+
+static func layout_station(view) -> void:
+	var safe := Phone.safe_margins(view.get_viewport_rect().size)
+	var compact := Phone.narrow(Phone.window_size())
+	var portrait: bool = view.size.x < view.size.y
+	var research: bool = view.page == "Research"
+	view.station_panel.anchor_left = 0.0 if portrait or research else 0.53 if compact else 0.55
+	view.station_panel.anchor_top = 0.0
+	view.station_panel.offset_left = safe.x + 12 if portrait or research else 0
+	view.station_panel.offset_right = -safe.z - 12
+	view.station_panel.offset_top = safe.y + (112 if compact else 172) if research or not portrait else maxf(safe.y + 112, view.size.y * 0.47)
+	view.station_panel.offset_bottom = -safe.w - 126
+	var heading: Control = view.station_panel.find_child("StationHeading", true, false)
+	if heading != null: heading.get_parent().visible = not research
+	if research:
+		view.station_panel.offset_top = safe.y + (58 if compact else 114)
+		var style: StyleBoxFlat = view.station_panel.get_theme_stylebox("panel").duplicate()
+		style.set_content_margin_all(8); view.station_panel.add_theme_stylebox_override("panel", style)
+
+static func update_notice(view) -> void:
+	if not is_instance_valid(view.notice_label): return
+	var notice: Label = view.notice_label
+	notice.visible = not notice.text.is_empty() and not notice.text.begins_with("Select a room")
+	if not notice.visible: return
+	var safe := Phone.safe_margins(view.get_viewport_rect().size)
+	notice.offset_top = safe.y + (4 if view.panel_open and view.page == "Research" else 56 if Phone.narrow(Phone.window_size()) else 114)
+	notice.offset_bottom = notice.offset_top + 44

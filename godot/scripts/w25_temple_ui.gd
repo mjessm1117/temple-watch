@@ -23,16 +23,19 @@ static func add_task_rail(view, compact: bool, safe: Vector4) -> void:
 	var rail := UI.button("", func(): view.temple_view.activate_room(view.priority_room))
 	rail.name = "TaskRailCard"; rail.tooltip_text = reason
 	rail.custom_minimum_size.y = 44
-	rail.position = Vector2(safe.x + 65 if compact else view.get_viewport_rect().size.x * 0.85, safe.y + (55 if compact else 116))
-	rail.size = Vector2(minf(290 if view.get_viewport_rect().size.x < view.get_viewport_rect().size.y else 210, view.get_viewport_rect().size.x - rail.position.x - safe.z - 12), 68)
-	rail.add_theme_font_size_override("font_size", 14)
-	var caption := UI.label("NEXT  ·  " + label + "\n" + reason, 14, UI.TEXT)
+	view.add_child(rail)
+	rail.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	rail.offset_left = safe.x + 12
+	rail.offset_right = -safe.z - (132 if compact and view.size.x > view.size.y else 12)
+	rail.offset_top = safe.y + (56 if compact else 114); rail.offset_bottom = rail.offset_top + 44
+	var caption := UI.label(label, 14, UI.TEXT); caption.name = "PriorityBannerText"
 	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.offset_left = 10; caption.offset_right = -10
+	caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+	caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rail.add_child(caption)
-	view.add_child(rail)
 
 static func medical_status(campaign: RefCounted) -> String:
 	return medical_status_state(campaign.state)
