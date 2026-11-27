@@ -79,6 +79,7 @@ static func hire(c, id: String) -> bool:
 		var r := {"id":"u%d" % next_id, "n":candidate.n, "cls":candidate.cls, "title":"Padawan" if jedi else "Recruit", "tier":"Padawan" if jedi else "Recruit", "rank":1, "xp":0, "dark":0, "picks":[], "pick":1, "classes":[Classes.class_id(str(candidate.cls))], "cross_picks":[], "trained_padawans":[], "legacies":[], "wound":0, "status":"active", "kills":0, "missions":0, "stress":0, "scars":[], "assign":"", "bonus":{}, "fatigue":0, "extra_picks":[], "ability_slots":0,
 			"col":"#72e0a4" if jedi else "#d9a05b", "gear":{"w":0 if jedi else 1,"armor":"robes" if jedi else "light","mods":[],"amods":[],"smods":[],"saber":1 if jedi else 0,"trait":"","util":"none","form":"shiiCho","mk":{"w":1,"a":1,"s":1}}}
 		BasicGear.ensure(r)
+		r.pick = Progression.pending_rank(r)
 		c.state.roster.append(r); c.state.cands.erase(candidate); c.ensure_teams(); c.Identity.ensure(c)
 		c.state.news.append("%s joined the Order." % r.n)
 		return true
@@ -116,6 +117,10 @@ static func train(c, id: String, mode: String, perk: String = "") -> bool:
 	return true
 
 static func extra_options(r: Dictionary) -> Array:
+	Progression.migrate(r)
+	# A build using only S2 upgrades trains through its tree, not extra abilities.
+	var s2_started: bool = bool(r.get("s2_training_started", false)) or not r.s2_nodes.is_empty()
+	if s2_started and r.picks.is_empty() and r.extra_picks.is_empty() and not bool(r.get("rank_retraining", false)): return []
 	var out := []
 	for rank in range(1, mini(2, int(r.rank)) + 1):
 		for perk in Progression.tree_options(r, rank):
@@ -151,7 +156,9 @@ static func tick(c) -> void:
 			var r: Dictionary = c.soldier(training.id)
 			if not r.is_empty():
 				match str(training.mode):
-					"retrain": r.picks = []; r.extra_picks = []; r.erase("spec"); r.pick = Progression.pending_rank(r)
+					"retrain":
+						r.picks = []; r.extra_picks = []; r.erase("spec")
+						r.rank_retraining = true; r.pick = Progression.pending_rank(r)
 					"slot": r.ability_slots = int(r.ability_slots) + 1
 					"ability": r.extra_picks.append(training.perk)
 				r.assign = ""

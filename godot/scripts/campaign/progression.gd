@@ -77,6 +77,7 @@ static func can_learn(r: Dictionary, id: String) -> String:
 static func learn(r: Dictionary, id: String) -> bool:
 	if can_learn(r, id) != "": return false
 	r.s2_nodes.append(id)
+	r.s2_training_started = true
 	r.pick = pending_rank(r)
 	return true
 
@@ -97,6 +98,8 @@ static func respec(r: Dictionary, campaign = null, in_combat: bool = false) -> D
 	var paid := int(r.get("rank", 1)) > 3
 	if paid: campaign.spend({"credits":30})
 	r.s2_nodes = []
+	# Refunding upgrades does not reopen the old extra-ability purchase path.
+	r.s2_training_started = true
 	r.pick = pending_rank(r)
 	if paid: campaign.advance_days(1)
 	return {"ok":true, "reason":"Training points refunded", "credits":30 if paid else 0, "days":1 if paid else 0}
@@ -141,16 +144,23 @@ static func pending_rank(r: Dictionary) -> int:
 	return _pending_rank(r)
 
 static func _pending_rank(r: Dictionary) -> int:
+	# Automatic starters and optional S2 points do not start a legacy rank tree.
+	if r.get("picks", []).is_empty() and not bool(r.get("rank_retraining", false)): return 0
+	return _next_rank_choice(r)
+
+static func _next_rank_choice(r: Dictionary) -> int:
 	var rank: int = r.get("picks", []).size() + 1
 	return rank if rank <= skill_rank(r) and not tree_options(r, rank).is_empty() else 0
 
 static func choose(r: Dictionary, pick: String) -> bool:
 	migrate(r)
 	if NODE_DATA.has(pick): return learn(r, pick)
-	var rank := pending_rank(r)
+	# Explicit legacy choices can start a tree without making S2 points mandatory.
+	var rank := _next_rank_choice(r)
 	if rank == 0 or not tree_options(r, rank).has(pick): return false
 	if not r.has("picks"): r.picks = []
 	r.picks.append(pick)
+	r.erase("rank_retraining")
 	if rank == 3:
 		var specs: Dictionary = Classes.legacy_tree(str(r.cls)).get("specs", {})
 		for key in specs:
@@ -176,6 +186,7 @@ static func set_choice(r: Dictionary, rank: int, pick: String, allow_respec: boo
 		picks[index] = pick
 	else: picks.append(pick)
 	r.picks = picks
+	r.erase("rank_retraining")
 	if rank == 3:
 		var specs: Dictionary = Classes.legacy_tree(str(r.cls)).get("specs", {})
 		for key in specs:

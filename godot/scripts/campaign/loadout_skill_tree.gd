@@ -106,7 +106,8 @@ func build() -> void:
 	_rank_overview(r)
 
 func _rank_overview(r: Dictionary) -> void:
-	add_child(_label("RANK ABILITIES · unlocked by promotion", 14, S.CYAN))
+	var legacy: bool = not r.get("picks", []).is_empty() or bool(r.get("rank_retraining", false))
+	add_child(_label("RANK ABILITIES · unlocked by promotion" if legacy else "RANKS · earn training points by promotion", 14, S.CYAN))
 	var locked := bool(host.flow.session().state.get("skill_picks_locked", false))
 	var side_name := "jedi" if Progression.is_jedi(r) else "soldier"
 	var specs: Dictionary = Classes.legacy_tree(str(r.cls)).get("specs", {})
@@ -117,6 +118,7 @@ func _rank_overview(r: Dictionary) -> void:
 	var col_width := clampf((maxf(450.0, host.size.x - 215.0) - 14.0) / 3.0, 145.0, 238.0)
 	for rank in range(1, Classes.ranks(side_name).size() + 1):
 		var column := S.column(4); column.name = "Rank%d" % rank
+		column.custom_minimum_size.y = 44
 		if phone: ranks.add_child(column)
 		elif rank > 3: add_child(column)
 		else:
@@ -127,8 +129,13 @@ func _rank_overview(r: Dictionary) -> void:
 		var tier_text := tier.to_upper() if tier == rank_title else "%s / %s" % [tier.to_upper(), rank_title.to_upper()]
 		var picked_id := str(r.get("picks", [])[rank - 1]) if r.get("picks", []).size() >= rank else ""
 		var picked_name := str(catalog.get(picked_id, {}).get("name", picked_id)) if picked_id != "" else "None"
-		var heading := UI.label("R%d  /  %s  ·  Pick: %s" % [rank, tier_text, picked_name], 11, S.CYAN)
+		var heading := UI.label("R%d  /  %s" % [rank, tier_text] + ("  ·  Pick: " + picked_name if legacy else ""), 11, S.CYAN)
 		heading.name = "Tier"; heading.clip_text = false; heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; column.add_child(heading)
+		var description := _label("Automatic class actions" if rank == 1 else "+1 training point · improved battle stats", 12)
+		description.name = "Description"; column.add_child(description)
+		var reason := _label("REACHED" if rank <= int(r.rank) else "Reach rank %d" % rank, 12, S.MUTED)
+		reason.name = "LockReason"; column.add_child(reason)
+		if not legacy: continue
 		var entries := _rank_entries(r, rank, specs)
 		var pair: BoxContainer = HBoxContainer.new() if not phone and rank <= 3 else S.column(4)
 		pair.name = "Pair%d" % rank; column.add_child(pair)

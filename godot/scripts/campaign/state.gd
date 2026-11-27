@@ -130,6 +130,11 @@ func _migrate() -> void:
 		BasicGear.ensure(r)
 		if not r.has("assign"): r.assign = ""
 		if not r.has("stress"): r.stress = 0
+		# Older completed retrains recorded the reopened rank-one choice only in pick.
+		if r.picks.is_empty() and int(r.pick) == 1 and not r.get("s2_legacy_picks", []).is_empty():
+			r.rank_retraining = true
+		# Refresh saved promotion badges using the current S2/legacy distinction.
+		r.pick = Progression.pending_rank(r)
 	story = Story.new(state)
 	# --- wave10 story ---
 	preload("res://scripts/campaign/bond_story.gd").ensure(state)
