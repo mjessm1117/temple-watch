@@ -127,10 +127,14 @@ func battle(value: Vector2i) -> void:
 		for icon in badges: check(icon.get_global_rect().end.y <= head.y - 7.0, "%s %s badge above head" % [value, tagged.name])
 	if value.x == 844: await shot("battle-844x390")
 	else: await shot("battle-667x375")
-	for control in [phone.ability_buttons[0], badge, phone.unit_card]:
+	var ability_control: Button = phone.ability_buttons[0]
+	if not ability_control.is_visible_in_tree():
+		ability_control = game.hud_controls.night.margin_buttons.buttons.dash
+	check(ability_control.is_visible_in_tree(), "%s ability gesture target is visible" % value)
+	for control in [ability_control, badge, phone.unit_card]:
 		var before: Vector3 = game.pivot
 		await swipe(control.get_global_rect().get_center())
-		if control == phone.ability_buttons[0]:
+		if control == ability_control:
 			check(game.pivot.distance_to(before) < 0.03, "%s ability drag leaves board still" % value)
 		else:
 			check(game.pivot.distance_to(before) < 0.03, "%s drag from %s leaves board still" % [value, control.name])

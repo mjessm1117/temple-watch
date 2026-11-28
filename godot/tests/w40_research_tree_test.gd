@@ -388,13 +388,24 @@ func _screen() -> void:
 		"Powered Archives · any 2 Tier A projects · 2 tactical missions",
 		"Powered Archives · any 2 Tier B projects · 5 tactical missions"
 	]
+	var tiers: Array = Data.get_table("research", "R2_TIERS")
 	for tier in range(1, 4):
 		var grid := temple.find_child("ResearchTier" + str(tier), true, false) as GridContainer
 		check(grid != null and grid.columns == 2 and grid.get_child_count() == 4, "rendered Tier %d is a 2×2 grid" % tier)
-		if grid == null: continue
-		for card in grid.get_children():
-			var label := card.find_child("StudyRequirements", true, false) as Label
-			check(label != null and label.text == requirements[tier - 1], "exact prerequisites on " + str(card.name))
+		var list := temple.find_child("ResearchProjectList", true, false)
+		var rows := 0
+		for id in tiers[tier - 1].ids:
+			var row := list.find_child(str(id), true, false) as Button
+			if row == null: continue
+			rows += 1
+			check(row.size.y >= 44, "touch-sized project " + str(id))
+			row.pressed.emit()
+			for frame in 2: await process_frame
+			var label := temple.find_child("StudyRequirements", true, false) as Label
+			check(label != null and label.text == requirements[tier - 1], "exact prerequisites on " + str(id))
+			check(flow.campaign.state.research.queue.is_empty() and int(flow.campaign.state.res.credits) == 500, "project preview never queues or spends")
+			list = temple.find_child("ResearchProjectList", true, false)
+		check(rows == 4, "rendered Tier %d retains all four projects in the W41 list" % tier)
 	var workshop := temple.find_child("HuyangWorkshop", true, false) as PanelContainer
 	check(workshop != null and workshop.find_children("*", "BaseButton", true, false).is_empty(), "workshop card has no interactive control")
 	var first := temple.find_child("FirstStudyButton", true, false) as Button
@@ -404,10 +415,9 @@ func _screen() -> void:
 	var details := temple.find_child("ResearchDetails", true, false)
 	check(details != null and flow.campaign.state.research.queue.is_empty(), "research review displays details without queuing")
 	if details != null:
-		for button in details.find_children("*", "Button", true, false):
-			if button.text != "Confirm study": continue
-			button.pressed.emit()
-			break
+		var confirm := temple.find_child("PrimaryAction", true, false) as Button
+		check(confirm != null and not confirm.disabled and confirm.size.y >= 52, "fixed research confirmation is available and touch-sized")
+		if confirm != null and not confirm.disabled: confirm.pressed.emit()
 	await process_frame
 	check(flow.campaign.state.research.queue == [Rules.CLEAR_ORDERS] and int(flow.campaign.state.res.credits) == 500, "screen confirmation queues a real unpaid study while Archives is unbuilt")
 	temple.queue_free()

@@ -35,7 +35,6 @@ var camera_home := Vector3(0, 17.3, 42)
 var camera_home_size := 21.0
 var ui_safe_rect := Rect2()
 var stage25: RefCounted
-var edge_badges: Dictionary = {}
 
 func set_ui_safe_rect(rect: Rect2) -> void:
 	if ui_safe_rect == rect: return
@@ -108,7 +107,6 @@ func setup(save_state: Dictionary, room_badges: Dictionary = {}) -> void:
 		if Prefs.get_value("cb"): info.color = Color("70baff") if info.built else Color("eeac65")
 		cell_nodes[info.id] = art.room(temple, info)
 		_make_button(info)
-	_make_edge_badges()
 	if Phone.narrow(Phone.window_size()):
 		phone_names = PhoneNames.new(); phone_names.buttons = buttons; phone_names.rooms = rooms; add_child(phone_names)
 		phone_names.hide()
@@ -218,45 +216,6 @@ func _make_button(info: Dictionary) -> void:
 func activate_room(id: String) -> void:
 	if rooms.has(id): room_selected.emit(id, str(rooms[id].tab))
 
-func _make_edge_badges() -> void:
-	var order := ["Galaxy", "Research", "Build", "Roster", "Command"]
-	var glyphs := {"Galaxy":"G", "Research":"R", "Build":"B", "Roster":"P", "Command":"C"}
-	var rail := ColorRect.new(); rail.name = "EdgeBadgeRail"
-	rail.color = Color("071821"); rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rail.position = Vector2(8, 56); rail.size = Vector2(48, 252)
-	rail.visible = Phone.narrow(Phone.window_size())
-	add_child(rail)
-	var letters := PackedStringArray()
-	for key in order:
-		if not badges.has(key): continue
-		letters.append("%s %d" % [glyphs[key], int(badges[key].count)])
-		var badge := Button.new()
-		badge.name = "EdgeBadge_" + key
-		badge.text = ""
-		badge.visible = Phone.narrow(Phone.window_size())
-		badge.tooltip_text = str(badges[key].why)
-		badge.custom_minimum_size = Vector2(48, 44)
-		badge.add_theme_font_size_override("font_size", 14)
-		badge.z_index = 2
-		badge.add_theme_color_override("font_color", Color("ffe2a0") if key == priority_key else Color("ffe4a4"))
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color.TRANSPARENT
-		style.set_content_margin_all(0)
-		for kind in ["normal", "hover", "pressed", "focus"]: badge.add_theme_stylebox_override(kind, style)
-		add_child(badge); edge_badges[key] = badge
-		badge.pressed.connect(activate_room.bind({"Galaxy":"war", "Research":"archives", "Build":"works", "Roster":"barracks", "Command":"council"}[key]))
-	var rail_text := Label.new(); rail_text.name = "EdgeBadgeText"
-	rail_text.text = "\n".join(letters)
-	rail_text.position = Vector2(8, 56); rail_text.size = Vector2(48, float(letters.size()) * 52.0)
-	rail_text.z_index = 3
-	rail_text.add_theme_font_size_override("font_size", 14)
-	rail_text.add_theme_color_override("font_color", Color("ffe4a4"))
-	rail_text.add_theme_constant_override("line_spacing", 33)
-	rail_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rail_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rail_text.visible = Phone.narrow(Phone.window_size())
-	add_child(rail_text)
-
 static func badge_key(id: String) -> String:
 	return {"war":"Galaxy", "archives":"Research", "works":"Build", "barracks":"Roster", "council":"Command"}.get(id, "")
 
@@ -273,6 +232,19 @@ func focus_room(id: String) -> void:
 	var target := _framed_position(at, focus_size)
 	if size.x < size.y: target += camera.global_transform.basis.y * (focus_size * 0.16)
 	if not Phone.narrow(Phone.window_size()) and ui_safe_rect.size == Vector2.ZERO: target.x += 4.5
+	if ui_safe_rect.has_area() and cell_nodes.has(id):
+		var worker := cell_nodes[id].get_node_or_null("FocalWorker_" + id) as Node3D
+		if worker != null:
+			var previous_position := camera.position
+			var previous_size := camera.size
+			camera.position = target; camera.size = focus_size
+			var center := _clear_area().get_center() * Vector2(viewport.size) / size
+			var depth := -camera.to_local(worker.global_position).z
+			target += worker.global_position - camera.project_position(center, depth)
+			camera.position = previous_position; camera.size = previous_size
+	# Full-width pages reserve their space before fading in; do not fly through it.
+	if ui_safe_rect.size.x > size.x * 0.85:
+		camera.position = target; camera.size = focus_size; return
 	if Prefs.get_value("motion"):
 		camera.position = target; camera.size = focus_size; return
 	camera_tween = create_tween().set_parallel(true)
@@ -334,13 +306,6 @@ func _process(delta: float) -> void:
 
 func _project_rooms() -> void:
 	if camera == null or size.x < 1: return
-	var badge_y := 56.0
-	for key in ["Galaxy", "Research", "Build", "Roster", "Command"]:
-		if not edge_badges.has(key): continue
-		var edge: Button = edge_badges[key]
-		edge.position = Vector2(8, badge_y)
-		edge.size = Vector2(48, 44)
-		badge_y += 52
 	var portrait := size.x < size.y
 	var picker: Control = get_parent().get("room_picker") if get_parent() != null else null
 	var stage_open := not portrait or picker == null or not picker.visible

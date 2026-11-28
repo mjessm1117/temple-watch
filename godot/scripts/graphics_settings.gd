@@ -103,7 +103,7 @@ func _added(node: Node) -> void:
 
 func _ensure_phone_report_close(reference: WeakRef) -> void:
 	var screen = reference.get_ref()
-	if not is_instance_valid(screen) or not Phone.narrow(Phone.window_size()) or screen.has_node("PhoneClose"): return
+	if not is_instance_valid(screen) or not screen.is_inside_tree() or screen.is_queued_for_deletion() or not Phone.narrow(Phone.window_size()) or screen.has_node("PhoneClose"): return
 	var safe := Phone.safe_margins(screen.get_viewport_rect().size)
 	var close := Button.new(); close.name = "PhoneClose"; close.text = "CLOSE"
 	close.anchor_left = 1.0; close.anchor_right = 1.0
@@ -113,7 +113,7 @@ func _ensure_phone_report_close(reference: WeakRef) -> void:
 
 func _adapt_phone_report(reference: WeakRef) -> void:
 	var screen = reference.get_ref()
-	if not is_instance_valid(screen) or not Phone.narrow(Phone.window_size()) or not is_instance_valid(screen.body): return
+	if not is_instance_valid(screen) or not screen.is_inside_tree() or screen.is_queued_for_deletion() or not Phone.narrow(Phone.window_size()) or not is_instance_valid(screen.body): return
 	var body: VBoxContainer = screen.body
 	if body.get_child_count() < 5 or body.has_node("PhoneTabScroll"): return
 	var margin: MarginContainer = body.get_parent()
@@ -154,7 +154,7 @@ func _adapt_phone_report(reference: WeakRef) -> void:
 
 func _adapt_phone_story(reference: WeakRef) -> void:
 	var screen = reference.get_ref()
-	if not is_instance_valid(screen) or not Phone.narrow(Phone.window_size()) or screen.mode == "codex": return
+	if not is_instance_valid(screen) or not screen.is_inside_tree() or screen.is_queued_for_deletion() or not Phone.narrow(Phone.window_size()) or screen.mode == "codex": return
 	if not is_instance_valid(screen.outer_frame) or not is_instance_valid(screen.body): return
 	var outer: MarginContainer = screen.outer_frame
 	var safe := Phone.safe_margins(screen.get_viewport_rect().size)
@@ -185,6 +185,7 @@ func original(object: Object, property: String) -> Variant:
 	return object.get_meta(key)
 
 func apply_all() -> void:
+	if not is_inside_tree() or is_queued_for_deletion(): return
 	apply_globals()
 	walk(get_tree().root)
 
@@ -267,11 +268,6 @@ func apply_node(reference: WeakRef) -> void:
 func _process(_delta: float) -> void:
 	# The existing action camera marks only ability/attack cinematic shots.
 	for child in get_tree().root.get_children():
-		if phone_ui_scale(Phone.window_size()) > 1.0 and child.has_method("_deploy") and child.has_method("_layout") and is_instance_valid(child.footer):
-			# Keep the deployment controls between the stage and cards on short screens.
-			child.stage_container.size.y = 130.0
-			child.footer.position.y = 250.0
-			child.footer.size.y = 72.0
 		if not child.has_method("_build_terrain") or child.camera == null: continue
 		Readability.update_selection(child)
 		var enabled: bool = effective == "high" and bool(child.cinematic)

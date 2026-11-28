@@ -152,6 +152,16 @@ func exercise(size: Vector2i) -> void:
 		await shot("move-" + tag)
 	else: check(false, tag + " one-step move exists")
 	# A card-origin drag stays with the control and cannot open the card.
+	# Movement schedules its final camera framing after the glide completes.
+	# Measure only after that real transition, rather than racing a fixed delay.
+	var camera_deadline := Time.get_ticks_msec() + 30000
+	while Time.get_ticks_msec() < camera_deadline:
+		await process_frame
+		if game.camera_tween != null and game.camera_tween.is_running(): continue
+		if game.cam.framed_move_actor28 != game.selected_id or game.cam.framed_move_position28 != Vector2i(unit.x, unit.y): continue
+		await process_frame
+		break
+	check(Time.get_ticks_msec() < camera_deadline, tag + " post-move camera framing completes")
 	var card: Button = phone.unit_card
 	var card_at := card.get_global_rect().get_center()
 	var old_pivot: Vector3 = game.pivot
@@ -246,6 +256,7 @@ func exercise(size: Vector2i) -> void:
 	var squad = load("res://scenes/squad.tscn").instantiate()
 	root.add_child(squad); await process_frame
 	squad.inspect(0); await process_frame
+	while squad.layout_settle_pending: await process_frame
 	var roster: ScrollContainer = squad.card_scroll
 	roster.size.x = 300
 	await process_frame

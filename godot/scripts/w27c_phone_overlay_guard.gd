@@ -22,7 +22,8 @@ func _process(_delta: float) -> void:
 	var enemy_active: bool = g.mission.phase == "enemy" or g.playing_enemy_events
 	var aiming: bool = hud.odds_plate.visible and g.action in ["shoot", "strike"]
 	var aim_panel = g.hud_controls.aim_ui.panel if g.hud_controls != null and g.hud_controls.aim_ui != null else null
-	hud.end_button.visible = not (aim_panel != null and aim_panel.visible)
+	var margins = hud.night.margin_buttons
+	hud.end_button.visible = not (aim_panel != null and aim_panel.visible) and not (is_instance_valid(margins) and margins.active)
 	if is_instance_valid(hud.alerts):
 		if enemy_active or aiming:
 			hud.alerts.set_process(false)

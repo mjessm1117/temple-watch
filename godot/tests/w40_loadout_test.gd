@@ -92,8 +92,12 @@ func run() -> void:
 		check(lines.any(func(v): return v.begins_with("Frag")), "basic frag shown")
 		check(lines.any(func(v): return v.begins_with("Utility")), "optional utility shown separately")
 		check(screen.arsenal.kit_bar.get_child_count() == lines.size(), "kit panel shows every basic line")
-		var summary: Label = screen.drawer_content.get_node_or_null("KitSummary")
-		check(summary != null and summary.visible and "Medkit" in summary.text and "Frag" in summary.text and "Utility" in summary.text, "fixed kit summary above gear scroll")
+		# W41 gives basic gear and the optional utility their own inventory cards.
+		for basic in Details.basic_kit(troop).basic:
+			var card: Button = screen.arsenal.slot_row.get_node("Slot_basic_" + str(basic.id))
+			check(card.is_visible_in_tree() and card.size.y >= 44 and str(basic.label) in card.get_node("ItemName").text and screen.inventory_scroll.is_ancestor_of(card), "basic gear has a readable inventory card: " + str(basic.id))
+		var utility_card: Button = screen.arsenal.slot_row.get_node("Slot_utility")
+		check(utility_card.is_visible_in_tree() and utility_card.size.y >= 44 and screen.inventory_scroll.is_ancestor_of(utility_card), "optional utility has a separate inventory card")
 		screen.arsenal._select_slot("utility")
 		await process_frame
 		var enabled_offer: Dictionary = {}
@@ -104,11 +108,16 @@ func run() -> void:
 			await process_frame
 			check(int(c.state.res.credits) == credits, "review does not purchase")
 			check(screen.review_bar.visible and screen.review_confirm.size.y >= 44, "explicit fixed confirm visible")
-			check(screen.review_bar.get_rect().end.y <= screen.footer.get_rect().position.y + 1, "review action above footer")
+			var review_rect: Rect2 = screen.review_bar.get_global_rect()
+			var footer_rect: Rect2 = screen.footer.get_global_rect()
+			var cancel: Button = screen.review_bar.get_child(0).get_child(0)
+			check(screen.get_global_rect().encloses(review_rect) and review_rect.position.y >= footer_rect.position.y - 4 and review_rect.end.y <= footer_rect.end.y + 4, "review actions stay in the fixed footer inside the viewport")
+			check(not cancel.get_global_rect().intersects(screen.review_confirm.get_global_rect()) and not screen.back_button.get_global_rect().intersects(cancel.get_global_rect()) and not screen.back_button.get_global_rect().intersects(screen.review_confirm.get_global_rect()), "Back, Cancel and Confirm have separate hit areas")
 			var scroll: ScrollContainer = screen.arsenal.get_parent()
 			await finger_drag(scroll, Vector2(0, -12))
 			check(int(c.state.res.credits) == credits and screen.selected == squad, "gear drag does not purchase or select")
 			check(screen.review_bar.visible, "review remains reachable after scroll")
+			check(screen.review_bar.get_global_rect().is_equal_approx(review_rect), "inventory scrolling leaves review actions fixed")
 			screen._cancel_review()
 			check(int(c.state.res.credits) == credits, "cancel keeps credits")
 			screen.arsenal._review_offer(enabled_offer.card)

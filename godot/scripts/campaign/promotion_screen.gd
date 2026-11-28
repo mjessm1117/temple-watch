@@ -8,6 +8,7 @@ const Soldier = preload("res://scripts/effects_soldier.gd")
 const Portraits = preload("res://scripts/story14_portraits.gd")
 const Badge = preload("res://scripts/campaign/rankup_badge.gd")
 const Phone = preload("res://scripts/phone_layout.gd")
+const SkillCard = preload("res://scripts/campaign/skill_card.gd")
 var campaign: RefCounted
 var unit_id := ""
 var scroll: ScrollContainer
@@ -225,43 +226,29 @@ func _effect_text(definition: Dictionary) -> String:
 
 func _ability_card(id: String, active: bool, earned: bool = false, show_metric: bool = true, card_width: float = 0.0, compact: bool = false) -> Control:
     var definition := _ability_data(id)
-    var card: Control = Button.new() if active else PanelContainer.new()
+    var card := SkillCard.new()
     card.name = "Card_" + id
+    card.ability_name = _ability_name(id, false)
+    card.icon_path = "res://assets/loadout/icons/%s.svg" % _ability_icon(definition)
+    card.cost_text = "%d AP · %d Focus" % [int(definition.get("ap", definition.get("cost", 1))), int(definition.get("focus", 0))] if active and show_metric else ""
+    card.is_active = active
+    card.is_compact = compact or not active
     var narrow_card := card_width > 0.0 and card_width < 170.0
-    card.custom_minimum_size = Vector2(card_width, 88 if active and compact and show_metric else 80 if active and compact else 132 if active and narrow_card else 112 if active else 50)
-    card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    card.custom_minimum_size = Vector2(card_width, 88 if active and compact and show_metric else 80 if active and compact else 132 if active and narrow_card else 112 if active else 52)
+    card.build()
     var fill := Color("1d333b") if earned else Color("182b34") if active else Color("142127")
     var border := UI.GOLD if earned else UI.ACCENT if active else UI.BORDER
-    if card is Button:
-        UI.style_button(card as Button)
-        for state in ["normal", "hover", "pressed", "focus"]: card.add_theme_stylebox_override(state, UI.style(fill, border))
-        (card as Button).pressed.connect(_select.bind(id))
+    for state in ["normal", "hover", "pressed", "focus", "disabled"]: card.add_theme_stylebox_override(state, UI.style(fill, border))
+    if active:
+        card.pressed.connect(_select.bind(id))
     else:
-        card.add_theme_stylebox_override("panel", UI.style(fill, border))
         card.modulate.a = 1.0 if earned else 0.55
         card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    var stack := VBoxContainer.new()
-    stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    stack.add_theme_constant_override("separation", 0)
-    card.add_child(stack)
-    if active:
-        stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-        stack.offset_left = 12
-        stack.offset_top = 6
-        stack.offset_right = -12
-        stack.offset_bottom = -6
-    var title := UI.label("◆  " + _ability_name(id, false), 14, UI.GOLD if active or earned else UI.MUTED)
-    title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if active and not compact else TextServer.AUTOWRAP_OFF
-    title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if active and not compact else TextServer.OVERRUN_TRIM_ELLIPSIS
-    title.custom_minimum_size.y = 20
-    stack.add_child(title)
+    var stack: VBoxContainer = card.content
     if active and show_metric:
-        var metric := UI.label(_ability_number(definition), 14, UI.ACCENT)
-        metric.name = "Metric_" + id
-        metric.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        metric.autowrap_mode = TextServer.AUTOWRAP_OFF
-        stack.add_child(metric)
+        card.cost_label.text = _ability_number(definition) + " · " + card.cost_text
+        card.cost_label.name = "Metric_" + id
+        card.cost_label.show()
     var effect_text := _effect_text(definition)
     if compact and effect_text.length() > 40: effect_text = effect_text.substr(0, 39).strip_edges() + "…"
     elif narrow_card and effect_text.length() > 45: effect_text = effect_text.substr(0, 44).strip_edges() + "…"
@@ -294,6 +281,18 @@ func _ability_card(id: String, active: bool, earned: bool = false, show_metric: 
         card.custom_minimum_size.y = maxf(44.0, needed)
     if active: cards[id] = card
     return card
+
+func _ability_icon(definition: Dictionary) -> String:
+    match str(definition.get("effect", "")):
+        "attack", "backup": return "strike" if bool(definition.get("melee", false)) else "shoot"
+        "blast", "wave", "area_attack": return "grenade"
+        "heal", "mass_heal": return "stabilize"
+        "buff", "area_buff", "aura", "guard", "hunker", "hold_line": return "barrier"
+        "status": return "mark"
+        "displace": return "push"
+        "ap", "handoff", "leap", "shadow": return "dash"
+        "focus": return "meditate"
+    return "sense"
 
 func _ability_number(definition: Dictionary) -> String:
     for key in ["damage", "aim", "defense", "amount", "shots", "range", "heal"]:
@@ -373,7 +372,7 @@ func _refresh() -> void:
             grid.add_theme_constant_override("v_separation", 4)
             row.add_child(grid)
             var card_width := minf(220.0, (usable_width - 4.0) / 2.0) if grid.columns == 2 else (usable_width if view_size.y >= 420.0 else 0.0)
-            var compact := view_size.y < 420.0
+            var compact := view_size.y < 480.0
             for option in options: grid.add_child(_ability_card(str(option), true, false, grid.columns == 2, card_width, compact))
         elif level <= picks.size():
             row.add_child(_ability_card(str(picks[level - 1]), false, true))
@@ -417,8 +416,10 @@ func _refresh() -> void:
     elif pending > 0: call_deferred("_focus_pending", pending)
 
 func _focus_pending(level: int) -> void:
-    await get_tree().process_frame
-    await get_tree().process_frame
+    for frame in 2:
+        if not is_inside_tree() or is_queued_for_deletion(): return
+        await get_tree().process_frame
+    if not is_inside_tree() or is_queued_for_deletion(): return
     if is_instance_valid(scroll) and rank_rows.has(level) and is_instance_valid(rank_rows[level]):
         var row: Control = rank_rows[level]
         var choices := row.get_node_or_null("ChoiceGrid") as Control

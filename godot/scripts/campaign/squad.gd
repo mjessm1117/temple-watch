@@ -1,4 +1,6 @@
 extends Control
+const Layout = preload("res://scripts/campaign/loadout_phone_layout.gd")
+const Stats = preload("res://scripts/campaign/loadout_stats.gd")
 const S = preload("res://scripts/campaign/loadout_style.gd")
 const Details = preload("res://scripts/campaign/loadout_details.gd")
 const Stage = preload("res://scripts/campaign/loadout_stage.gd")
@@ -53,6 +55,20 @@ var layout_safe := Vector4(-1, -1, -1, -1)
 var review_bar: PanelContainer
 var review_confirm: Button
 var review_action: Callable
+var review_item: Dictionary = {}
+var review_model_preview := false
+var inventory_scroll: ScrollContainer
+var soldier_info: Control
+var soldier_tabs: HBoxContainer
+var item_detail: VBoxContainer
+var lineup_previous: Button
+var lineup_next: Button
+var lineup_index := 0
+var swipe_start := Vector2.ZERO
+var swipe_active := false
+var swipe_roster := false
+var layout_settle_pending := false
+var hint_first_visit := false
 
 static func open_from_temple(tree: SceneTree, focus: String = "", soldier_id: String = "") -> Control:
 	var screen: Control = load("res://scenes/squad.tscn").instantiate()
@@ -111,7 +127,11 @@ func _ready() -> void:
 				focus_index = selected.find(r.id)
 				break
 	var bg := ColorRect.new(); bg.color = S.BG; bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(bg)
+	hint_first_visit = not bool(c.state.get("loadout_hint_seen", false)); c.state.loadout_hint_seen = true
 	_build_stage(); _build_header(); _build_footer(); _build_review_bar()
+	lineup_previous = S.button("‹", navigate_soldier.bind(-1)); lineup_previous.name = "LineupPrevious"; add_child(lineup_previous); wire_button(lineup_previous)
+	lineup_next = S.button("›", navigate_soldier.bind(1)); lineup_next.name = "LineupNext"; add_child(lineup_next); wire_button(lineup_next)
+	for arrow in [lineup_previous, lineup_next]: arrow.add_theme_color_override("font_color", S.RED)
 	swap_button = S.button("SWAP", _tab.bind("roster")); add_child(swap_button); wire_button(swap_button)
 	skill_confirm = S.button("CONFIRM", _confirm_skill); skill_confirm.name = "SkillConfirm"; add_child(skill_confirm); wire_button(skill_confirm)
 	card_row = HBoxContainer.new(); card_row.add_theme_constant_override("separation", 6)
@@ -138,29 +158,9 @@ func _build_stage() -> void:
 	stage_container.add_child(viewport); stage = Stage.new(); viewport.add_child(stage)
 
 func _build_header() -> void:
-	var compact := S.phone()
-	header = S.panel(); add_child(header); var row := HBoxContainer.new(); header.add_child(row)
-	var title := S.column(3); title.size_flags_horizontal = SIZE_EXPAND_FILL; row.add_child(title)
-	if not compact: title.add_child(UI.label("JEDI TEMPLE  /  HANGAR 07  /  %s" % ("ARMORY" if from_temple else "DEPLOYMENT"), 14, S.CYAN))
-	title.add_child(UI.label("TEMPLE ARMORY" if from_temple else "SQUAD LOADOUT", 20 if compact else 32))
-	if not compact: title.add_child(UI.label("Choose up to %d. Equip for the mission. Bring everyone home." % capacity, 14, S.MUTED))
-	var info := S.column(5); row.add_child(info)
-	resources = UI.label("", 14, S.GOLD); resources.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; info.add_child(resources)
-	if not compact: resources.custom_minimum_size.x = 300
-	if compact:
-		resources.reparent(title)
-		resources.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		row.remove_child(info)
-		info.free()
-		header.add_theme_stylebox_override("panel", S.box(S.PANEL, S.EDGE, 4))
-	var option: Dictionary = flow.session().state.get("launch_option", {})
-	var mission := str(option.get("n", option.get("mission", "Detention Line"))).to_upper().replace("_", " ")
-	if not from_temple and not compact: info.add_child(UI.label("OPERATION  /  " + mission, 16, S.CYAN))
-	var mission_id := str(option.get("mission", "rescue"))
-	var hint := "Select a soldier to inspect gear or swap with the roster."
-	if preload("res://scripts/campaign/battle_bridge.gd").map_path(mission_id).ends_with("rescue.json") and mission_id != "rescue":
-		hint = "Battlefield: Detention Line · free Mira and reach evacuation."
-	if not compact: info.add_child(UI.label(hint, 14, S.MUTED))
+	header = S.panel(); header.add_theme_stylebox_override("panel", S.box(S.PANEL, S.EDGE, 4)); add_child(header)
+	resources = UI.label("", 14, S.GOLD); resources.autowrap_mode = TextServer.AUTOWRAP_OFF
+	header.add_child(resources)
 
 func _build_footer() -> void:
 	footer_bg = ColorRect.new(); footer_bg.color = S.BG; footer_bg.mouse_filter = MOUSE_FILTER_IGNORE; footer_bg.z_index = 10; add_child(footer_bg)
@@ -169,9 +169,10 @@ func _build_footer() -> void:
 	footer.add_child(back_button); wire_button(back_button)
 	var text := S.column(2); text.size_flags_horizontal = SIZE_EXPAND_FILL; footer.add_child(text)
 	counter = UI.label("", 17, S.CYAN); text.add_child(counter)
-	notice = UI.label("Tap a soldier to inspect" if Phone.touch_device() else "Click a soldier to inspect  ·  Esc returns to the lineup", 14, S.MUTED); text.add_child(notice)
+	notice = UI.label("Tap a soldier to edit" if hint_first_visit else "", 14, S.MUTED); text.add_child(notice)
 	notice.autowrap_mode = TextServer.AUTOWRAP_OFF; notice.clip_text = true
-	deploy = S.button("DEPLOY >" if Phone.touch_device() else "DEPLOY →", _deploy); deploy.custom_minimum_size = Vector2(210, 48)
+	notice.reparent(self); notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	deploy = S.button("DEPLOY", _primary_action); deploy.custom_minimum_size = Vector2(210, 48)
 	if S.phone(): deploy.custom_minimum_size = Vector2(100, 48)
 	deploy.add_theme_font_size_override("font_size", 19)
 	deploy.add_theme_stylebox_override("normal", S.box(Color("254651"), S.CYAN, 12)); footer.add_child(deploy); wire_button(deploy)
@@ -184,16 +185,22 @@ func _build_review_bar() -> void:
 	review_confirm = S.button("CONFIRM EQUIP", _accept_review); review_confirm.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(review_confirm); wire_button(review_confirm)
 	var cancel := S.button("CANCEL", _cancel_review); cancel.custom_minimum_size.x = 78
-	row.add_child(cancel); wire_button(cancel)
+	row.add_child(cancel); row.move_child(cancel, 0); wire_button(cancel)
 
 func show_purchase_review(action: Callable, cost: int, kyber: int) -> void:
 	review_action = action
 	review_confirm.text = "CONFIRM · %d Cr%s" % [cost, " + %d Ky" % kyber if kyber > 0 else ""] if cost > 0 or kyber > 0 else "CONFIRM EQUIP"
+	if S.phone():
+		review_confirm.text = "CONFIRM" + ("\n%d Cr%s" % [cost, " + %d Ky" % kyber if kyber > 0 else ""] if cost > 0 or kyber > 0 else " EQUIP")
+		S.compact_review(review_confirm)
 	review_bar.show(); _layout()
 
 func hide_purchase_review() -> void:
+	if review_model_preview and is_instance_valid(stage):
+		stage.show_squad(selected.map(func(id): return flow.session().soldier(str(id))))
+		stage.focus_slot(focus_index); review_model_preview = false
 	if is_instance_valid(review_bar) and review_bar.visible:
-		review_bar.hide(); review_action = Callable(); _layout()
+		review_bar.hide(); review_action = Callable(); review_item.clear(); _layout()
 
 func _accept_review() -> void:
 	var action := review_action
@@ -205,136 +212,33 @@ func _cancel_review() -> void:
 	hide_purchase_review()
 
 func _layout() -> void:
-	if not is_instance_valid(header): return
-	var compact := S.phone()
-	var bucket := "portrait" if size.x < 500 else "landscape" if compact else "desktop"
-	if focus_index >= 0 and layout_bucket != "" and bucket != layout_bucket:
-		layout_bucket = bucket
-		_build_drawer()
-	layout_bucket = bucket
-	var raw_safe := Phone.safe_margins(size)
-	var safe := Vector4(maxf(0.0, raw_safe.x), maxf(0.0, raw_safe.y), maxf(0.0, raw_safe.z), maxf(0.0, raw_safe.w))
-	layout_safe = safe
-	if compact != compact_layout:
-		compact_layout = compact; _draw_cards()
-	card_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	if compact:
-		card_row.add_theme_constant_override("separation", 8)
-		header.visible = focus_index < 0
-		counter.visible = true
-		footer.visible = true
-		swap_button.visible = false
-		skill_confirm.visible = focus_index >= 0 and armory_skills
-		skill_confirm.position = Vector2(size.x - safe.z - 120, safe.y + 6); skill_confirm.size = Vector2(110, 44)
-		footer_bg.position = Vector2(0, size.y - safe.w - 86); footer_bg.size = Vector2(size.x, 86 + safe.w)
-		if review_bar.visible:
-			review_bar.position = Vector2(drawer.position.x, minf(drawer.position.y + drawer.size.y - 52, size.y - safe.w - 118))
-			review_bar.size = Vector2(drawer.size.x, 52)
-		header.position = Vector2(safe.x + 6, safe.y + 5)
-		header.size = Vector2(size.x - safe.x - safe.z - 12, 64)
-		_footer_rect(12 + safe.x, -80 - safe.w, -8 - safe.w)
-		footer.offset_right = -12 - safe.z
-		deploy.custom_minimum_size.x = 100 if size.x < 500 else 132
-		notice.visible = false
-		if focus_index >= 0:
-			stage_container.custom_minimum_size.y = 0
-			if size.x < 500:
-				stage_container.position = Vector2(0, safe.y + 44)
-				stage_container.size = Vector2(size.x, size.y * 0.45 if from_temple else minf(184.0, size.y * 0.27))
-				stage.camera.keep_aspect = Camera3D.KEEP_HEIGHT
-				stage.camera.fov = 30.0
-				card_scroll.visible = false
-				card_scroll.process_mode = Node.PROCESS_MODE_DISABLED
-				drawer.position = Vector2(safe.x + 8, stage_container.position.y + stage_container.size.y + 4)
-				drawer.size = Vector2(size.x - safe.x - safe.z - 16, size.y - safe.w - 90 - (stage_container.position.y + stage_container.size.y + 4))
-			else:
-				stage_container.position = Vector2(0, safe.y + 4)
-				stage_container.size = Vector2(clampf(size.x * 0.23, 130.0, 250.0), size.y - safe.y - safe.w - 148.0)
-				stage.camera.v_offset = 0.0
-				card_scroll.visible = true
-				card_scroll.process_mode = Node.PROCESS_MODE_INHERIT
-				card_scroll.position = Vector2(safe.x + 6, size.y - safe.w - 138)
-				card_scroll.size = Vector2(stage_container.size.x - safe.x - 6, 50)
-				drawer.position = Vector2(stage_container.size.x + 6, safe.y + 4)
-				drawer.size = Vector2(size.x - safe.z - stage_container.size.x - 12, size.y - safe.y - safe.w - 90)
-		else:
-			stage_container.position = Vector2(0, safe.y + 68)
-			stage_container.custom_minimum_size.y = 0
-			stage_container.size = Vector2(size.x, maxf(110, size.y - safe.y - safe.w - (280 if size.x < 500 else 228)))
-			card_scroll.visible = true
-			card_scroll.process_mode = Node.PROCESS_MODE_INHERIT
-			card_scroll.position = Vector2(safe.x + 6, size.y - safe.w - (221 if size.x < 500 else 164))
-			card_scroll.size = Vector2(size.x - safe.x - safe.z - 12, 138 if size.x < 500 else 76)
-		stage_container.custom_minimum_size.y = stage_container.size.y
-		card_row.reset_size()
-		_sync_roster_visibility()
-		_layout_drawer_children()
-		if review_bar.visible:
-			review_bar.position = Vector2(drawer.position.x, minf(drawer.position.y + drawer.size.y - 52, size.y - safe.w - 118))
-			review_bar.size = Vector2(drawer.size.x, 52)
-		return
-	card_row.add_theme_constant_override("separation", 6)
-	header.visible = true
-	counter.visible = true
-	card_scroll.modulate.a = 1.0
-	card_scroll.process_mode = Node.PROCESS_MODE_INHERIT
-	header.position = Vector2(24, 16); header.size = Vector2(size.x - 48, 100)
-	_footer_rect(24, -80, -12)
-	footer.visible = true
-	swap_button.visible = focus_index >= 0
-	swap_button.position = Vector2(24, 132); swap_button.size = Vector2(92, 44)
-	skill_confirm.visible = focus_index >= 0 and armory_skills
-	skill_confirm.position = Vector2(24, 182); skill_confirm.size = Vector2(110, 44)
-	footer_bg.position = Vector2(0, size.y - 84); footer_bg.size = Vector2(size.x, 84)
-	var stage_width := 480.0 if focus_index >= 0 else size.x
-	stage_container.position = Vector2(0, 120)
-	stage_container.custom_minimum_size.y = 0
-	stage_container.size = Vector2(stage_width, maxf(160, size.y - 310))
-	stage_container.custom_minimum_size.y = maxf(160, size.y - 310)
-	card_scroll.visible = true
-	card_scroll.position = Vector2(24, size.y - 180)
-	card_scroll.size = Vector2(size.x - 48, 94)
-	drawer.position = Vector2(492, 128)
-	drawer.size = Vector2(size.x - 516, size.y - 312)
-	if review_bar.visible:
-		review_bar.position = Vector2(drawer.position.x, drawer.position.y + drawer.size.y - 52)
-		review_bar.size = Vector2(drawer.size.x, 52)
-	card_row.reset_size(); card_row.size.x = size.x - 48
-	_layout_drawer_children()
+	Layout.layout(self)
+	if not layout_settle_pending:
+		layout_settle_pending = true
+		_settle_layout.call_deferred()
+
+func _settle_layout() -> void:
+	# Wrapped labels update their minimum size after containers sort. Settle
+	# explicit screen changes without continually resetting the roster scroll.
+	for frame in 2:
+		if not is_inside_tree() or is_queued_for_deletion():
+			layout_settle_pending = false
+			return
+		await get_tree().process_frame
+		if not is_inside_tree() or is_queued_for_deletion():
+			layout_settle_pending = false
+			return
+		Layout.layout(self)
+	layout_settle_pending = false
 
 func _sync_roster_visibility() -> void:
-	if not is_instance_valid(card_scroll): return
-	var phone_focus := focus_index >= 0 and S.phone()
-	if phone_focus and size.x < 500:
-		card_scroll.visible = false
-		return
-	card_scroll.visible = true
-	card_scroll.modulate.a = 1.0
-	move_child(card_scroll, -1)
-	for card in cards.values():
-		var button: Button = card.get_child(0).get_child(0)
-		button.disabled = false
+	if is_instance_valid(card_scroll): card_scroll.visible = focus_index < 0 or not S.scrolling_inventory()
 
 func _layout_drawer_children() -> void:
-	if not is_instance_valid(drawer_content) or drawer_content.get_parent() != drawer: return
-	drawer_content.position = Vector2(12, 12)
-	drawer_content.size = drawer.size - Vector2(24, 24)
-	var top := 0.0
-	var short_landscape := S.phone() and size.x >= 500 and size.y < 500
-	for child in drawer_content.get_children():
-		child.position = Vector2(0, top)
-		if child is ScrollContainer:
-			child.size = Vector2(drawer_content.size.x, maxf(44, drawer_content.size.y - top - (56 if review_bar.visible else 0)))
-		else:
-			var height := 28.0 if (short_landscape or not S.phone()) and child.name == "SelectedSoldier" else 24.0 if short_landscape and child.name == "KitSummary" else 44.0
-			child.size = Vector2(drawer_content.size.x, height)
-			top += height + (4.0 if short_landscape else 8.0 if S.phone() else 2.0)
+	Layout.drawer_children(self)
 
 func _footer_rect(margin: float, top: float, bottom: float) -> void:
-	footer.anchor_left = 0.0; footer.anchor_right = 1.0
-	footer.anchor_top = 1.0; footer.anchor_bottom = 1.0
-	footer.offset_left = margin; footer.offset_right = -margin
-	footer.offset_top = top; footer.offset_bottom = bottom
+	Layout.footer_rect(self, margin, top, bottom)
 
 func _portrait(r: Dictionary) -> void:
 	var viewport := SubViewport.new(); viewport.name = "Portrait_" + str(r.id)
@@ -361,7 +265,7 @@ func _refresh() -> void:
 		counter.autowrap_mode = TextServer.AUTOWRAP_OFF
 	deploy.disabled = not preload("res://scripts/campaign/strat_deployment.gd").validate(c, selected, c.state.get("launch_option",{}))
 	resources.text = "%d Cr   /   %d Intel   /   %d Kyber" % [c.state.res.credits, c.state.res.intel, c.state.res.kyber]
-	if S.phone(): resources.text = "Cr %d  ·  Intel %d  ·  Ky %d" % [c.state.res.credits, c.state.res.intel, c.state.res.kyber]
+	if S.phone(): resources.text = "SQUAD · Cr %d · Intel %d · Ky %d" % [c.state.res.credits, c.state.res.intel, c.state.res.kyber]
 	if focus_index >= selected.size(): focus_index = -1
 	if is_instance_valid(back_button): back_button.text = "DONE" if from_temple else "BACK" if focus_index >= 0 else "TEMPLE"
 	if focus_index >= 0: counter.text = "%s · %d/%d" % [str(c.soldier(str(selected[focus_index])).n).get_slice(" ", 0), selected.size(), capacity]
@@ -375,9 +279,7 @@ func _draw_cards() -> void:
 	S.clear(card_row); cards.clear()
 	for i in selected.size():
 		var r: Dictionary = c.soldier(str(selected[i]))
-		var card := Details.card(c, r, inspect.bind(i), _portrait_texture(r)); card_row.add_child(card); cards[str(r.id)] = card
-		if S.phone() and size.x < 500:
-			decorate_roster_card(card, r)
+		var card := Stats.name_plate(c, r, inspect.bind(i)) if S.phone() else Details.card(c, r, inspect.bind(i), _portrait_texture(r)); card_row.add_child(card); cards[str(r.id)] = card
 		if focus_index == i: card.add_theme_stylebox_override("panel", S.box(Color("213a42"), S.CYAN, 8))
 		var button: Button = card.get_child(0).get_child(0); wire_button(button)
 		button.mouse_entered.connect(func(): stage.highlight(i))
@@ -403,6 +305,7 @@ static func decorate_roster_card(card: PanelContainer, r: Dictionary) -> void:
 func inspect(index: int) -> void:
 	if index < 0 or index >= selected.size(): return
 	hide_purchase_review()
+	flow.session().state.loadout_hint_seen = true; hint_first_visit = false
 	focus_index = index; drawer_tab = "arsenal"; armory_skills = false; armory_slot = ""
 	if from_temple:
 		flow.session().state.armory_selected_id = str(selected[index])
@@ -414,7 +317,7 @@ func inspect(index: int) -> void:
 
 func close_inspector() -> void:
 	hide_purchase_review()
-	focus_index = -1; drawer.hide(); stage.focus_slot(-1); _draw_cards(); _refresh()
+	focus_index = -1; drawer.hide(); stage.focus_slot(-1); _clear_phone_drawer(); _draw_cards(); _refresh()
 
 func _back() -> void:
 	if from_temple: flow.go("temple")
@@ -422,14 +325,22 @@ func _back() -> void:
 		close_inspector()
 	else: flow.back_from_squad()
 
+func _clear_phone_drawer() -> void:
+	if is_instance_valid(inventory_scroll):
+		remove_child(inventory_scroll); inventory_scroll.queue_free()
+	inventory_scroll = null
+
 func _build_drawer() -> void:
+	_clear_phone_drawer()
 	S.clear(drawer); choices.clear()
+	if S.scrolling_inventory():
+		_build_phone_drawer()
+		return
 	drawer_content = Control.new(); drawer.add_child(drawer_content)
 	var r: Dictionary = flow.session().soldier(str(selected[focus_index]))
 	var compact := S.phone()
 	var name_label := UI.label(str(r.n) + " · " + str(r.cls), 18 if compact else 22)
 	name_label.name = "SelectedSoldier"; name_label.clip_text = true; drawer_content.add_child(name_label)
-	var stats := Gear.battle_stats(flow.session(), str(r.id))
 	var tabs := HBoxContainer.new(); tabs.add_theme_constant_override("separation", 8 if compact else 4); drawer_content.add_child(tabs)
 	for tab in (["arsenal", "roster", "medical", "skills"] if from_temple else ["arsenal", "roster", "skills"]):
 		var label: String = ({"arsenal":"GEAR", "roster":"TEAM", "medical":"CARE", "skills":"SKILL"} if compact else {"arsenal":"GEAR", "roster":"SQUAD", "medical":"MEDICAL", "skills":"SKILLS"})[tab]
@@ -437,16 +348,30 @@ func _build_drawer() -> void:
 		b.custom_minimum_size.y = 44
 		b.modulate = S.CYAN if (tab == "skills" and armory_skills) or (drawer_tab == tab and not armory_skills) else Color.WHITE
 		tabs.add_child(b); wire_button(b)
-	if not compact or size.x >= 500:
-		var close := S.button("×", close_inspector); close.custom_minimum_size = Vector2(44, 44)
-		tabs.add_child(close); wire_button(close)
-	if compact:
-		var summary := UI.label(" · ".join(Details.kit_lines(r)).replace("Frag grenade", "Frag").replace("Utility: ", "Utility "), 14, S.GOLD)
-		summary.name = "KitSummary"; summary.clip_text = true
-		summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if size.x < 500 else TextServer.AUTOWRAP_OFF
-		drawer_content.add_child(summary)
 	var scroll := preload("res://scripts/touch_scroll.gd").new(); scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; drawer_content.add_child(scroll)
+	_fill_drawer(scroll, r)
+
+func _build_phone_drawer() -> void:
+	var r: Dictionary = flow.session().soldier(str(selected[focus_index]))
+	drawer_content = Control.new(); drawer.add_child(drawer_content)
+	soldier_info = Stats.header(self, r); drawer_content.add_child(soldier_info)
+	drawer_content.add_child(Stats.grid(flow.session(), r, size.x < 500))
+	soldier_tabs = HBoxContainer.new(); soldier_tabs.name = "SoldierTabs"
+	soldier_tabs.add_theme_constant_override("separation", 8); drawer_content.add_child(soldier_tabs)
+	for tab in ["arsenal", "roster", "skills"]:
+		var b := S.button({"arsenal":"GEAR", "roster":"TEAM", "skills":"SKILL"}[tab], _tab_armory_skills if tab == "skills" else _tab.bind(tab))
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.modulate = S.CYAN if (tab == "skills" and armory_skills) or (drawer_tab == tab and not armory_skills) else Color.WHITE
+		soldier_tabs.add_child(b); wire_button(b)
+	inventory_scroll = preload("res://scripts/touch_scroll.gd").new(); inventory_scroll.name = "InventoryScroll"
+	inventory_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(inventory_scroll)
+	_fill_drawer(inventory_scroll, r)
+	item_detail = S.column(4); item_detail.name = "SelectedItemDetail"; drawer_content.add_child(item_detail)
+	if drawer_tab == "arsenal" and not armory_skills: arsenal.update_phone_detail(review_item if review_bar.visible else {})
+
+func _fill_drawer(scroll: ScrollContainer, r: Dictionary) -> void:
 	if drawer_tab == "arsenal":
 		arsenal = Arsenal.new(); arsenal.size_flags_horizontal = SIZE_EXPAND_FILL; scroll.add_child(arsenal); arsenal.setup(self, str(r.id))
 		if armory_skills: arsenal._show_skills()
@@ -466,11 +391,31 @@ func _build_drawer() -> void:
 	else:
 		var list := S.column(8); list.size_flags_horizontal = SIZE_EXPAND_FILL; scroll.add_child(list)
 		var fill := S.button("BEST READY SQUAD", best_ready_fill25); fill.custom_minimum_size.y = 44; list.add_child(fill); wire_button(fill)
+		if from_temple:
+			var care := S.button("PATIENT CARE", _tab.bind("medical")); list.add_child(care); wire_button(care)
 		for group_name in ["Ready", "Tired", "Wounded"]:
 			var entries: Array = People25.groups(flow.session())[group_name]
 			list.add_child(UI.label("%s  /  %d" % [group_name.to_upper(), entries.size()], 14, S.CYAN))
 			for entry in entries: _roster_row(list, flow.session().soldier(entry.id))
 	UI.ensure_phone_type(drawer)
+	if S.phone():
+		for button in scroll.find_children("*", "Button", true, false): button.custom_minimum_size = button.custom_minimum_size.max(Vector2(52, 52))
+
+func _primary_action() -> void:
+	if focus_index < 0: _deploy()
+	elif not S.scrolling_inventory(): _deploy()
+	elif armory_skills: _confirm_skill()
+	elif review_bar.visible: _accept_review()
+	else: _back()
+
+func navigate_soldier(direction: int) -> void:
+	if not is_inside_tree() or is_queued_for_deletion(): return
+	if selected.is_empty(): return
+	if focus_index >= 0: inspect(posmod(focus_index + direction, selected.size()))
+	else:
+		lineup_index = posmod(lineup_index + direction, selected.size())
+		card_scroll.velocity = Vector2.ZERO; card_scroll.finger_down = false; card_scroll.touch_dragging = false
+		_layout()
 
 func _confirm_skill() -> void:
 	if not is_instance_valid(arsenal): return
@@ -549,6 +494,8 @@ func change_gear(action: String, kind: String = "", key: String = "") -> bool:
 	var c = flow.session(); var id := str(selected[focus_index]); var r: Dictionary = c.soldier(id)
 	var changed := false
 	match action:
+		"base_mark": changed = Gear.upgrade_base(c, id, kind)
+		"armor_mark": changed = Gear.upgrade_armor(c, id)
 		"weapon": changed = Gear.buy_weapon(c, id)
 		"saber": changed = Gear.craft_saber(c, id)
 		"armor": changed = Gear.buy_armor(c, id, key)
@@ -571,6 +518,7 @@ func change_gear(action: String, kind: String = "", key: String = "") -> bool:
 
 func wire_button(button: Button) -> void:
 	UI.style_button(button)
+	if S.phone(): button.custom_minimum_size = button.custom_minimum_size.max(Vector2(52, 52))
 	button.mouse_entered.connect(func(): if audio and not button.disabled: audio.play())
 	button.pressed.connect(func(): if is_instance_valid(audio) and audio.is_inside_tree(): audio.play())
 
@@ -591,14 +539,6 @@ func _process(_delta: float) -> void:
 	if OS.has_feature("web"):
 		probe_tick += 1
 		if probe_tick % 12 == 0: _publish_probe()
-	if is_instance_valid(footer):
-		var compact := S.phone()
-		var safe := Phone.safe_margins(size) if compact else Vector4.ZERO
-		var margin := 12.0 + maxf(0.0, safe.x) if compact else 24.0
-		var top := -80.0 - maxf(0.0, safe.w) if compact else -80.0
-		var bottom := -8.0 - maxf(0.0, safe.w) if compact else -12.0
-		if absf(footer.offset_top - top) > 1.0 or absf(footer.offset_left - margin) > 1.0:
-			_footer_rect(margin, top, bottom)
 	if not is_instance_valid(stage_container) or focus_index >= 0: return
 	var mouse := get_local_mouse_position()
 	var index := -1
@@ -607,47 +547,35 @@ func _process(_delta: float) -> void:
 		hover_index = index; stage.highlight(index)
 		if index >= 0 and audio: audio.play()
 
-func _probe_rect(control: Control) -> Array:
-	var rect := control.get_global_rect()
-	var origin := get_global_rect().position
-	return [rect.position.x - origin.x, rect.position.y - origin.y, rect.size.x, rect.size.y]
-
 func _publish_probe() -> void:
-	var buttons: Array = []
-	for node in find_children("*", "Button", true, false):
-		var button := node as Button
-		if not button.is_visible_in_tree(): continue
-		buttons.append({"name": button.name, "text": button.text, "rect": _probe_rect(button), "enabled": not button.disabled})
-	var kit: Array = []
-	if focus_index >= 0 and focus_index < selected.size(): kit = Details.kit_lines(flow.session().soldier(str(selected[focus_index])))
-	var roster_names: Array = []
-	for soldier in flow.session().state.roster: roster_names.append({"id": str(soldier.id), "name": str(soldier.n)})
-	var drawer_scroll: ScrollContainer = null
-	if focus_index >= 0 and drawer.visible and is_instance_valid(drawer_content):
-		for child in drawer_content.get_children():
-			if child is ScrollContainer:
-				drawer_scroll = child
-				break
-	var data := {"size": [size.x, size.y], "origin": [get_global_rect().position.x, get_global_rect().position.y],
-		"safe": [Phone.safe_margins(size).x, Phone.safe_margins(size).y, Phone.safe_margins(size).z, Phone.safe_margins(size).w],
-		"selected": selected.duplicate(), "roster": roster_names, "focus": focus_index, "tab": drawer_tab, "skills": armory_skills,
-		"credits": int(flow.session().state.res.credits), "kit": kit,
-		"footer": _probe_rect(footer), "deploy": _probe_rect(deploy), "drawer": _probe_rect(drawer),
-		"footerLocal": [footer.position.x, footer.position.y, footer.size.x, footer.size.y],
-		"deployLocal": [footer.position.x + deploy.position.x, footer.position.y + deploy.position.y, deploy.size.x, deploy.size.y],
-		"reviewBar": _probe_rect(review_bar) if review_bar.visible else [],
-		"rosterScroll": _probe_rect(card_scroll), "drawerScroll": _probe_rect(drawer_scroll) if drawer_scroll != null else [],
-		"rosterOffset": card_scroll.scroll_horizontal, "gearOffset": drawer_scroll.scroll_vertical if drawer_scroll != null else 0,
-		"buttons": buttons}
-	JavaScriptBridge.eval("window.tw_loadout_data = " + JSON.stringify(data))
+	preload("res://scripts/campaign/loadout_probe.gd").publish(self)
 
 func _exit_tree() -> void:
 	if OS.has_feature("web"): JavaScriptBridge.eval("window.tw_loadout_data = null")
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		close_inspector(); get_viewport().set_input_as_handled()
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and focus_index < 0 and stage_container.get_global_rect().has_point(event.position):
+		_back(); get_viewport().set_input_as_handled()
+	var down: bool = event is InputEventScreenTouch and event.pressed or event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
+	var up: bool = event is InputEventScreenTouch and not event.pressed or event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed
+	if down:
+		swipe_start = event.position
+		# Only the portrait lineup is a paged soldier selector. Other roster
+		# lists retain their drag/tap gesture through the release event.
+		swipe_roster = S.phone() and size.x < 500 and focus_index < 0 and card_scroll.is_visible_in_tree() and card_scroll.get_global_rect().has_point(swipe_start)
+		swipe_active = swipe_roster or (stage_container.is_visible_in_tree() and stage_container.get_global_rect().has_point(swipe_start)) or (focus_index >= 0 and is_instance_valid(soldier_info) and soldier_info.is_visible_in_tree() and soldier_info.get_global_rect().has_point(swipe_start))
+	if up and swipe_active:
+		swipe_active = false
+		var delta: Vector2 = event.position - swipe_start
+		if absf(delta.x) >= 48 and absf(delta.x) > absf(delta.y) * 1.5:
+			if swipe_roster:
+				# Finish ScrollContainer's release before snapping to the next card.
+				navigate_soldier.call_deferred(-1 if delta.x > 0 else 1)
+			else:
+				navigate_soldier(-1 if delta.x > 0 else 1); get_viewport().set_input_as_handled()
+		elif focus_index < 0 and delta.length() < 16 and stage_container.get_global_rect().has_point(swipe_start):
+			inspect(lineup_index if S.phone() and size.x < 500 else clampi(int((event.position.x - stage_container.position.x) / (stage_container.size.x / maxf(1, selected.size()))), 0, selected.size() - 1))
+	if down and not S.phone() and focus_index < 0 and stage_container.get_global_rect().has_point(event.position):
 		inspect(clampi(int(event.position.x / (size.x / maxf(1, selected.size()))), 0, selected.size() - 1)); get_viewport().set_input_as_handled()
 
 func _deploy() -> void:

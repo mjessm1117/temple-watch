@@ -46,7 +46,10 @@ static func basic_kit(r: Dictionary) -> Dictionary:
 	# against the base checkout while using the engine's values when present.
 	var api: Script = Gear
 	if api.has_method("basic_gear"):
-		return api.call("basic_gear", r)
+		var result: Dictionary = api.call("basic_gear", r)
+		# The API uses an explicit none record; it is not equipped utility gear.
+		if str(result.get("utility", {}).get("id", "none")) == "none": result.utility = {}
+		return result
 	if Progression.is_jedi(r): return {"basic": [], "utility": {}}
 	return {"basic": [{"id": "medpac", "label": "Medkit", "charges": 2}, {"id": "frag", "label": "Frag grenade", "charges": 1}], "utility": {}}
 
@@ -59,7 +62,7 @@ static func kit_lines(r: Dictionary) -> Array[String]:
 	if utility.is_empty():
 		var key := str(r.gear.get("util", "none"))
 		if key != "none": utility = {"label": Data.get_table("gear", "UTIL").get(key, {}).get("n", key), "charges": 1}
-	result.append("Utility: %s" % ("Empty" if utility.is_empty() else "%s%s" % [str(utility.get("label", "")), " ×%d" % int(utility.get("charges", 0)) if int(utility.get("charges", 0)) > 0 else ""]))
+	result.append("Utility slot: empty – tap to equip" if utility.is_empty() else "Utility: %s%s" % [str(utility.get("label", "")), " ×%d" % int(utility.get("charges", 0)) if int(utility.get("charges", 0)) > 0 else ""])
 	return result
 
 static func modules_text(r: Dictionary) -> String:

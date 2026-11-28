@@ -33,6 +33,7 @@ static func update(buttons: Dictionary, badges: Dictionary, page: String, opened
 			var border := UI.GOLD if active else UI.BORDER
 			if state == "hover": fill = fill.lightened(0.14)
 			var style := UI.style(fill, border); style.set_content_margin_all(9)
+			style.content_margin_top = 18; style.content_margin_bottom = 2
 			if active: style.border_width_bottom = 3
 			button.add_theme_stylebox_override(state, style)
 		var icon: Control = button.get_node("Icon")
@@ -41,5 +42,38 @@ static func update(buttons: Dictionary, badges: Dictionary, page: String, opened
 		badge.visible = badges.has(name)
 		if badge.visible:
 			badge.text = str(mini(9, int(badges[name].count))) + ("+" if int(badges[name].count) > 9 else "")
-			button.tooltip_text = str(badges[name].why)
+			button.tooltip_text = str(badges[name].get("label", badges[name].why)) + " · " + str(badges[name].why)
 		else: button.tooltip_text = "Open " + str(name)
+
+## Readable badge explanation on the first visit, including touch without hover.
+static func visit(view, page: String) -> void:
+	view.set_meta("badge_visit", page)
+
+static func explain_first_visit(view) -> void:
+	var page := str(view.get_meta("badge_visit", "Galaxy"))
+	var seen: Dictionary = view.get_meta("badge_seen", {})
+	var badges: Dictionary = preload("res://scripts/campaign/home_badges.gd").collect(view.campaign)
+	if seen.has(page) or not badges.has(page): return
+	seen[page] = true; view.set_meta("badge_seen", seen)
+	var prior: Node = view.get_node_or_null("BadgeExplanation")
+	if prior != null: view.remove_child(prior); prior.queue_free()
+	var hint := UI.label(str(badges[page].get("label", badges[page].why)), 14, UI.TEXT)
+	hint.name = "BadgeExplanation"; hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := UI.style(UI.PANEL_ALT, UI.GOLD); style.set_content_margin_all(6)
+	hint.add_theme_stylebox_override("normal", style)
+	var banner: Control = view.find_child("TaskRailCard", true, false)
+	var caption: Label = view.find_child("PriorityBannerText", true, false)
+	if banner == null: hint.queue_free(); return
+	view.add_child(hint)
+	hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	hint.offset_left = banner.offset_left; hint.offset_right = banner.offset_right
+	hint.offset_top = banner.offset_top; hint.offset_bottom = banner.offset_bottom
+	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if view.panel_open and view.page == "Research":
+		hint.offset_top = 4; hint.offset_bottom = 48
+	if caption != null and not view.panel_open: hint.text = caption.text + " · " + hint.text
+	var timeout := hint.create_tween()
+	timeout.tween_interval(5.0)
+	timeout.tween_callback(hint.queue_free)

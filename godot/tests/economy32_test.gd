@@ -87,8 +87,13 @@ func run() -> void:
 	for frame in 3: await process_frame
 	temple.set_meta("w32c_research_id", "djemSo"); temple._change_page("Research")
 	for frame in 3: await process_frame
-	var research_cards: Array = temple.page_content.find_children("*", "Label", true, false).filter(func(label): return str(label.text).contains("CONFIRM RESEARCH"))
+	var research_cards: Array = temple.page_content.find_children("ResearchDetails", "PanelContainer", true, false)
 	check(research_cards.size() == 1, "one research confirm card")
+	var project: Dictionary = Data.get_table("research", "RESEARCH").djemSo
+	var research_title := temple.find_child("ResearchProjectTitle", true, false) as Label
+	var research_cost := temple.find_child("ResearchCost", true, false) as Label
+	check(research_title != null and research_title.text == project.n and research_cost != null and research_cost.text == Queue.cost_text(project.cost), "research review shows selected project and exact cost")
+	check(temple.find_child("PrimaryAction", true, false) != null, "research review retains its fixed confirmation action")
 	temple.set_meta("w32c_staff_role", "archivist"); temple._change_page("Build")
 	for frame in 3: await process_frame
 	var staff_cards: Array = temple.page_content.find_children("*", "Label", true, false).filter(func(label): return str(label.text).contains("CONFIRM STAFF"))
