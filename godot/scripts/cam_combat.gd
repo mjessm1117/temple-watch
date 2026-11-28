@@ -37,12 +37,6 @@ var initial_frame40 := false
 func _ready() -> void:
 	touch.g = g
 
-func _exit_tree() -> void:
-	if touch != null:
-		touch.g = null
-		touch = null
-	g = null
-
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_WM_SIZE_CHANGED:
 		touch.reset40()
