@@ -8,6 +8,7 @@ const Villain11Battle = preload("res://scripts/villain11_battle.gd")
 const SaveSlots = preload("res://scripts/campaign/save_slots.gd")
 const Beats22 = preload("res://scripts/story/story14_beats.gd")
 const ReturnQueue = preload("res://scripts/w37C_return_queue.gd")
+const People44 = preload("res://scripts/campaign/w44_people_strip.gd")
 class SettingsTouchShield extends Control:
 	var owner_scroll: ScrollContainer
 	var start := Vector2.ZERO
@@ -328,32 +329,9 @@ func open_codex() -> void:
 	screen = {}; screen_return = "galaxy" if current != null and current.scene_file_path.ends_with("galaxy.tscn") else "temple"
 	go("codex")
 func temple_story() -> void:
-	if not active: return
-	if suppress_story_once:
-		suppress_story_once = false
-		if ReturnQueue.active(campaign.state):
-			campaign.state.erase("pending")
-			campaign.state.flow_stage = "temple"
-			save()
-		return
-	var s: Dictionary = campaign.state
-	if ReturnQueue.active(s):
-		screen = ReturnQueue.next(s,story)
-		s.flow_stage = "return_queue" if not screen.is_empty() else "temple"
-	else:
-		screen = s.get("pending", {})
-		if screen.get("kind", "") not in ["talk", "event", "vote", "villain11", "scene11", "grief"]: screen = preload("res://scripts/story/rank19_beats.gd").next(s)
-		if screen.is_empty(): screen = story.next_villain_beat(s)
-		if screen.is_empty() and show_sith_events(): return
-		if screen.is_empty(): screen = story.next_story_event(s)
-		if screen.is_empty() and int(s.get("vote_month", 0)) < int(s.month):
-			screen = story.next_council_vote(s)
-			if not screen.is_empty(): s.vote_month = int(s.month)
-		if screen.is_empty(): screen = story.next_temple_talk(s)
-	if screen.is_empty(): return
-	screen_return = "temple"
-	save()
-	go("dialogue")
+	People44.temple_story(self, ReturnQueue)
+func open_people_talk(id: String) -> bool:
+	return People44.open_talk(self, ReturnQueue, id)
 func story_finished() -> void:
 	campaign._migrate()
 	save()

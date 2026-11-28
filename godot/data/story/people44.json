@@ -1,0 +1,16 @@
+{
+  "starters": [
+    {"id":"arc_0","done":1,"prompt":"Kira asks whether her warning can still help."},
+    {"id":"arc_1","done":1,"prompt":"Tor asks who protects a prisoner."},
+    {"id":"arc_2","done":2,"prompt":"Rhal keeps a place for the late squad."},
+    {"id":"arc_4","done":2,"prompt":"Bren wants the infirmary door open."},
+    {"id":"arc_3","done":3,"prompt":"Ilsa knows a voice in the static."},
+    {"id":"arc_5","done":3,"prompt":"Grak brings an old oath to the gate."}
+  ],
+  "advisor": {
+    "protect": "Bren: 'Mira is alive. We go now.'",
+    "cost": "Ilsa: 'We can reach her, but we lose the archive trail.'",
+    "protect_reaction": "Bren: 'She has a chance because we moved.'",
+    "other_reaction": "Ilsa: 'Keep the record close. We still owe Mira a way out.'"
+  }
+}
