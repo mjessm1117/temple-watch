@@ -20,21 +20,27 @@ static func add_task_rail(view, compact: bool, safe: Vector4) -> void:
 				reason = str(badges[key].why)
 				break
 	if view.priority_room == "": return
+	var missions: int = view.campaign.state.options.size()
+	var nearest: Variant = Badges.nearest_mission_deadline_days(view.campaign)
+	var deadline := "nearest expires %dd" % int(nearest) if nearest != null else "no timed deadline"
+	var destination: String = {"war":"Galaxy", "archives":"Research", "barracks":"Roster", "works":"Build", "council":"Command", "forge":"Build"}.get(view.priority_room, "Galaxy")
+	var task_text := "%s · %d missions · %s · Open %s" % [label, missions, deadline, destination]
 	var rail := UI.button("", func(): view.temple_view.activate_room(view.priority_room))
 	rail.name = "TaskRailCard"; rail.tooltip_text = reason
-	rail.custom_minimum_size.y = 44
+	rail.custom_minimum_size.y = 60
 	view.add_child(rail)
 	rail.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	rail.offset_left = safe.x + 12
 	rail.offset_right = -safe.z - 12
 	if compact and view.size.x > view.size.y:
-		# Keep the central cutaway clear and leave a separate Galaxy target.
-		rail.offset_right = minf(-safe.z - 140, view.size.x * -0.66 - 8)
-	rail.offset_top = safe.y + (64 if compact else 114); rail.offset_bottom = rail.offset_top + 44
-	var caption := UI.label(label, 14, UI.TEXT); caption.name = "PriorityBannerText"
+		# Leave the separate Galaxy target clear at the right edge.
+		rail.offset_right = minf(-safe.z - 140, -(view.size.x - safe.x - safe.z - 24) * 0.35 - safe.z - 12)
+	rail.offset_top = safe.y + (64 if compact else 114); rail.offset_bottom = rail.offset_top + 60
+	var caption := UI.label(task_text, 14, UI.TEXT); caption.name = "PriorityBannerText"
 	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption.offset_left = 10; caption.offset_right = -10
-	caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	caption.max_lines_visible = 2
 	caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
