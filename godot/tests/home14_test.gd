@@ -32,7 +32,7 @@ func run() -> void:
 		if info.built: built += 1
 		else: empty += 1
 		var name_label: Label = button.get_node("RoomName")
-		check(name_label.visible or phone and temple.temple_view.phone_names != null, "Room name visible: " + id)
+		check((name_label.visible == bool(info.built)) if not phone else (name_label.visible or temple.temple_view.phone_names != null), "Room name follows construction: " + id)
 		check(button.get_global_rect().intersects(Rect2(Vector2.ZERO, root.size)), "Room target on screen: " + id)
 	if phone:
 		var names: Control = temple.temple_view.phone_names

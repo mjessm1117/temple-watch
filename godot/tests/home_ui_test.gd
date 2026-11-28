@@ -48,7 +48,7 @@ func run() -> void:
 		var id: String = row[0]
 		check(temple.temple_view.buttons.has(id), "room reachable " + id)
 		var button: Button = temple.temple_view.buttons[id]
-		check(button.get_node("RoomName").visible and button.get_node("RoomDetail").visible, "room plate visible " + id)
+		check(button.get_node("RoomName").visible == bool(temple.temple_view.rooms[id].built) and button.get_node("RoomDetail").visible, "room plate follows construction " + id)
 		check(button.get_node("RoomName").text == str(temple.temple_view.rooms[id].name).to_upper(), "room plate names " + id)
 		if not temple.temple_view.rooms[id].built:
 			check(button.get_children().any(func(n): return n.get_script() == preload("res://scripts/campaign/home_room_outline.gd")), "outlined unbuilt room " + id)
