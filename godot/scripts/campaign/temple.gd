@@ -75,10 +75,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_open_galaxy(); get_viewport().set_input_as_handled()
 func _build_shell() -> void:
 	shell_size = size
+	var tablet := Phone.screen_class(Phone.window_size()) == "tablet"
 	var compact := Phone.narrow(Phone.window_size())
 	var portrait := compact and get_viewport_rect().size.x < get_viewport_rect().size.y
 	var safe := Phone.safe_margins(get_viewport_rect().size)
 	temple_view = TempleView.new(); add_child(temple_view); temple_view.setup(campaign.state, HomeBadges.collect(campaign))
+	if tablet:
+		for room_button in temple_view.buttons.values():
+			var room_name := room_button.get_node("RoomName") as Label
+			room_name.add_theme_font_size_override("font_size", 18)
+			(room_button.get_node("RoomDetail") as Label).add_theme_font_size_override("font_size", 16)
 	temple_view.room_selected.connect(_open_room)
 	temple_view.room_hovered.connect(func(message: String): notice_label.text = message)
 	var head := UI.panel(Color(0.035, 0.075, 0.09, 0.94)); add_child(head)
@@ -91,7 +97,7 @@ func _build_shell() -> void:
 	W25UI.add_task_rail(self, compact, safe)
 	var rows := UI.column(5); head.add_child(rows)
 	var title := HBoxContainer.new(); rows.add_child(title)
-	var brand := UI.label("TEMPLE WATCH", 18 if compact else 27, Color("78d2df")); brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL; title.add_child(brand)
+	var brand := UI.label("TEMPLE WATCH", 20 if tablet else 18 if compact else 27, Color("78d2df")); brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL; title.add_child(brand)
 	if compact:
 		var rooms_button := UI.button("ROOMS", _toggle_rooms); rooms_button.name = "RoomsDrawer"; rooms_button.custom_minimum_size.y = 44
 		title.add_child(rooms_button)
@@ -151,7 +157,7 @@ func _build_shell() -> void:
 	station_panel.visible = panel_open
 	var column := UI.column(8); station_panel.add_child(column)
 	var top := HBoxContainer.new(); column.add_child(top)
-	var heading := UI.label("TEMPLE STATION", UI.TYPE_CAPTION, UI.GOLD); heading.name = "StationHeading"; heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(heading)
+	var heading := UI.label("TEMPLE STATION", 18 if tablet else UI.TYPE_CAPTION, UI.GOLD); heading.name = "StationHeading"; heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(heading)
 	var scroll := preload("res://scripts/touch_scroll.gd").new(); scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; column.add_child(scroll)
 	page_content = UI.column(13); page_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL; scroll.add_child(page_content)
@@ -190,7 +196,12 @@ func _build_room_picker() -> void:
 		var action := "  ·  %d %s" % [int(badge.count), str(badge.action)] if not badge.is_empty() else ""
 		if id == "archives": action = " · Archives" + action
 		var button := UI.button("%s%s" % [Nav.ROOM_NAMES.get(str(id), info.name), action], _select_phone_room.bind(str(id)))
-		button.name = "DrawerRoom_" + str(id); button.custom_minimum_size.y = 44
+		button.name = "DrawerRoom_" + str(id); button.custom_minimum_size.y = 52 if Phone.screen_class(Phone.window_size()) == "tablet" else 44
+		if Phone.screen_class(Phone.window_size()) == "tablet":
+			button.add_theme_font_size_override("font_size", 18)
+			for style_name in ["normal", "hover", "pressed", "focus"]:
+				var style: StyleBoxFlat = button.get_theme_stylebox(style_name).duplicate(); style.set_content_margin_all(14)
+				button.add_theme_stylebox_override(style_name, style)
 		button.tooltip_text = button.text
 		button.clip_text = true
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -323,7 +334,7 @@ func _show_page() -> void:
 		return
 	if page != "Research": page_content.add_child(UI.label(page.to_upper(), 30, UI.ACCENT))
 	if selected_room != "" and temple_view.rooms.has(selected_room):
-		var flavour := UI.label(RoomStory25.flavour(selected_room), 14, UI.MUTED)
+		var flavour := UI.label(RoomStory25.flavour(selected_room), 18 if Phone.screen_class(Phone.window_size()) == "tablet" else 14, UI.MUTED)
 		flavour.name = "RoomFlavour"
 		page_content.add_child(flavour)
 	if page != "Research" and selected_room != "" and temple_view.rooms.has(selected_room):

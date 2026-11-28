@@ -7,6 +7,7 @@ const Rooms = preload("res://scripts/campaign/temple_rooms.gd")
 const Geometry = preload("res://scripts/campaign/temple_geometry.gd")
 const Plates = preload("res://scripts/campaign/home13_room_plates.gd")
 const PhoneNames = preload("res://scripts/home14_room_names.gd")
+const RoomNames = preload("res://scripts/campaign/home14_room_names.gd")
 const UI = preload("res://scripts/campaign/ui.gd")
 const Phone = preload("res://scripts/phone_layout.gd")
 const Show16Rooms = preload("res://scripts/show16_rooms.gd")
@@ -205,7 +206,7 @@ func _make_button(info: Dictionary) -> void:
 		badge_style.set_border_width_all(1); badge_style.set_content_margin_all(3)
 		badge.add_theme_stylebox_override("normal", badge_style)
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(badge)
-	name_label.visible = not Phone.narrow(Phone.window_size())
+	name_label.visible = info.built and not Phone.narrow(Phone.window_size())
 	line.visible = not Phone.narrow(Phone.window_size())
 	b.mouse_entered.connect(_hover.bind(str(info.id)))
 	b.focus_entered.connect(_hover.bind(str(info.id)))
@@ -278,7 +279,7 @@ func _set_highlight(id: String) -> void:
 
 func _hover(id: String) -> void:
 	hovered = id
-	buttons[id].get_node("RoomName").visible = true
+	buttons[id].get_node("RoomName").visible = bool(rooms[id].built) and (size.x >= 1100 or not Phone.narrow(Phone.window_size()))
 	buttons[id].get_node("RoomDetail").visible = not Phone.narrow(Phone.window_size())
 	var info: Dictionary = rooms[id]
 	room_hovered.emit("%s  /  %s%s  →  %s" % [info.name, info.detail, " · " + str(info.module) if info.built and info.module != "" else "", info.tab])
@@ -286,7 +287,7 @@ func _hover(id: String) -> void:
 
 func _unhover(id: String) -> void:
 	if hovered == id:
-		buttons[id].get_node("RoomName").visible = true
+		buttons[id].get_node("RoomName").visible = bool(rooms[id].built) and (size.x >= 1100 or not Phone.narrow(Phone.window_size()))
 		buttons[id].get_node("RoomDetail").visible = not Phone.narrow(Phone.window_size())
 		hovered = ""; room_hovered.emit("Select a room to manage the Order.  •  Gold: module ready  •  Dark: awaiting construction")
 
@@ -324,20 +325,56 @@ func _project_rooms() -> void:
 		Plates.layout(buttons[id], info, Phone.narrow(Phone.window_size()))
 		buttons[id].visible = stage_open
 		var key := badge_key(str(id))
-		var focal: bool = id == focused_room or id == hovered
 		var name_label: Label = buttons[id].get_node("RoomName")
-		name_label.visible = buttons[id].visible and (not Phone.narrow(Phone.window_size()) or id == "war")
-		if Phone.narrow(Phone.window_size()) and id == "war":
-			name_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-			name_label.position = Vector2(64, 127) - buttons[id].position
-			name_label.size = Vector2(64, 20)
-		if Phone.narrow(Phone.window_size()) and focal:
-			name_label.add_theme_font_size_override("font_size", 14)
-			if buttons[id].has_node("ActionBadge"):
-				name_label.offset_top = -17; name_label.offset_bottom = 0
+		if size.x >= 1100: name_label.text = str(info.name).to_upper()
+		name_label.visible = buttons[id].visible and info.built and (size.x >= 1100 or not Phone.narrow(Phone.window_size()))
 		buttons[id].get_node("RoomDetail").visible = buttons[id].visible and not Phone.narrow(Phone.window_size())
 		if buttons[id].has_node("RoomAlert"): buttons[id].get_node("RoomAlert").hide()
 		if buttons[id].has_node("ActionBadge"):
 			var badge: Label = buttons[id].get_node("ActionBadge")
 			badge.visible = false
 			if buttons[id].has_node("RoomAlert"): buttons[id].get_node("RoomAlert").hide()
+	if size.x < 1100 and Phone.narrow(Phone.window_size()): _layout_phone_room_names()
+
+func _layout_phone_room_names() -> void:
+	var bounds := Rect2(Vector2.ZERO, size)
+	var targets: Array[Rect2] = []
+	for button in buttons.values():
+		if not button.visible: continue
+		var target: Rect2 = button.get_rect()
+		target.position -= (Vector2(52, 52) - target.size).max(Vector2.ZERO) * 0.5
+		target.size = target.size.max(Vector2(52, 52))
+		targets.append(target)
+	var order: Array[String] = []
+	if rooms.has(focused_room): order.append(focused_room)
+	for id in rooms:
+		if id != focused_room and str(rooms[id].wing) != "": order.append(str(id))
+	for id in rooms:
+		if not order.has(str(id)): order.append(str(id))
+	var placed: Array[Rect2] = []
+	for id in order:
+		var info: Dictionary = rooms[id]
+		var label: Label = buttons[id].get_node("RoomName")
+		label.hide()
+		var title: Variant = RoomNames.display_name(info)
+		if title == null or not buttons[id].visible: continue
+		label.text = str(title)
+		label.add_theme_font_size_override("font_size", 12)
+		label.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
+		label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		var width := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 8.0
+		label.size = Vector2(width, 18)
+		for shift in [0.0, -0.5, 0.5, -1.0, 1.0]:
+			label.position = Vector2((buttons[id].size.x - width) * 0.5 + shift * buttons[id].size.x, -28)
+			var area := Rect2(buttons[id].position + label.position, label.size)
+			if not bounds.encloses(area): continue
+			var conflict := false
+			for target in targets:
+				if area.intersects(target): conflict = true; break
+			if conflict: continue
+			for previous in placed:
+				if area.intersects(previous): conflict = true; break
+			if conflict: continue
+			label.show()
+			placed.append(area)
+			break
