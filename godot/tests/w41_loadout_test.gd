@@ -77,7 +77,7 @@ func lineup(screen: Control, safe: Rect2, hint: bool) -> void:
 	var button: Button = card.get_child(0).get_child(0)
 	var summary: Label = card.get_child(0).get_child(1)
 	check(button.size.y >= 52 and button.has_node("SoldierName") and button.has_node("ClassIcon"), "name plate has the soldier name and class icon on a 52px button")
-	check(summary.text.begins_with("Rank ") and "HP " in summary.text, "name plate shows rank and HP")
+	check(summary.text in ["Fit", "Tired", "Wounded"] and summary.get_theme_font_size("font_size") >= 14, "name plate shows readable readiness")
 	for control in [screen.lineup_previous, screen.lineup_next, screen.back_button, screen.deploy]:
 		target(control, safe)
 

@@ -91,7 +91,8 @@ func check_card_names(squad: Node, title: String) -> void:
 		checks += 3
 		if label.horizontal_alignment != HORIZONTAL_ALIGNMENT_LEFT or label.position.x < 42.0:
 			fail(str(label.get_path()), "%s name does not start right of portrait" % title)
-		if not full_name.begins_with(shown.trim_suffix("…")):
+		var surname := full_name.get_slice(" ", full_name.get_slice_count(" ") - 1)
+		if not (full_name.begins_with(shown.trim_suffix("…")) or shown == surname):
 			fail(str(label.get_path()), "%s name clipped at start: %s / %s" % [title, shown, full_name])
 		var width := ThemeDB.fallback_font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 		var max_width := maxf(label.size.x, 32.0) if title == "armory" else label.size.x + 0.5

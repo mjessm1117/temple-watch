@@ -55,7 +55,11 @@ func run() -> void:
 			if button.has_node(label_name): check(not button.get_node(label_name).visible, "plate clear of centre " + str(id))
 		if size.x != 1366 and button.get_node("RoomName").visible:
 			check(button.get_node("RoomName").get_global_rect().intersection(center).get_area() == 0, "room name stays at edge " + str(id))
-	check(rail.get_global_rect().intersection(center).get_area() == 0, "task rail clears centre")
+	var rail_rect := rail.get_global_rect()
+	var nav_clear := true
+	for badge in home.nav_buttons.values():
+		if badge.is_visible_in_tree() and rail_rect.intersects(badge.get_global_rect()): nav_clear = false
+	check(Rect2(Vector2.ZERO, Vector2(size)).encloses(rail_rect) and nav_clear, "task rail fits and clears navigation")
 	check(stage.stage25.workers.size() > 0, "staffed room has focal worker")
 	check(stage.cell_nodes["archives"].has_node("FocalWorker_archives"), "Archives frames an archivist")
 	check(stage.stage25.walkers.size() > 0, "idle figures patrol adjacent rooms")

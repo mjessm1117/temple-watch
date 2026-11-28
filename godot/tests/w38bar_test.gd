@@ -228,7 +228,7 @@ func run() -> void:
 	preload("res://scripts/w31e_enemy_card.gd").clear(game, true)
 	game.playing_enemy_events = false
 	RescueSettings.set_battle_value("auto_select", true)
-	game.queue_free(); await frames()
+	game.queue_free(); hud = null; game = null; await frames()
 	Phone.test_touch = -1; Phone.test_mobile = -1; Phone.test_scale = 0; Phone.test_window_size = Vector2i.ZERO
 	print("W38 BAR RESULTS: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

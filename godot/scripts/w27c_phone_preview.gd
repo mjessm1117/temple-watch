@@ -61,7 +61,7 @@ static func compact_line(preview: Dictionary) -> String:
 static func apply_phone(game: Node) -> void:
 	if not is_instance_valid(game) or game.get("hud_controls") == null: return
 	var hud = game.hud_controls.phone
-	if hud == null or not is_instance_valid(hud.odds_plate): return
+	if hud == null or not is_instance_valid(hud.get("odds_plate")): return
 	var active: bool = game.action == "move" and game.preview_tile.x >= 0 and hud.odds_plate.visible and hud.open_card == "" and game.hud_controls.move_destination == game.preview_tile
 	if not active:
 		if bool(hud.odds_plate.get_meta("w42_compact", false)):
