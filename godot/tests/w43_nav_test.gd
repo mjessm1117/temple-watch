@@ -64,7 +64,7 @@ func run() -> void:
 				var surname := full_name.get_slice(" ", full_name.get_slice_count(" ") - 1)
 				check(name_label.text == (surname if text_width(name_label, full_name) > name_label.size.x else full_name) and text_width(name_label, name_label.text) <= name_label.size.x, "%s squad card shows an unclipped surname: %s" % [dimensions, name_label.text])
 			var readiness := card.get_node("RosterContent").get_child(1) as Label
-			check(readiness.text in ["Fit", "Wounded", "Tired"] and readiness.get_theme_font_size("font_size") == 12, "%s squad card readiness line" % dimensions)
+			check(readiness.text in ["Fit", "Wounded", "Tired"] and readiness.get_theme_font_size("font_size") == 14, "%s squad card readiness line" % dimensions)
 		squad.queue_free()
 		await process_frame
 	Phone.test_window_size = Vector2i.ZERO
