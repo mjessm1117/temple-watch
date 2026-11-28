@@ -148,7 +148,7 @@ func run() -> void:
 		check(Killcam.eligible(game, kill_event), "named Jedi kill is eligible")
 		var kill_start := Time.get_ticks_msec()
 		await Killcam.play(game, kill_event)
-		check(Time.get_ticks_msec() - kill_start <= 300 and "jedi_killcam_return" in game.cam.trace, "Jedi kill beat returns within 0.3 seconds")
+		check(Time.get_ticks_msec() - kill_start <= 550 and "jedi_killcam_return" in game.cam.trace, "Jedi kill beat returns within 0.55 seconds")
 	var test_attack := {"kind":"attack", "actor":int(player.id), "target":int(enemies[1].id), "from":Vector2i(player.x,player.y), "to":Vector2i(enemies[1].x,enemies[1].y), "mode":"shoot", "enemy":false, "outcome":"crits", "damage":2, "killed":true, "flanked":true}
 	var event_count := seen.size()
 	await Presentation.impact(game, test_attack)

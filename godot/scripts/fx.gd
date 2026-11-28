@@ -1,20 +1,21 @@
 extends Node3D
-
 const Audio = preload("res://scripts/audio.gd")
 const Signature27 = preload("res://scripts/w27d_ability_signature.gd")
 var view_camera: Camera3D
 var overlay: Control
 var _scorches: Array[Node3D] = []
 var float_anchors: Array[Dictionary] = []
+var _float_pool: Array[Label] = []
 var _hit_stop_serial := 0
 var _time_scale_before := 1.0
+var _kill_slow_before := 1.0
+var _kill_slow_active := false
 var _billboards: MultiMeshInstance3D
 var _ability_preview: Dictionary = {}
 const BLAST_CORE_SECONDS := 0.19
 const BLAST_SHELL_SECONDS := 0.48
 const CAMERA_IMPULSE_MAX := 0.16
 const HIT_STOP_LIMIT := 0.3
-
 func impact_budget27() -> Dictionary:
 	return Signature27.budget()
 
@@ -31,10 +32,9 @@ func hit_stop(seconds := 0.055) -> void:
 		if serial == _hit_stop_serial:
 			Engine.time_scale = _time_scale_before
 			_hit_stop_serial = 0)
-
 func _exit_tree() -> void:
-	if _hit_stop_serial != 0: Engine.time_scale = _time_scale_before
-
+	if _kill_slow_active: Engine.time_scale = _kill_slow_before
+	elif _hit_stop_serial != 0: Engine.time_scale = _time_scale_before
 func _cue(kind: String) -> void:
 	var game := get_parent()
 	if game != null and game.get("sound") != null and game.sound.has_method("cue"):
@@ -383,10 +383,12 @@ func cover_chunks(at: Vector3) -> void:
 		tween.tween_property(chunk, "position", at + offset, 0.36)
 		tween.tween_property(chunk, "scale", Vector3.ZERO, 0.36).set_delay(0.1)
 		tween.chain().tween_callback(chunk.queue_free)
-
-func float_text(at: Vector3, value: String, color: Color, large := false) -> Label:
+func float_text(at: Vector3, value: String, color: Color, large := false, pooled := false) -> Label:
 	if overlay == null or view_camera == null: return null
-	var label := Label.new()
+	var label: Label = preload("res://scripts/w42_float_pool.gd").acquire(self, overlay) if pooled else Label.new()
+	if not pooled: overlay.add_child(label)
+	label.show()
+	label.modulate.a = 1.0
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.text = value
 	label.add_theme_font_size_override("font_size", 31 if large else 23)
@@ -394,12 +396,16 @@ func float_text(at: Vector3, value: String, color: Color, large := false) -> Lab
 	label.add_theme_color_override("font_shadow_color", Color.BLACK)
 	label.add_theme_constant_override("shadow_offset_x", 2)
 	label.add_theme_constant_override("shadow_offset_y", 2)
-	overlay.add_child(label)
 	label.position = view_camera.unproject_position(at) - Vector2(35, 18)
 	var tween := _paced_tween().set_parallel(true)
 	float_anchors.append({"label":label, "at":at, "age":0.0})
 	tween.tween_property(label, "modulate:a", 0.0, 0.8).set_delay(0.2)
-	tween.chain().tween_callback(label.queue_free)
+	if pooled:
+		label.set_meta("w42_float_tween", tween)
+		tween.chain().tween_callback(func() -> void:
+			label.hide()
+			label.remove_from_group("w42_phone_results"))
+	else: tween.chain().tween_callback(label.queue_free)
 	return label
 
 func heal(at: Vector3, amount: int) -> void:
@@ -586,7 +592,7 @@ func _process(delta: float) -> void:
 		entry.age = float(entry.age) + delta
 		entry.label.visible = not view_camera.is_position_behind(entry.at)
 		entry.label.position = view_camera.unproject_position(entry.at) - Vector2(35,18 + float(entry.age)*70)
-		if entry.label.is_in_group("w38_impact_results"):
+		if entry.label.is_in_group("w38_impact_results") or entry.label.is_in_group("w42_phone_results"):
 			preload("res://scripts/w38hit_feedback.gd").position_label(entry.label, entry.label.global_position, get_parent())
 
 func _paced_tween() -> Tween:

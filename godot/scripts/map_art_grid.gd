@@ -1,6 +1,8 @@
 extends Node3D
 const Read33 = preload("res://scripts/w33d_readability.gd")
 const Shot33 = preload("res://scripts/shot.gd")
+const TileDanger42 = preload("res://scripts/w42_tile_danger.gd")
+const PhonePreview42 = preload("res://scripts/w27c_phone_preview.gd")
 ## Render the HUD's rule-owned range borders as one visible instanced grid.
 ## Source nodes remain intact for the HUD's existing refresh/clear contract.
 var source: Node3D
@@ -36,12 +38,15 @@ var cover_key33 := ""
 var reachable33: Dictionary = {}
 var silhouette33: MeshInstance3D
 var silhouette_tick33 := 0.0
+var route_line42: MultiMeshInstance3D
+var tile_danger42: Control
 
 static func focus_alpha(position: Vector3, selected: Vector2i) -> float:
 	var d := Vector2(position.x-selected.x,position.z-selected.y).length()
 	return lerpf(0.65,1.0,1.0-smoothstep(2.0,7.0,d))
 
 func bind(original: Node3D, owner_game: Node = null) -> void:
+	process_priority = 1001 # Final phone placement follows the legacy move-control placer.
 	game = owner_game
 	source = original; source.visible = false
 	source.child_entered_tree.connect(changed); source.child_exiting_tree.connect(changed)
@@ -63,6 +68,18 @@ func bind(original: Node3D, owner_game: Node = null) -> void:
 	hover_view24 = MultiMeshInstance3D.new(); hover_view24.name = "RouteBatch24"; add_child(hover_view24)
 	hover_view24.material_override = mat
 	hover_view24.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	route_line42 = MultiMeshInstance3D.new(); route_line42.name = "SolidMoveRoute42"; add_child(route_line42)
+	var route_material := StandardMaterial3D.new()
+	route_material.vertex_color_use_as_albedo = true
+	route_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	route_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	route_material.no_depth_test = true
+	route_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	route_line42.material_override = route_material
+	route_line42.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	route_line42.visible = false
+	tile_danger42 = TileDanger42.Overlay.new(); tile_danger42.name = "DestinationDanger42"
+	tile_danger42.visible = false
 	danger_view26 = MultiMeshInstance3D.new(); danger_view26.name = "EnemySight26"; get_parent().add_child(danger_view26)
 	danger_view26.material_override = mat
 	danger_view26.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -103,6 +120,9 @@ func _cover_view33(label: String, full: bool) -> MultiMeshInstance3D:
 	return node
 
 func _process(_delta: float) -> void:
+	if not is_instance_valid(tile_danger42): return
+	if tile_danger42.get_parent() == null and is_instance_valid(game) and is_instance_valid(game.get("overlay")):
+		game.overlay.add_child(tile_danger42)
 	_ensure_objective36()
 	if is_instance_valid(game):
 		var aiming: bool = game.action not in ["move", "free", "overwatch", "hunker", "interact"]
@@ -129,6 +149,10 @@ func _process(_delta: float) -> void:
 	style_hover()
 	_refresh_hover24()
 	update_route24()
+	if tile_danger42.visible and is_instance_valid(game.camera):
+		var tile: Vector2i = route_destination24
+		tile_danger42.position = game.camera.unproject_position(Vector3(tile.x, Shot33.elevation(game.mission, tile) * 0.7 + 0.20, tile.y)) - Vector2(18, 26)
+	PhonePreview42.apply_phone(game)
 	if not dirty or not is_instance_valid(source): return
 	dirty = false
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true
@@ -161,6 +185,7 @@ func _exit_tree() -> void:
 	if is_instance_valid(objective_cue36): objective_cue36.queue_free()
 	if is_instance_valid(objective_label36): objective_label36.queue_free()
 	if is_instance_valid(overwatch_lane36): overwatch_lane36.queue_free()
+	if is_instance_valid(tile_danger42): tile_danger42.queue_free()
 
 func style_hover() -> void:
 	if not is_instance_valid(game) or not is_instance_valid(game.hover_highlights): return
@@ -192,7 +217,10 @@ func _refresh_hover24() -> void:
 	hover_dirty24 = false
 	var meshes: Array[MeshInstance3D] = []
 	for child in hover_source24.get_children():
-		if child is MeshInstance3D and child.mesh is BoxMesh and child.material_override is StandardMaterial3D: meshes.append(child)
+		if child is MeshInstance3D and child.mesh is BoxMesh and child.material_override is StandardMaterial3D:
+			var box_size: Vector3 = child.mesh.size
+			if route_line42.visible and is_equal_approx(box_size.x, 0.15) and is_equal_approx(box_size.y, 0.06): continue
+			meshes.append(child)
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true
 	mm.mesh = BoxMesh.new(); mm.instance_count = meshes.size() + route_markers_current24.size()
 	for i in range(meshes.size()):
@@ -298,15 +326,19 @@ func update_route24() -> void:
 	if not is_instance_valid(game) or game.get("input_controls") == null or not is_instance_valid(game.mission): return
 	if move_controls24 == null and is_instance_valid(game.overlay): _build_controls24()
 	var destination: Vector2i = game.preview_tile if game.action == "move" else Vector2i(-1, -1)
+	var showing42: bool = destination.x >= 0 and not game.cinematic and game.mission.phase == "player"
+	route_line42.visible = showing42 and route_has_path24
+	tile_danger42.visible = showing42 and route_has_path24
 	var selected: int = game.selected_id
 	if move_controls24 != null:
 		move_controls24.visible = game.action == "move" and game.preview_tile.x >= 0 and not game.cinematic
 		_place_controls28()
-	ap_label28.visible = destination.x >= 0 and not game.cinematic and route_has_path24
+	ap_label28.visible = destination.x >= 0 and not game.cinematic and route_has_path24 and not _phone42()
 	if bool(game.get("animate_headless")):
 		if destination == route_destination24 and selected == route_unit24: return
 		route_destination24 = destination; route_unit24 = selected; route_signature36 = ""
 		route_markers_current24.clear(); hover_dirty24 = true
+		_clear_route42()
 		return
 	var state: Array = [destination, selected, game.mission.terrain_revision]
 	for unit in game.mission.living("player") + game.mission.living("enemy"):
@@ -318,6 +350,7 @@ func update_route24() -> void:
 	hover_dirty24 = true
 	route_has_path24 = false
 	ap_label28.visible = false
+	_clear_route42()
 	if destination.x < 0 or not game.mission.has_method("decision_preview27"): return
 	var actor: Dictionary = game.mission.unit_by_id(selected)
 	if actor.is_empty(): return
@@ -325,7 +358,12 @@ func update_route24() -> void:
 	var path: Array = decision.get("path", [])
 	if path.is_empty(): return
 	route_has_path24 = true
-	ap_label28.visible = not game.cinematic
+	_draw_route42(path, Shot33.pos(actor))
+	var tile_report: Dictionary = TileDanger42.report(game.mission, actor, destination)
+	tile_danger42.set_report(tile_report)
+	route_line42.visible = not game.cinematic
+	tile_danger42.visible = not game.cinematic
+	ap_label28.visible = not game.cinematic and not _phone42()
 	ap_label28.text = "%d AP" % int(decision.get("ap", 1))
 	ap_label28.modulate = Color("69d9ff") if int(decision.get("ap", 1)) == 1 else Color("ffd05a")
 	ap_label28.position = Vector3(destination.x, preload("res://scripts/shot.gd").elevation(game.mission, destination) * 0.7 + 1.2, destination.y)
@@ -336,6 +374,35 @@ func update_route24() -> void:
 	# Keep the preview tile under the finger for the confirming tap on phones.
 	if game.preview_tile == destination and not preload("res://scripts/phone_layout.gd").narrow(Vector2i(game.get_viewport().get_visible_rect().size)) and game.has_method("preview_route24"):
 		game.preview_route24(path)
+
+func _clear_route42() -> void:
+	route_line42.visible = false
+	tile_danger42.visible = false
+
+func _phone42() -> bool:
+	return game.get("hud_controls") != null and game.hud_controls.phone != null
+
+func _draw_route42(path: Array, start: Vector2i) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = BoxMesh.new()
+	mm.instance_count = path.size() * 2
+	var previous := start
+	for i in path.size():
+		var tile: Vector2i = path[i]
+		var a := Vector3(previous.x, Shot33.elevation(game.mission, previous) * 0.7 + 0.33, previous.y)
+		var b := Vector3(tile.x, Shot33.elevation(game.mission, tile) * 0.7 + 0.33, tile.y)
+		var distance := a.distance_to(b)
+		var basis := Basis.looking_at((b - a).normalized(), Vector3.UP)
+		for layer in 2:
+			var width := 0.25 if layer == 0 else 0.10
+			var thickness := 0.04 if layer == 0 else 0.08
+			var at := (a + b) * 0.5 + Vector3.UP * (0.0 if layer == 0 else 0.04)
+			mm.set_instance_transform(i * 2 + layer, Transform3D(basis.scaled_local(Vector3(width, thickness, distance + 0.04)), at))
+			mm.set_instance_color(i * 2 + layer, Color(0.25, 0.88, 1.0, 0.58) if layer == 0 else Color(0.90, 1.0, 1.0, 1.0))
+		previous = tile
+	route_line42.multimesh = mm
 
 static func route_markers27(events: Array) -> Array:
 	var markers: Array = []
@@ -427,6 +494,9 @@ func _build_controls24() -> void:
 func _place_controls28() -> void:
 	if move_controls24 == null: return
 	var size: Vector2 = game.get_viewport().get_visible_rect().size
+	if _phone42() and size.x > size.y:
+		move_controls24.position.y = 68.0
+		return
 	var free := Rect2(Vector2(0, size.y * 0.12), Vector2(size.x, size.y * 0.63))
 	if game.has_method("hud_safe_rect28"):
 		var supplied: Variant = game.call("hud_safe_rect28")

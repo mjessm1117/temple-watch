@@ -47,7 +47,7 @@ static func play(game: Node3D, event: Dictionary) -> void:
 		victim.act("hit")
 		game.fx.burst(victim.global_position + Vector3.UP * 1.1, Color("b9f5ff"), 8)
 		game.cam.trace.append("jedi_killcam_hit")
-	await game.cam.wait(0.09)
+	await game.cam.wait(0.35)
 	actor.model.rotation = prior_pose
 	if game.cam.skip_requested: game.cam.trace.append("jedi_killcam_skipped"); return
 	game.camera.transform = prior

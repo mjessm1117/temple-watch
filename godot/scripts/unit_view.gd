@@ -266,6 +266,7 @@ func set_cover(level: int) -> void:
 	level = clampi(level, 0, 2)
 	if level == _cover_level: return
 	_cover_level = level
+	if unit_plate42 != null: unit_plate42.set_cover_level(level)
 	if model == null or not alive: return
 	var target_y := -0.24 if _cover_level == 2 else -0.12 if _cover_level == 1 else 0.0
 	var tween := _paced_tween()
@@ -446,6 +447,7 @@ func fall24(variant: int, dir: Vector3) -> void:
 	if status_label != null: status_label.hide()
 	if side_badge26 != null: side_badge26.hide()
 	if watch_eye != null: watch_eye.hide()
+	if unit_plate42 != null: unit_plate42.hide()
 	_corpses.append(self)
 	while _corpses.size() > CORPSE_CAP:
 		var oldest: Node3D = _corpses.pop_front()
@@ -510,6 +512,7 @@ func _footstep() -> void:
 var status_label: Label3D
 var side_badge26: Sprite3D
 var watch_eye: Sprite3D
+var unit_plate42: Node3D
 static var watch_eye_texture: Texture2D
 
 static func eye_texture() -> Texture2D:
@@ -533,21 +536,14 @@ func set_status(u: Dictionary) -> void:
 		side_badge26.pixel_size = 0.012; side_badge26.position = Vector3(-0.15, 2.48, 0)
 		side_badge26.render_priority = -1; add_child(side_badge26)
 	side_badge26.texture = _side_texture26(side)
-	if watch_eye == null:
-		watch_eye = Sprite3D.new(); watch_eye.texture = eye_texture(); watch_eye.pixel_size = 0.025
-		watch_eye.billboard = BaseMaterial3D.BILLBOARD_ENABLED; watch_eye.no_depth_test = true
-		watch_eye.position.y = 2.35; add_child(watch_eye)
-	watch_eye.visible = bool(u.get("overwatch",false))
-	if status_label == null:
-		status_label = Label3D.new(); status_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		status_label.position.y = 2.40; status_label.font_size = 18; status_label.pixel_size = 0.003; status_label.fixed_size = true
-		status_label.outline_size = 4; status_label.no_depth_test = true; status_label.render_priority = 1; add_child(status_label)
-	var badges: Array[String] = []
-	for pair in [["concealed", "HIDDEN"], ["overwatch", "WATCH"], ["hunkered", "HUNKER"], ["stunned", "STUN"], ["disarmed", "DISARM"], ["rooted", "BOUND"], ["suppressed", "PINNED"], ["marked", "MARKED"], ["tricked", "TRICKED"]]:
-		if bool(u.get(pair[0], false)): badges.append(pair[1])
-	status_label.text = "%s\nHP %d/%d  %s" % [u.name,u.hp,u.max_hp," · ".join(badges)]
-	if preload("res://scripts/campaign/strat_preferences.gd").get_value("numbers"): status_label.text += "  AP %d · ARM %d" % [u.ap,u.get("armor",0)]
-	status_label.modulate = Color.WHITE
+	# The phone marker controller still owns this Sprite3D's geometry. Keep its
+	# reference and texture contract, but paint the actual unit state above the head.
+	side_badge26.modulate.a = 0.0
+	if unit_plate42 == null:
+		unit_plate42 = preload("res://scripts/w42_unit_plate.gd").new()
+		unit_plate42.name = "UnitPlate42"
+		add_child(unit_plate42)
+	unit_plate42.set_unit(u, _cover_level)
 
 func _paced_tween() -> Tween:
 	return create_tween().set_speed_scale(float(preload("res://scripts/campaign/strat_preferences.gd").get_value("speed")) * (RescueSettings.enemy_speed() if enemy_side else 1.0))

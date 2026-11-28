@@ -30,6 +30,9 @@ static func play(game: Node3D, event: Dictionary) -> void:
 		await JediKillcam.play(game, event)
 		event.killcam_played = true
 	await Presentation.show_event(game, event)
+	if game.cam.skip_requested and game.has_meta("w42_kill_slow_active"):
+		preload("res://scripts/w42_kill_timing.gd").end(game)
+		game.remove_meta("w42_kill_slow_active")
 	if camera_on and bool(event.get("killed", false)) and not game.cam.skip_requested:
 		if not jedi_close:
 			var tile: Vector2i = event.to
@@ -41,9 +44,14 @@ static func play(game: Node3D, event: Dictionary) -> void:
 			game.camera.look_at(at, Vector3.UP)
 			game.camera.fov = 46.0
 			game.cam.trace.append("cine15_fall_frame")
-			await game.cam.wait(0.06)
+			var impact_ms := int(game.get_meta("w42_kill_impact_ms", Time.get_ticks_msec()))
+			var remaining := maxf(0.0, 0.5 - float(Time.get_ticks_msec() - impact_ms) / 1000.0)
+			if remaining > 0.0: await game.cam.wait(remaining)
 			game.camera.position = previous_position
 			game.camera.fov = previous_fov
+			if game.has_meta("w42_kill_slow_active"):
+				preload("res://scripts/w42_kill_timing.gd").end(game)
+				game.remove_meta("w42_kill_slow_active")
 		game.cam.finish()
 	for view in hidden:
 		if is_instance_valid(view): view.show()
