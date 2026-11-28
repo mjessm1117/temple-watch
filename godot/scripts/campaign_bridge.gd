@@ -459,22 +459,42 @@ func _battle_event(kind: String, actor_id: String, target_id: String, context: D
 		if battle_game.has_method("cue_story"): battle_game.cue_story("villain",context.get("world_pos",Vector3.ZERO))
 		return
 	var now := Time.get_ticks_msec()
-	if now - last_bark_at < 4000 or actor_bark_turn.get(actor_id,-1) == turn: return
-	var bark: Dictionary = {}
-	var bark_actor := actor_id
-	var bark_target := target_id
+	var actor_unit: Dictionary = {}
+	var target_unit: Dictionary = {}
 	for unit in battle_game.mission.units:
-		if str(unit.get("id", "")) == actor_id or str(unit.get("rid", "")) == actor_id: bark_actor = str(unit.get("name", actor_id))
-		if str(unit.get("id", "")) == target_id or str(unit.get("rid", "")) == target_id: bark_target = str(unit.get("name", target_id))
-	if kind == "flank" and bark_target != target_id: bark_actor = bark_target
+		if str(unit.get("id", "")) == actor_id or str(unit.get("rid", "")) == actor_id: actor_unit = unit
+		if str(unit.get("id", "")) == target_id or str(unit.get("rid", "")) == target_id: target_unit = unit
+	var bark_kind := event_bark_kind(kind, actor_unit, target_unit)
+	# Comms queues "flanked" for every flank. An ally's offensive flank is not rear contact.
+	if kind == "flank" and bark_kind == "flank" and comms != null:
+		for queued in comms.pending.duplicate():
+			if str(queued).begins_with("flanked|"): comms.pending.erase(queued)
+	if bark_kind.is_empty() or now - last_bark_at < 4000 or actor_bark_turn.get(actor_id,-1) == turn: return
+	var bark: Dictionary = {}
+	var bark_actor := str(actor_unit.get("name", actor_id))
+	var bark_target := str(target_unit.get("name", target_id))
+	if bark_kind in ["flanked", "low_hp"]: bark_actor = bark_target
 	var beats = Beats22.new()
-	if beats.has_method("pick_bark"): bark = beats.call("pick_bark",kind,bark_actor,bark_target,context)
-	if bark.is_empty() and comms != null: bark = comms.fallback(kind,actor_id,target_id)
+	if bark_kind in ["kill", "miss", "flank", "reveal"]: bark = beats.call("pick_bark",bark_kind,bark_actor,bark_target,context)
+	if bark.is_empty() and comms != null: bark = comms.fallback(bark_kind,actor_id,target_id)
+	if bark.is_empty() and bark_kind == "low_hp": bark = {"speaker":bark_actor,"portrait_key":bark_actor,"text":"I'm hurt. Keep me covered.","priority":2}
+	if bark.is_empty() and bark_kind == "overwatch": bark = {"speaker":bark_actor,"portrait_key":bark_actor,"text":"Watching this lane.","priority":1}
 	if bark.is_empty(): return
 	_show_radio(str(bark.get("speaker","Field Comms")),str(bark.get("portrait_key",bark.get("speaker",""))),str(bark.get("text","")),int(bark.get("priority",1)),turn)
 	last_bark_at = now
 	actor_bark_turn[actor_id] = turn
 	if comms != null: comms.bark_number += 1
+static func event_bark_kind(kind: String, actor: Dictionary, target: Dictionary) -> String:
+	var actor_player := str(actor.get("side", "")) == "player"
+	var target_player := str(target.get("side", "")) == "player"
+	match kind:
+		"kill": return "kill" if actor_player and not target_player else ""
+		"miss": return "miss" if actor_player else ""
+		"flank": return "flank" if actor_player else "flanked" if target_player else ""
+		"reveal": return "reveal"
+		"hurt": return "low_hp" if target_player and int(target.get("hp", 0)) > 0 and int(target.get("hp", 0)) * 3 <= int(target.get("max_hp", target.get("hp", 0))) else ""
+		"overwatch", "overwatch_fire": return "overwatch" if actor_player else ""
+	return ""
 func _show_radio(speaker: String, portrait_key: String, line: String, priority: int, turn: int) -> void:
 	if battle_game == null or not battle_game.has_meta("story_comms"): return
 	var comms = battle_game.get_meta("story_comms")
