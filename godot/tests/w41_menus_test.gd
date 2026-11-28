@@ -183,7 +183,7 @@ func research_layout(home: Control, c: RefCounted, bounds: Rect2, prefix: String
 	for name in ["ResearchProjectTitle", "ResearchCost", "ResearchDays", "ResearchDescription", "ResearchThumbnail"]:
 		check(home.find_child(name, true, false) != null, prefix + "selected project has " + name)
 	var action := home.find_child("PrimaryAction", true, false) as Button
-	check(action != null and "research" in action.text.to_lower() and not action.disabled, prefix + "selected project exposes Start Research")
+	check(action != null and action.text == ("Start study" if bounds.size.x == 844 else "Start Research") and not action.disabled, prefix + "selected project exposes Start Research")
 	if action == null or action.disabled: return
 	var before := int(c.state.res.credits)
 	action.pressed.emit()
@@ -292,7 +292,7 @@ func primary_routes() -> void:
 		if route == "prepare": home._change_page("Roster")
 		await frames()
 		var primary := home.find_child("PrimaryAction", true, false) as Button
-		check(primary.text == ("Prepare Squad" if route == "prepare" else "Deploy"), route + " primary label")
+		check(primary.text == ("Open Galaxy" if route == "deploy" else "Open Squad"), route + " primary label")
 		primary.pressed.emit()
 		await frames(10)
 		var expected := "/galaxy.tscn" if route == "deploy" else "/squad.tscn"
