@@ -26,6 +26,15 @@ static func mission_panel(view) -> void:
 	var risk := Intel.risk(c,m,o)
 	box.add_child(UI.label("%s  /  %s" % ["STORY MISSION" if o.get("story",false) else str(o.get("kind","Mission")).to_upper(),Intel.region_name(region).to_upper()],12,Color("79d3e2")))
 	box.add_child(UI.label(str(o.get("n",m.get("n",o.mission))),19 if view.excerpt else 25,UI.TEXT))
+	if int(c.state.get("era", 1)) == 1:
+		var mission_id := str(o.get("mission", ""))
+		if mission_id == "envoy":
+			var consequence: Dictionary = preload("res://scripts/story/w29e_early_story.gd").envoy_consequence(c.state)
+			if not consequence.is_empty(): box.add_child(UI.label(str(consequence.card),14,UI.GOLD))
+		elif mission_id == "rescue" and int(c.state.story.get("done", 0)) <= 1:
+			box.add_child(UI.label("Protect Mira Tal and the refugees now. The evac delays envoy scouting; her escort can join the raid if they survive.",14,UI.GOLD))
+		elif mission_id == "archive" and int(c.state.story.get("done", 0)) <= 1:
+			box.add_child(UI.label("Follow the records now. Scouts can bypass an envoy guard, but Mira Tal's convoy leaves without you.",14,UI.GOLD))
 	if view.excerpt and not view.phone_more: return
 	if not view.excerpt or view.phone_more: box.add_child(UI.label(str(m.get("where",planet)),13,UI.MUTED))
 	if m.has("quote") and o.get("story",false): box.add_child(UI.label(str(m.quote),15,UI.MUTED))
