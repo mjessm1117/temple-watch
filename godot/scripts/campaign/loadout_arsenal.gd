@@ -227,7 +227,7 @@ func _slot(key: String, title: String, value: String, mark: int, icon: String) -
 	glyph.position = Vector2(2.0 if narrow_tile else 3.0 + ((30.0 if compact else 42.0) - art_width) * 0.5, 37 if portrait else 26 if compact else 10)
 	glyph.size = Vector2(art_width, art_height)
 	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(glyph)
-	var short_title: String = {"SABER MOD":"SAB MOD", "WEAPON MOD":"WPN MOD", "ARMOR MOD":"ARM MOD", "SABER FORM":"FORM"}.get(title, title) if compact else title
+	var short_title: String = {"SABER MOD":"SAB MOD", "WEAPON MOD":"WPN MOD", "ARMOR MOD":"ARMOR", "SABER FORM":"FORM"}.get(title, title) if compact else title
 	var name_label := UI.label(short_title, 14 if compact else 10, S.CYAN)
 	name_label.name = "SlotLabel"
 	name_label.position = Vector2(4 if compact else 51, 4 if portrait else 2 if compact else 5)

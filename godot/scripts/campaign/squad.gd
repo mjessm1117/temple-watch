@@ -272,6 +272,9 @@ func _refresh() -> void:
 	if focus_index >= 0: _build_drawer()
 	_layout()
 	UI.ensure_phone_type(self)
+	if S.phone():
+		for card in cards.values():
+			card.get_node("RosterContent").get_child(1).add_theme_font_size_override("font_size", 12)
 
 
 func _draw_cards() -> void:
@@ -280,6 +283,21 @@ func _draw_cards() -> void:
 	for i in selected.size():
 		var r: Dictionary = c.soldier(str(selected[i]))
 		var card := Stats.name_plate(c, r, inspect.bind(i)) if S.phone() else Details.card(c, r, inspect.bind(i), _portrait_texture(r)); card_row.add_child(card); cards[str(r.id)] = card
+		if S.phone():
+			var name_label := card.find_child("SoldierName", true, false) as Label
+			var full_name := str(r.get("n", ""))
+			var surname := full_name.get_slice(" ", full_name.get_slice_count(" ") - 1)
+			var fit_name := func() -> void:
+				var font := name_label.get_theme_font("font")
+				var font_size := name_label.get_theme_font_size("font_size")
+				name_label.text = full_name if font.get_string_size(full_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= name_label.size.x else surname
+			name_label.resized.connect(fit_name)
+			fit_name.call()
+			var readiness := card.get_node("RosterContent").get_child(1) as Label
+			readiness.text = "Wounded" if int(r.get("wound", 0)) > 0 else "Tired" if int(r.get("fatigue", 0)) >= 67 else "Fit"
+			readiness.add_theme_font_size_override("font_size", 12)
+			readiness.add_theme_color_override("font_color", S.MUTED)
+			readiness.autowrap_mode = TextServer.AUTOWRAP_OFF
 		if focus_index == i: card.add_theme_stylebox_override("panel", S.box(Color("213a42"), S.CYAN, 8))
 		var button: Button = card.get_child(0).get_child(0); wire_button(button)
 		button.mouse_entered.connect(func(): stage.highlight(i))

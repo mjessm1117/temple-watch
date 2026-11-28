@@ -57,20 +57,20 @@ static func build(view, compact: bool, safe: Vector4) -> void:
 		view.nav_buttons[key] = button
 	var actions := HBoxContainer.new(); actions.name = "NavigationActions"; footer.add_child(actions)
 	actions.add_theme_constant_override("separation", 8)
-	var back_button := UI.button("← Back", back.bind(view)); back_button.name = "TempleBack"; back_button.custom_minimum_size = Vector2(94, 52)
+	var back_button := UI.button("Back", back.bind(view)); back_button.name = "TempleBack"; back_button.custom_minimum_size = Vector2(94, 52)
 	actions.add_child(back_button)
 	var more := UI.button("More", view._toggle_more); more.name = "MoreCommands"; more.custom_minimum_size = Vector2(64, 52)
 	actions.add_child(more)
 	var spacer := Control.new(); spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL; actions.add_child(spacer)
-	var primary := UI.button("Deploy", advance.bind(view)); primary.name = "PrimaryAction"; primary.custom_minimum_size = Vector2(172, 52)
+	var primary := UI.button("Open Galaxy", advance.bind(view)); primary.name = "PrimaryAction"; primary.custom_minimum_size = Vector2(172, 52)
 	primary.add_theme_color_override("font_color", UI.GOLD)
 	for state in ["normal", "hover", "pressed", "focus"]:
 		primary.add_theme_stylebox_override(state, UI.style(Color("263b40") if state == "normal" else Color("31505a"), UI.GOLD))
 	actions.add_child(primary)
 	if inline_nav:
 		back_button.custom_minimum_size.x = 64
-		more.custom_minimum_size.x = 52
-		primary.custom_minimum_size.x = 116
+		more.custom_minimum_size.x = 64
+		primary.custom_minimum_size.x = 132
 		for button in [back_button, more, primary]:
 			button.clip_text = true
 			button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -119,11 +119,13 @@ static func advance(view) -> void:
 static func update(view) -> void:
 	var primary := view.find_child("PrimaryAction", true, false) as Button
 	if primary == null: return
-	primary.text = "Prepare Squad" if view.panel_open and view.page == "Roster" else "Deploy"
+	var short_actions: bool = single_row(view) and view.size.x <= 956
+	var squad_action: bool = view.panel_open and view.page == "Roster" or not view.campaign.state.pending_mission.is_empty()
+	primary.text = ("Open Squad" if short_actions else "Prepare Squad") if squad_action else ("Open Galaxy" if short_actions else "Deploy")
 	primary.disabled = false
 	if view.panel_open and view.page == "Research":
 		var next: Dictionary = Research.primary_action(view)
-		primary.text = str(next.get("label", "Start Research")); primary.disabled = not bool(next.get("enabled", false))
+		primary.text = "Start study" if short_actions else str(next.get("label", "Start Research")); primary.disabled = not bool(next.get("enabled", false))
 	var banner: Control = view.find_child("TaskRailCard", true, false)
 	if banner != null: banner.visible = not (view.panel_open and view.page == "Research")
 	var progress: Node = view.station_panel.find_child("ResearchProgress", true, false)
