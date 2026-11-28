@@ -5,6 +5,14 @@ const Base = preload("res://scripts/campaign/strat_base.gd")
 const Modules = preload("res://scripts/campaign/modules.gd")
 const Roster = preload("res://scripts/campaign/strat_roster.gd")
 
+static func nearest_mission_deadline_days(c) -> Variant:
+	var nearest: Variant = null
+	for option in c.state.options:
+		if not option.has("deadline") or int(option.deadline) < 0: continue
+		var days: int = maxi(0, int(option.deadline) - int(c.state.sith.day))
+		if nearest == null or days < nearest: nearest = days
+	return nearest
+
 static func collect(c) -> Dictionary:
 	var result := {}
 	var missions: int = c.state.options.size()

@@ -44,7 +44,7 @@ func run() -> void:
 	if phone:
 		check(not map.world.has_node("FarDust"), "Low has at most two backdrop layers")
 		check(bool(map.planets["Ilum"].get_node("Surface").material_override.get_shader_parameter("low_mode")), "Low uses cheaper planet shading")
-	else: check(map.world.has_node("FarDust"), "Desktop has distant dust layer")
+	else: check(map.world.has_node("FarDust") == (RenderingServer.get_current_rendering_method() != "gl_compatibility"), "Desktop distant dust layer matches renderer")
 	await create_timer(1.0).timeout
 	var draws := 0
 	var triangles := 0
