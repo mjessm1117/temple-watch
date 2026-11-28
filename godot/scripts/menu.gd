@@ -9,6 +9,8 @@ var picked := "normal"
 var buttons: Dictionary = {}
 
 func _ready() -> void:
+	if Phone.screen_class(Phone.window_size()) == "tablet":
+		_build_tablet(); Theme13.apply_tree(self); return
 	if Phone.narrow(Phone.window_size()):
 		_build_phone(); Theme13.apply_tree(self); return
 	var backdrop := World.new()
@@ -73,6 +75,51 @@ func _ready() -> void:
 	column.add_child(UI.label("THE ARCHIVE REMEMBERS EVERY CHOICE",12,UI.MUTED))
 	UI.slide(outer)
 	Theme13.apply_tree(self)
+
+func _build_tablet() -> void:
+	var backdrop := World.new(); backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(backdrop)
+	var shade := ColorRect.new(); shade.color = Color("071116c9")
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(shade)
+	var outer := MarginContainer.new(); outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var safe := Phone.safe_margins(get_viewport_rect().size)
+	outer.add_theme_constant_override("margin_left", 28 + int(safe.x))
+	outer.add_theme_constant_override("margin_right", 28 + int(safe.z))
+	outer.add_theme_constant_override("margin_top", 24 + int(safe.y))
+	outer.add_theme_constant_override("margin_bottom", 24 + int(safe.w))
+	add_child(outer)
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 28); outer.add_child(row)
+	var identity := UI.column(18); identity.name = "TabletIdentity"
+	identity.size_flags_horizontal = SIZE_EXPAND_FILL; identity.size_flags_stretch_ratio = 1.22
+	row.add_child(identity)
+	identity.add_child(UI.label("JEDI COUNCIL  /  CORUSCANT", 16, UI.GOLD))
+	var logo := UI.label("TEMPLE\nWATCH", 58, UI.TEXT); logo.name = "TabletLogo"; identity.add_child(logo)
+	identity.add_child(UI.label("COMMAND THE ORDER.\nBEND WHAT IS COMING.", 20, UI.ACCENT))
+	var spacer := Control.new(); spacer.size_flags_vertical = SIZE_EXPAND_FILL; identity.add_child(spacer)
+	identity.add_child(UI.label("Your first order: hold the Temple gate.", 18, UI.GOLD))
+	var frame := UI.panel(Color(0.04, 0.075, 0.09, 0.96)); frame.name = "TabletActions"
+	frame.size_flags_horizontal = SIZE_EXPAND_FILL; row.add_child(frame)
+	var scroll := preload("res://scripts/touch_scroll.gd").new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; frame.add_child(scroll)
+	var actions := UI.column(10); actions.size_flags_horizontal = SIZE_EXPAND_FILL; scroll.add_child(actions)
+	var flow = get_node("/root/CampaignFlow")
+	var saved = preload("res://scripts/campaign/state.gd").new()
+	var continuing := UI.button("Continue Campaign", flow.continue_campaign, saved.load_save(flow.save_path))
+	continuing.name = "ContinueButton"; _tablet_action(actions, continuing)
+	var starting := UI.button("New Campaign", func(): flow.new_campaign(picked))
+	starting.name = "StartButton"; _tablet_action(actions, starting)
+	actions.add_child(UI.label("DIFFICULTY", 18, UI.ACCENT))
+	for id in ["story", "normal", "hard", "legend"]:
+		var button := UI.button(id.capitalize(), _pick.bind(id)); button.toggle_mode = true
+		button.button_pressed = id == picked; _tablet_action(actions, button); buttons[id] = button
+	_tablet_action(actions, UI.button("Settings", flow.open_settings))
+	_tablet_action(actions, UI.button("Save / Load", func(): flow.open_saves("menu")))
+	_tablet_action(actions, UI.button("Direct Rescue Mission", _start))
+	actions.add_child(UI.label(SaveSlots.description(0), 16, UI.MUTED))
+
+func _tablet_action(parent: Control, button: Button) -> void:
+	button.custom_minimum_size.y = 52
+	button.add_theme_font_size_override("font_size", 18)
+	parent.add_child(button)
 
 func _build_phone() -> void:
 	var backdrop := World.new(); backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(backdrop)
