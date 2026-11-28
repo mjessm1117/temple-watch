@@ -291,8 +291,9 @@ func _gui_input(event: InputEvent) -> void:
 func _update_input_filter(g: Node) -> void:
 	var mission = g.get("mission")
 	var enemy_active: bool = g.get("playing_enemy_events") == true or (mission != null and mission.get("phase") == "enemy")
-	# Taps dismiss the card on the player turn. During enemy playback it must let input pass through.
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE if enemy_active else Control.MOUSE_FILTER_STOP
+	var phone_bark: bool = g.get("hud_controls") != null and g.hud_controls.phone != null
+	# Phone barks sit over the board; keep moves and camera gestures available beneath them.
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE if enemy_active or phone_bark else Control.MOUSE_FILTER_STOP
 
 func _build(g: Node) -> void:
 	var width := float(g.get_viewport().get_visible_rect().size.x)
