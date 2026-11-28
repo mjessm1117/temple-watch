@@ -17,23 +17,45 @@ static func show_result(game: Node3D, event: Dictionary, at: Vector3) -> void:
 	var result := result_kind(event)
 	var damage := int(event.get("damage", 0))
 	var phone = game.hud_controls.phone if game.hud_controls != null else null
-	if phone != null and phone.has_method("w38bar_show_impact_result"):
+	var has_bar: bool = phone != null and phone.has_method("w38bar_show_impact_result")
+	if has_bar:
 		var actor: Dictionary = game.mission.unit_by_id(int(event.actor))
 		phone.call("w38bar_show_impact_result", str(actor.get("name", "")), result, damage)
-		return
-	var word := "%s -%d" % [result, damage] if damage > 0 else result
+	if bool(event.get("killed", false)):
+		game.set_meta("w42_kill_impact_ms", Time.get_ticks_msec())
+		if game.action_camera and not game.cam.skip_requested and str(event.get("mode", "")) == "shoot" and not game.playing_enemy_events:
+			game.set_meta("w42_kill_slow_active", true)
+			preload("res://scripts/w42_kill_timing.gd").begin(game)
+			game.get_tree().create_timer(0.5, true, false, true).timeout.connect(func() -> void:
+				if is_instance_valid(game) and game.has_meta("w42_kill_slow_active"):
+					preload("res://scripts/w42_kill_timing.gd").end(game)
+					game.remove_meta("w42_kill_slow_active"))
+	if damage > 0:
+		preload("res://scripts/w42_hp_drain.gd").present(game, event, at)
+	var phone_pop := has_bar
+	var word := "KILLED" if phone_pop and result == "KILL" else "GRAZED\n%d" % damage if phone_pop and result == "GRAZE" else "%d" % damage if phone_pop and damage > 0 else "%s -%d" % [result, damage] if damage > 0 else "MISSED" if phone_pop and result == "MISS" else result
 	var accent := result in ["CRIT", "KILL"]
-	var color := Color("ffca70") if accent else Color("a8eaff") if result in ["DEFLECT", "GRAZE"] else Color.WHITE
-	var label: Label = game.fx.float_text(at + Vector3.UP * 0.6, word, color, accent)
+	var color := Color("ff554f") if phone_pop and result == "KILL" else Color("ffd45b") if result == "CRIT" else Color("a8eaff") if result in ["DEFLECT", "GRAZE"] else Color.WHITE
+	var label: Label = game.fx.float_text(at + Vector3.UP * 0.6, word, color, accent, phone_pop)
 	if label == null: return
+	if phone_pop:
+		label.add_theme_font_override("font", preload("res://assets/fonts/NotoSans-Bold.ttf"))
+		label.add_theme_font_size_override("font_size", 43 if result == "CRIT" else 39 if result == "KILL" else 36 if damage > 0 else 29)
 	label.add_theme_color_override("font_outline_color", Color("101c2a"))
 	label.add_theme_constant_override("outline_size", 4)
-	label.add_to_group("w38_impact_results")
+	label.add_to_group("w42_phone_results" if phone_pop else "w38_impact_results")
 	label.set_meta("result", result)
 	label.set_meta("damage", damage)
 	label.set_meta("actor_id", int(event.actor))
 	label.set_meta("target_id", int(event.target))
 	position_label(label, label.global_position, game)
+	if phone_pop and int(event.get("armor_lost", 0)) > 0:
+		var shred: Label = game.fx.float_text(at + Vector3.UP * 0.25, "ARMOR SHREDDED", Color("f0c68b"), false, true)
+		if shred != null:
+			shred.add_theme_font_override("font", preload("res://assets/fonts/NotoSans-Bold.ttf"))
+			shred.add_to_group("w42_phone_results")
+			shred.set_meta("target_id", int(event.target))
+			position_label(shred, shred.global_position, game)
 
 static func marker(camera: Camera3D, at: Vector3, result: String) -> Line2D:
 	if camera == null or not is_instance_valid(camera) or camera.is_position_behind(at): return null
@@ -86,6 +108,8 @@ static func blockers(game: Node, label: Label) -> Array[Rect2]:
 	# Newer results yield to older ones, so rapid shots cannot stack their numbers.
 	for other in label.get_tree().get_nodes_in_group("w38_impact_results"):
 		if other.get_instance_id() < label.get_instance_id(): _block(other, blocks)
+	for other in label.get_tree().get_nodes_in_group("w42_phone_results"):
+		if other != label and other.get_instance_id() < label.get_instance_id(): _block(other, blocks)
 	var comms = game.get_meta("story_comms") if game.has_meta("story_comms") else null
 	if comms != null: _block(comms.card, blocks)
 	_block(game.get("objective_label"), blocks)
