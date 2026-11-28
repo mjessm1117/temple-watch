@@ -274,7 +274,7 @@ func _refresh() -> void:
 	UI.ensure_phone_type(self)
 	if S.phone():
 		for card in cards.values():
-			card.get_node("RosterContent").get_child(1).add_theme_font_size_override("font_size", 12)
+			card.get_node("RosterContent").get_child(1).add_theme_font_size_override("font_size", 14)
 
 
 func _draw_cards() -> void:
@@ -295,7 +295,7 @@ func _draw_cards() -> void:
 			fit_name.call()
 			var readiness := card.get_node("RosterContent").get_child(1) as Label
 			readiness.text = "Wounded" if int(r.get("wound", 0)) > 0 else "Tired" if int(r.get("fatigue", 0)) >= 67 else "Fit"
-			readiness.add_theme_font_size_override("font_size", 12)
+			readiness.add_theme_font_size_override("font_size", 14)
 			readiness.add_theme_color_override("font_color", S.MUTED)
 			readiness.autowrap_mode = TextServer.AUTOWRAP_OFF
 		if focus_index == i: card.add_theme_stylebox_override("panel", S.box(Color("213a42"), S.CYAN, 8))
