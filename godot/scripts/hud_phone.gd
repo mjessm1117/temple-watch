@@ -789,19 +789,48 @@ func _place_tag_rows40() -> void:
 		if fits: blocked.append(shifted.grow(2))
 
 func place_radio40(card: Control) -> void:
-	# Radio cards use their own CanvasLayer, so place them before the next input
-	# event instead of waiting for a HUD-only collision pass.
+	# Keep the card in the narrow top battlefield margin, clear of the controls.
 	var blocked: Array[Rect2] = []
-	for control in [ability_tray, unit_plate, camera_rail, odds_plate, popup, enemy_card, end_button, g.hud_controls.aim_ui.panel, g.hud_controls.aim_ui.target_row]:
+	for control in [overlay.get_node("PhoneTopStrip"), threat_chip, menu_button, ability_tray, unit_plate, camera_rail, odds_plate, popup, enemy_card, end_button, g.hud_controls.aim_ui.panel, g.hud_controls.aim_ui.target_row]:
 		if is_instance_valid(control) and control.is_visible_in_tree(): blocked.append(control.get_global_rect().grow(4))
-	var board: Rect2 = preload("res://scripts/hud_phone_layout.gd").boxes(overlay.size).map
+	var board: Rect2
 	if overlay.size.y > overlay.size.x:
-		var top := ability_tray.position.y + ability_tray.size.y + 8
-		board = Rect2(8, top, overlay.size.x - 16, maxf(0, unit_plate.position.y - top - 8))
-	board.position += overlay.global_position
-	card.custom_minimum_size.x = minf(312, board.size.x)
+		var portrait_top := ability_tray.position.y + ability_tray.size.y + 8.0
+		board = Rect2(overlay.global_position + Vector2(8, portrait_top), Vector2(overlay.size.x - 16, maxf(0, unit_plate.position.y - portrait_top - 8)))
+	else:
+		var left := overlay.get_global_rect().position.x + 8.0
+		var right := overlay.get_global_rect().end.x - 8.0
+		var middle := overlay.get_global_rect().get_center().x
+		for control in [ability_tray, camera_rail, more_button, end_button] + g.action_buttons.values():
+			if not is_instance_valid(control) or not control.is_visible_in_tree(): continue
+			var rect: Rect2 = control.get_global_rect()
+			if rect.get_center().x < middle: left = maxf(left, rect.end.x + 8.0)
+			else: right = minf(right, rect.position.x - 8.0)
+		left = maxf(left, ability_tray.get_global_rect().end.x + 8.0)
+		var top := overlay.global_position.y + maxf(62.0, overlay.get_node("PhoneTopStrip").size.y + 8.0)
+		board = Rect2(left, top, maxf(0.0, right - left), maxf(0.0, unit_plate.get_global_rect().position.y - top - 8.0))
+		if board.size.x < 160.0:
+			card.hide()
+			return
+	card.custom_minimum_size.x = minf(312.0, board.size.x)
 	for label in card.find_children("*", "Label", true, false):
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.max_lines_visible = -1
+		label.max_lines_visible = 3
+		label.clip_text = false
+		if label == g.get_meta("story_comms").text_label: label.custom_minimum_size.y = 56
 	card.size = Vector2(card.custom_minimum_size.x, card.get_combined_minimum_size().y)
-	card.global_position = preload("res://scripts/w38hit_feedback.gd").safe_position(card.global_position, card.size, board, blocked)
+	card.global_position = preload("res://scripts/w38hit_feedback.gd").safe_position(Vector2(board.position.x + (board.size.x - card.size.x) * 0.5, board.position.y), card.size, board, blocked)
+	var signature := ""
+	for label in card.find_children("*", "Label", true, false): signature += str(label.text) + "|"
+	if not bool(card.get_meta("w42_fading", false)) or signature != str(card.get_meta("w42_line", "")):
+		var previous: Variant = card.get_meta("w42_fade") if card.has_meta("w42_fade") else null
+		if previous is Tween and previous.is_running(): previous.kill()
+		card.set_meta("w42_line", signature)
+		card.set_meta("w42_fading", true)
+		var fade := card.create_tween()
+		card.set_meta("w42_fade", fade)
+		fade.tween_interval(2.1)
+		fade.tween_property(card, "modulate:a", 0.0, 0.4)
+		fade.tween_callback(func() -> void:
+			card.hide()
+			card.set_meta("w42_fading", false))

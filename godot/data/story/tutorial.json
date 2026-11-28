@@ -10,31 +10,31 @@
     "TUT_CARD": [
       [
         "Select",
-        "Click a squad member (or press Tab). Lit tiles show where it can move."
+        "Tap a squad member to select them. Lit tiles show where they can move."
       ],
       [
-        "Action points",
-        "Each unit gets 3 AP a turn. Each AP is one full move. Pistols and sabers cost 1 AP to attack, rifles 2. Shooting does not end your turn."
+        "Actions",
+        "Each unit gets 2 actions per turn. Moving uses 1 or 2. Firing ends that unit’s turn."
+      ],
+      [
+        "Move",
+        "Tap a tile to preview the path and cover. Tap it again to move."
+      ],
+      [
+        "Camera",
+        "Drag to pan. Pinch to zoom and twist with two fingers to rotate."
       ],
       [
         "Cover",
-        "Shield icons mark cover: solid = full, outline = half. End moves next to it. Hit enemies from the side to flank."
+        "Shield icons show cover. Move beside cover, then attack from the side to flank."
       ],
       [
-        "Shoot",
-        "Pick an ability, click a target to see the hit %, then Confirm. Space aims at the best target; Space again fires."
+        "Fire",
+        "Tap Fire and a target to see the hit chance, then confirm. Overwatch fires when a foe crosses your sight."
       ],
       [
-        "The Force",
-        "Jedi spend Focus on powers; Meditate refills it. Choke works but adds Darkness."
-      ],
-      [
-        "Wounded",
-        "A downed ally bleeds out in a few turns. Stand next to them and Stabilize, or use a medkit."
-      ],
-      [
-        "Done?",
-        "Press End turn. Click any enemy to see its plan. Codex (C) explains everything; ? lists all keys."
+        "Backup",
+        "Arm a backup shot from another squad member before you fire. Tap End Turn when ready."
       ]
     ],
     "SOURCE_LITERALS": [
