@@ -82,6 +82,18 @@ static func narrow(size: Vector2i) -> bool:
 	var compact := minf(logical.x, logical.y) < 900.0 and maxf(logical.x, logical.y) < 1200.0
 	return compact or mobile_device() or touch_device()
 
+static func screen_class(size: Vector2i) -> String:
+	var logical := logical_size(size)
+	if logical.x <= 0.0 or logical.y <= 0.0: return "desktop"
+	var aspect := logical.x / logical.y
+	if logical.x <= 900.0 or aspect < 1.0: return "compact"
+	if aspect > 1.6 or logical.x >= 1600.0: return "desktop"
+	if logical.x >= 900.0 and aspect >= 1.3 and aspect <= 1.6: return "tablet"
+	return "compact" if minf(logical.x, logical.y) < 900.0 and maxf(logical.x, logical.y) < 1200.0 else "desktop"
+
+static func battle_compact(size: Vector2i) -> bool:
+	return narrow(size) or screen_class(size) == "tablet"
+
 static func battle_board_fraction(size: Vector2) -> float:
 	# Conservative area budget for the scaled top, tray and two collapsed cards.
 	var covered := size.x * (42.0 + 64.0) * 1.2 + minf(size.x, 436.0 * 1.2) * 38.0 * 1.2
