@@ -16,9 +16,27 @@
     "AFTER": 15,
     "FINALE": 10,
     "SAGA_EPI": 6,
+    "W44_RESCUE_CONSEQUENCE": 3,
     "SOURCE_LITERALS": 576
   },
   "records": {
+    "W44_RESCUE_CONSEQUENCE": {
+      "protect": {
+        "card": "Because you protected the refugees: Mira's escort joins; one guard stays back, but the rest gain +5 aim.",
+        "debrief": "Because you protected the refugees: Mira's escort fought beside you; one guard stayed back, but the rest had +5 aim.",
+        "fx": {"ally": "rep_trooper", "allyName": "Mira's evac escort", "cutFoe": 1, "foeAim": 5}
+      },
+      "protect_lost": {
+        "card": "Because you stayed for the refugees: delayed scouts give guards +5 aim; Mira's escort cannot join you.",
+        "debrief": "Because you stayed for the refugees: delayed scouts gave the guards +5 aim; Mira's escort never arrived.",
+        "fx": {"foeAim": 5}
+      },
+      "other": {
+        "card": "Because you followed the records: one guard is absent; the rest have −5 aim on Ilsa's quiet route.",
+        "debrief": "Because you followed the records: one guard missed the fight; the rest had −5 aim on Ilsa's route.",
+        "fx": {"cutFoe": 1, "foeAim": -5}
+      }
+    },
     "MISSIONS": {
       "ilsaDrop": {
         "n": "The Dead Drop",
