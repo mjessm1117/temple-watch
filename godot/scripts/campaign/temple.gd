@@ -19,6 +19,7 @@ const Squad = preload("res://scripts/campaign/squad.gd")
 const Roster25 = preload("res://scripts/campaign/strat_roster.gd")
 const W25UI = preload("res://scripts/w25_temple_ui.gd")
 const RoomStory25 = preload("res://scripts/w25_menus_room_story.gd")
+const People44 = preload("res://scripts/campaign/w44_people_strip.gd")
 var build_slot := "b0"
 var field_team: Array = []
 var edict_draft: Array = []
@@ -95,6 +96,7 @@ func _build_shell() -> void:
 		var head_style: StyleBoxFlat = head.get_theme_stylebox("panel").duplicate()
 		head_style.set_content_margin_all(6); head.add_theme_stylebox_override("panel", head_style)
 	W25UI.add_task_rail(self, compact, safe)
+	People44.add_rail(self, get_node("/root/CampaignFlow").story, campaign.state, safe)
 	var rows := UI.column(5); head.add_child(rows)
 	var title := HBoxContainer.new(); rows.add_child(title)
 	var brand := UI.label("TEMPLE WATCH", 20 if tablet else 18 if compact else 27, Color("78d2df")); brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL; title.add_child(brand)
@@ -289,6 +291,7 @@ func _slide_station() -> void:
 	station_panel.show()
 	_sync_ui_safe_rect.call_deferred()
 	Nav.layout_station(self)
+	if page == "People": People44.layout_panel(self)
 	if Prefs.get_value("motion"):
 		station_panel.modulate.a = 1.0; return
 	station_panel.modulate.a = 0.0
@@ -317,6 +320,7 @@ func _change_page(name: String, room_id: String = "") -> void:
 
 func _show_page() -> void:
 	UI.clear(page_content)
+	page_content.add_theme_constant_override("separation", 13)
 	page_content.size_flags_vertical = Control.SIZE_EXPAND_FILL if page == "Research" else Control.SIZE_FILL
 	page_content.get_parent().vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if page == "Research" else ScrollContainer.SCROLL_MODE_AUTO
 	Nav.layout_station(self)
@@ -326,6 +330,10 @@ func _show_page() -> void:
 	if heading != null: heading.text = (str(temple_view.rooms[selected_room].name).to_upper() if selected_room != "" and temple_view.rooms.has(selected_room) else page.to_upper())
 	HomeTabs.update(nav_buttons, HomeBadges.collect(campaign), page, panel_open)
 	status_label.text = "M%d · D%d" % [int(campaign.state.month), int(campaign.state.day)] if Phone.narrow(Phone.window_size()) and Phone.logical_size(Phone.window_size()).x < 700 else "MONTH %d  ·  DAY %d  ·  WEEK %d" % [int(campaign.state.month), int(campaign.state.day), campaign.week()]
+	if page == "People":
+		People44.layout_panel(self)
+		People44.fill_page(self, get_node("/root/CampaignFlow").story, campaign.state)
+		return
 	if selected_room == "training" and page == "Roster":
 		var training_room := preload("res://scripts/campaign/training_room19.gd").new()
 		page_content.add_child(training_room)
@@ -433,7 +441,6 @@ func _command() -> void:
 	if campaign.state.news.is_empty(): news_box.add_child(UI.label("The Temple is ready for orders.", 15, UI.MUTED))
 	else:
 		for entry in campaign.state.news.slice(-5): news_box.add_child(UI.label(str(entry), 15))
-
 func _roster() -> void:
 	StrategyUI.roster(self)
 	page_content.add_child(UI.label("Assign soldiers to train or recover. Wounded soldiers cannot deploy.", 15, UI.MUTED))
@@ -468,10 +475,8 @@ func _roster() -> void:
 			row.add_child(UI.button("On call", _assign.bind(str(r.id), ""), str(r.assign) != ""))
 			row.add_child(UI.button("Recover", _assign.bind(str(r.id), "rest"), int(campaign.state.wings.medical) > 0 and str(r.assign) != "rest"))
 			row.add_child(UI.button("Train", _assign.bind(str(r.id), "train"), int(campaign.state.wings.training) > 0 and str(r.assign) != "train"))
-
 func _research() -> void:
 	StrategyUI.projects(self)
-
 func _arsenal() -> void:
 	var row := HFlowContainer.new(); page_content.add_child(row)
 	for r in campaign.state.roster:
@@ -521,7 +526,6 @@ func _arsenal() -> void:
 		for key in Data.get_table("gear", "FORMS"):
 			var form: Dictionary = Data.get_table("gear", "FORMS")[key]
 			form_row.add_child(UI.button(str(form.n), _set_form.bind(selected_id, str(key)), campaign.researched(str(form.get("res", "")))))
-
 func _teams() -> void:
 	StrategyUI.field(self)
 	page_content.add_child(UI.label("Two strike teams at the start. Barracks levels 2 and 3 add one each.", 15, UI.MUTED))
@@ -536,7 +540,6 @@ func _teams() -> void:
 			var risk := preload("res://scripts/campaign/strat_ops.gd").team_risk(campaign, team, option)
 			box.add_child(UI.label("%s · %d%% success · %s" % [option.get("n", option.mission), risk.success, " · ".join(risk.why)], 13))
 		box.add_child(UI.label("Victory: 25% light wound per soldier. Defeat: serious wound; 30% capture or 7% death.", 13, UI.MUTED))
-
 func _legacy() -> void:
 	_card("THE ORDER REMEMBERS", "Soldier deeds, bonds, identities and fallen legends persist in campaign saves. Retire a veteran at rank 4.")
 	for r in campaign.state.roster:
@@ -551,11 +554,9 @@ func _legacy() -> void:
 		if int(bond.lvl) > 0: bonds.add_child(UI.label("%s  ·  level %d / 8" % [str(pair).replace("|", " & "), int(bond.lvl)], 15))
 	for legend in campaign.state.legends:
 		_card("IN MEMORY · %s" % legend.n, "%s  ·  %s" % [legend.cls, legend.where])
-
 func _open_galaxy() -> void:
 	get_node("/root/CampaignFlow").save()
 	get_tree().change_scene_to_file("res://scenes/galaxy.tscn")
-
 func _pick(id: String, key: String) -> void:
 	if Progression.choose(campaign.soldier(id), key): get_node("/root/CampaignFlow").save(); _show_page()
 func _open_promotion(id: String) -> void:
@@ -591,7 +592,6 @@ func _set_nick(value: String, id: String) -> void:
 	if Legacy.set_nickname(campaign, id, value): get_node("/root/CampaignFlow").save(); _show_page()
 func _retire(id: String) -> void:
 	if Legacy.retire(campaign, id): get_node("/root/CampaignFlow").save(); _refresh_shell()
-
 func _rest() -> void:
 	campaign.advance_days(7)
 	get_node("/root/CampaignFlow").show_sith_events.call_deferred()

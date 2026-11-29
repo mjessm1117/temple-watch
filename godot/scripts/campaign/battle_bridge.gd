@@ -78,6 +78,9 @@ static func create(campaign, seed_value: int) -> RefCounted:
 	effects(m, campaign, campaign.state.get("events11", {}).get("modifier", {}))
 	if bool(m.prisoner.get("freed",false)) and not players.is_empty(): m.prisoner.escort_id = players[0].id
 	effects(m, campaign, campaign.state.get("approach", {}))
+	if str(pending.get("mission_id", "")) == "envoy":
+		var consequence: Dictionary = preload("res://scripts/story/w29e_early_story.gd").envoy_consequence(campaign.state)
+		if not consequence.is_empty(): effects(m, campaign, consequence.get("fx", {}))
 	for fx in campaign.state.get("finale_effects", []): effects(m, campaign, fx)
 	effects(m, campaign, campaign.state.get("battle_buffs", {}))
 	preload("res://scripts/campaign/battle_sith.gd").setup(campaign,m)

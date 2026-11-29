@@ -2,6 +2,7 @@ extends RefCounted
 ## One return scene per Temple visit; debrief is shown before this queue begins.
 
 const Endings = preload("res://scripts/story/ending_resolution.gd")
+const People44 = preload("res://scripts/campaign/w44_people_strip.gd")
 
 static func begin(s: Dictionary, mission_id: String) -> void:
 	var stage := "threat"
@@ -14,7 +15,7 @@ static func begin(s: Dictionary, mission_id: String) -> void:
 static func active(s: Dictionary) -> bool:
 	return s.has("w37c_return")
 
-static func next(s: Dictionary, story: RefCounted) -> Dictionary:
+static func next(s: Dictionary, story: RefCounted, chosen_people: bool = false) -> Dictionary:
 	var stage := str(s.get("w37c_return", {}).get("stage", "done"))
 	if stage == "ending":
 		s.w37c_return.stage = "done"
@@ -28,6 +29,11 @@ static func next(s: Dictionary, story: RefCounted) -> Dictionary:
 		stage = "talk"
 	if stage == "talk":
 		s.w37c_return.stage = "done"
-		return story.next_temple_talk(s)
+		if chosen_people:
+			var event: Dictionary = story.next_story_event(s)
+			if not event.is_empty(): return event
+		var talk: Dictionary = People44.forced(story, s) if chosen_people else story.next_temple_talk(s)
+		if chosen_people and talk.is_empty(): s.erase("w37c_return")
+		return talk
 	s.erase("w37c_return")
 	return {}

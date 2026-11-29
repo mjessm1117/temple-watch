@@ -1,5 +1,5 @@
 extends Control
-## Eight short, paced panels before the first mission. Skip shares the completion route.
+## Six short panels before the first mission. Skip shares the completion route.
 const UI = preload("res://scripts/campaign/ui.gd")
 const World = preload("res://scripts/ui_world.gd")
 const Portraits = preload("res://scripts/story14_portraits.gd")
@@ -27,7 +27,9 @@ func _ready() -> void:
 	if parsed is Dictionary: pages = parsed.get("pages", [])
 	var split_pages: Array = []
 	for source in pages:
-		for passage in Paging.pages(str(source.get("text", ""))):
+		var body := str(source.get("text", ""))
+		var passages: PackedStringArray = PackedStringArray([body]) if Paging.word_count(body.replace("\n", " ")) <= 60 else Paging.pages(body)
+		for passage in passages:
 			var part: Dictionary = source.duplicate()
 			part.text = passage
 			split_pages.append(part)
