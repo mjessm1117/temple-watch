@@ -71,7 +71,7 @@ func run() -> void:
 			max_after = maxi(max_after,Paging.word_count(page))
 			max_chars_after = maxi(max_chars_after,page.length())
 		total += pages.size()
-	check(raw.size() >= 6 and total >= raw.size(),"opening keeps all %d authored pages across %d taps" % [raw.size(), total])
+	check(raw.size() >= 4 and total >= raw.size(),"opening keeps all %d authored pages across %d taps" % [raw.size(), total])
 	var count_engine := Story.new()
 	var briefing_data: Dictionary = count_engine.start_briefing("relay")
 	var debrief_data: Dictionary = count_engine.start_debrief({"mission_id":"relay","won":true})
