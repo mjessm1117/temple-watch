@@ -11,7 +11,7 @@ const Paging = preload("res://scripts/storydelivery22_paging.gd")
 var engine: RefCounted
 var campaign_state: Dictionary = {}
 var scene_data: Dictionary = {}
-var codex_category := "planet"
+var codex_category := "character"
 var demo_mode := true
 var outer_frame: MarginContainer
 var body: VBoxContainer
@@ -111,6 +111,7 @@ func _build() -> void:
 	dust.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dust)
 	var outer := MarginContainer.new()
+	outer.name = "Outer"
 	outer_frame = outer
 	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var phone := Phone.narrow(Phone.window_size())
@@ -461,45 +462,72 @@ func _build_codex() -> void:
 	var back_text := "← Return to Mission" if flow != null and flow.screen_return == "galaxy" else "← Return to Temple"
 	var found := 0
 	for category in campaign_state.codex.values(): found += category.size()
+	for id in _visible_character_ids():
+		if not campaign_state.codex.get("character",{}).get(id,false): found += 1
 	_header("TEMPLE ARCHIVE", "%d ENTRIES FOUND  /  %s BBY" % [found,str(campaign_state.story.bby)])
-	body.add_child(UI.label("History survives because someone remembered it.",24,UI.ACCENT))
-	var tabs := HFlowContainer.new()
-	tabs.add_theme_constant_override("h_separation",6)
-	body.add_child(tabs)
+	var phone := Phone.narrow(Phone.window_size())
+	if phone: body.add_theme_constant_override("separation",6)
+	var category_scroll := preload("res://scripts/touch_scroll.gd").new()
+	category_scroll.name = "CategoryScroll"
+	category_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	category_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	category_scroll.custom_minimum_size.y = 46 if phone else 42
+	body.add_child(category_scroll)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation",6)
+	category_scroll.add_child(tabs)
+	var kinds: Array = engine.table("KINDS")
+	var characters := kinds.filter(func(item): return item[0] == "character")
+	if not characters.is_empty(): kinds.erase(characters[0]); kinds.push_front(characters[0])
+	if codex_category == "character" and _visible_character_ids().is_empty(): codex_category = "journal"
+	for item in kinds.slice(0,1):
+		_add_codex_tab(tabs,item)
 	var journal_button := UI.button("JOURNAL",_category.bind("journal"))
 	journal_button.toggle_mode = true
 	journal_button.button_pressed = codex_category == "journal"
 	tabs.add_child(journal_button)
-	for item in engine.table("KINDS"):
-		var category: String = item[0]
-		var all: Array = engine.codex_entries(campaign_state,category,false)
-		var met: Array = engine.codex_entries(campaign_state,category)
-		var button := UI.button("%s  %d/%d" % [item[1],met.size(),all.size()],_category.bind(category))
-		button.add_theme_font_size_override("font_size",14 if Phone.narrow(Phone.window_size()) else 13)
-		button.toggle_mode = true
-		button.button_pressed = category == codex_category
-		tabs.add_child(button)
+	for item in kinds.slice(1): _add_codex_tab(tabs,item)
 	var panel := UI.panel(UI.SURFACE_RAISED)
+	if phone:
+		var panel_style := UI.style(UI.SURFACE_RAISED)
+		panel_style.set_content_margin_all(6)
+		panel.add_theme_stylebox_override("panel",panel_style)
 	panel.size_flags_vertical = SIZE_EXPAND_FILL
 	body.add_child(panel)
 	var scroll := preload("res://scripts/touch_scroll.gd").new()
+	scroll.name = "RecordScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
-	var list := UI.column(12)
+	var list := UI.column(8 if phone else 12)
+	list.name = "RecordList"
 	list.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(list)
 	if codex_category == "journal":
 		_build_journal(list)
 		body.add_child(UI.button(back_text,_finish))
 		return
-	list.add_child(UI.label(codex_category.to_upper() + "  /  ARCHIVE RECORDS",14,UI.GOLD))
+	var title_row := HBoxContainer.new()
+	list.add_child(title_row)
+	var title := UI.label(codex_category.to_upper() + "  /  ARCHIVE RECORDS",14,UI.GOLD)
+	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	title_row.add_child(title)
+	if codex_category == "character" and not _visible_character_ids().is_empty():
+		var picker := OptionButton.new()
+		picker.name = "SquadPicker"
+		picker.custom_minimum_size = Vector2(148,44 if phone else 40)
+		UI.style_button(picker)
+		picker.add_theme_font_size_override("font_size",14)
+		var squad_ids := _visible_character_ids()
+		for id in squad_ids: picker.add_item(_record_name({"id":id,"name":id}))
+		picker.item_selected.connect(func(index): _jump_to_record(scroll,list,str(squad_ids[index])))
+		title_row.add_child(picker)
 	var entries: Array = engine.codex_entries(campaign_state,codex_category,false)
-	entries.sort_custom(func(a,b): return int(campaign_state.codex.get(codex_category,{}).get(a.id,false)) > int(campaign_state.codex.get(codex_category,{}).get(b.id,false)))
+	entries.sort_custom(func(a,b): return _record_rank(codex_category,a.id) < _record_rank(codex_category,b.id))
 	if entries.is_empty(): list.add_child(UI.label("No records in this archive yet.",18,UI.MUTED))
 	for entry in entries:
-		var unlocked: bool = campaign_state.codex.get(codex_category,{}).get(entry.id,false)
+		var unlocked := _record_unlocked(codex_category,entry.id)
 		var card := UI.panel(UI.PANEL_ALT if unlocked else UI.PANEL)
-		card.set_meta("unlocked",unlocked)
+		card.name = "Record_" + str(entry.id); card.set_meta("unlocked",unlocked)
 		list.add_child(card)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation",18)
@@ -508,10 +536,48 @@ func _build_codex() -> void:
 		var content := UI.column(5)
 		content.size_flags_horizontal = SIZE_EXPAND_FILL
 		row.add_child(content)
-		content.add_child(UI.label(str(entry.name).replace("_"," ").capitalize() if unlocked else "Sealed holocron",23,UI.ACCENT if unlocked else UI.MUTED))
+		content.add_child(UI.label(_record_name(entry) if unlocked else "Sealed holocron",23,UI.ACCENT if unlocked else UI.MUTED))
 		content.add_child(UI.label(entry.lore if unlocked else "UNDISCOVERED · Encounter this record’s subject to unlock its history.",16,UI.TEXT if unlocked else UI.MUTED))
-	body.add_child(UI.label("New records unlock as missions, people and places become known to your Order.",14 if Phone.narrow(Phone.window_size()) else 13,UI.MUTED))
+	if not phone: body.add_child(UI.label("New records unlock as missions, people and places become known to your Order.",13,UI.MUTED))
 	body.add_child(UI.button(back_text,_finish))
+
+func _add_codex_tab(tabs: HBoxContainer, item: Array) -> void:
+	var category: String = item[0]
+	var all: Array = engine.codex_entries(campaign_state,category,false)
+	var met := 0
+	for entry in all:
+		if _record_unlocked(category,entry.id): met += 1
+	var button := UI.button("%s  %d/%d" % [item[1],met,all.size()],_category.bind(category))
+	button.add_theme_font_size_override("font_size",14 if Phone.narrow(Phone.window_size()) else 13)
+	button.toggle_mode = true
+	button.button_pressed = category == codex_category
+	tabs.add_child(button)
+
+func _visible_character_ids() -> Array:
+	var ids: Array = []
+	for member in campaign_state.get("roster",[]):
+		var name := str(member.get("n","")).to_lower()
+		for id in ["kira","tor","dax","ilsa","bren","grak"]:
+			if name.contains(id) and not ids.has(id): ids.append(id)
+	return ids
+func _record_unlocked(category: String, id: String) -> bool:
+	return bool(campaign_state.codex.get(category,{}).get(id,false)) or category == "character" and id in _visible_character_ids()
+
+func _record_rank(category: String, id: String) -> int:
+	if category == "character":
+		var starter := _visible_character_ids().find(id)
+		if starter >= 0: return starter
+	return 100 if _record_unlocked(category,id) else 200
+
+func _record_name(entry: Dictionary) -> String:
+	if codex_category == "character":
+		for member in campaign_state.get("roster",[]):
+			if str(entry.id) in str(member.get("n","")).to_lower(): return str(member.n)
+	return str(entry.name).replace("_"," ").capitalize()
+
+func _jump_to_record(scroll: ScrollContainer, list: VBoxContainer, id: String) -> void:
+	var card := list.get_node_or_null("Record_" + id) as Control
+	if card != null: scroll.scroll_vertical = roundi(card.position.y)
 
 func _build_journal(list: VBoxContainer) -> void:
 	var record: Dictionary = engine.journal(campaign_state)
