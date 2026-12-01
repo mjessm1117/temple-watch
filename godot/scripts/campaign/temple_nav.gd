@@ -71,6 +71,12 @@ static func build(view, compact: bool, safe: Vector4) -> void:
 		back_button.custom_minimum_size.x = 64
 		more.custom_minimum_size.x = 64
 		primary.custom_minimum_size.x = 132
+		if Phone.screen_class(Phone.window_size()) == "tablet":
+			for button in [back_button, more, primary]:
+				var labels := ["Start study", "Open briefing", "Deploy now"] if button == primary else [button.text]
+				for label in labels:
+					var text_width: float = button.get_theme_font("font").get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size")).x
+					button.custom_minimum_size.x = maxf(button.custom_minimum_size.x, ceilf(text_width + button.get_theme_stylebox("normal").get_minimum_size().x + 8))
 		for button in [back_button, more, primary]:
 			button.clip_text = true
 			button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -125,7 +131,7 @@ static func update(view) -> void:
 	primary.disabled = false
 	if view.panel_open and view.page == "Research":
 		var next: Dictionary = Research.primary_action(view)
-		primary.text = "Start study" if short_actions else str(next.get("label", "Start Research")); primary.disabled = not bool(next.get("enabled", false))
+		primary.text = "Start study" if short_actions or Phone.screen_class(Phone.window_size()) == "tablet" else str(next.get("label", "Start Research")); primary.disabled = not bool(next.get("enabled", false))
 	var banner: Control = view.find_child("TaskRailCard", true, false)
 	if banner != null: banner.visible = not (view.panel_open and view.page == "Research")
 	var progress: Node = view.station_panel.find_child("ResearchProgress", true, false)
