@@ -337,18 +337,33 @@ func _project_rooms() -> void:
 	if size.x < 1100 and Phone.narrow(Phone.window_size()): _layout_phone_room_names()
 
 func _layout_phone_room_names() -> void:
-	var bounds := Rect2(Vector2.ZERO, size)
-	var targets: Array[Rect2] = []
-	for button in buttons.values():
-		if not button.visible: continue
-		var target: Rect2 = button.get_rect()
-		target.position -= (Vector2(52, 52) - target.size).max(Vector2.ZERO) * 0.5
-		target.size = target.size.max(Vector2(52, 52))
-		targets.append(target)
+	var host := get_parent() as Control
+	var constants: Dictionary = host.get_script().get_script_constant_map() if host != null else {}
+	var safe_top := float(constants.get("CUTAWAY_SAFE_TOP", 146.0))
+	var safe := Phone.safe_margins(size)
+	var footer_top := size.y - safe.w - 64.0
+	var footer: Control = host.find_child("TempleNavigation", true, false) as Control if host != null else null
+	if footer != null: footer_top = minf(footer_top, footer.get_global_rect().position.y - global_position.y - 4.0)
+	var bounds := Rect2(Vector2(4, safe.y + safe_top), Vector2(size.x - 8, footer_top - safe.y - safe_top))
+	var occupied: Array[Rect2] = [Rect2(Vector2.ZERO, Vector2(size.x, bounds.position.y))]
+	if footer != null: occupied.append(Rect2(Vector2(0, footer_top), Vector2(size.x, size.y - footer_top)))
+	for node_name in ["TaskRailCard", "People44Rail"]:
+		var node: Control = host.find_child(node_name, true, false) as Control if host != null else null
+		if node != null and node.visible:
+			var area := node.get_global_rect()
+			area.position -= global_position
+			occupied.append(area)
+	if ui_safe_rect.has_area():
+		var panel := ui_safe_rect
+		panel.position -= global_position
+		occupied.append(panel)
 	var order: Array[String] = []
-	if rooms.has(focused_room): order.append(focused_room)
+	var selected := str(host.get("selected_room")) if host != null else focused_room
+	if rooms.has(selected): order.append(selected)
+	for id in ["council", "archives", "training", "medical"]:
+		if rooms.has(id) and not order.has(id): order.append(id)
 	for id in rooms:
-		if id != focused_room and str(rooms[id].wing) != "": order.append(str(id))
+		if id != selected and str(rooms[id].wing) != "" and not order.has(str(id)): order.append(str(id))
 	for id in rooms:
 		if not order.has(str(id)): order.append(str(id))
 	var placed: Array[Rect2] = []
@@ -356,25 +371,25 @@ func _layout_phone_room_names() -> void:
 		var info: Dictionary = rooms[id]
 		var label: Label = buttons[id].get_node("RoomName")
 		label.hide()
-		var title: Variant = RoomNames.display_name(info)
-		if title == null or not buttons[id].visible: continue
+		var title: Variant = str(info.name) if id == selected else RoomNames.display_name(info)
+		if title == null or not buttons[id].visible or not bounds.has_area(): continue
 		label.text = str(title)
-		label.add_theme_font_size_override("font_size", 12)
-		label.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
+		label.add_theme_font_size_override("font_size", 14)
+		label.add_theme_color_override("font_color", Color("e5f6fa"))
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-		var width := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 8.0
-		label.size = Vector2(width, 18)
-		for shift in [0.0, -0.5, 0.5, -1.0, 1.0]:
-			label.position = Vector2((buttons[id].size.x - width) * 0.5 + shift * buttons[id].size.x, -28)
-			var area := Rect2(buttons[id].position + label.position, label.size)
+		var width := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 10.0
+		label.size = Vector2(width, 22)
+		for area in RoomNames.candidates(buttons[id].get_rect(), label.size, bounds):
 			if not bounds.encloses(area): continue
 			var conflict := false
-			for target in targets:
-				if area.intersects(target): conflict = true; break
+			for chrome in occupied:
+				if area.intersects(chrome): conflict = true; break
 			if conflict: continue
 			for previous in placed:
-				if area.intersects(previous): conflict = true; break
+				if area.intersects(previous.grow(3.0)): conflict = true; break
 			if conflict: continue
+			label.position = area.position - buttons[id].position
 			label.show()
 			placed.append(area)
 			break

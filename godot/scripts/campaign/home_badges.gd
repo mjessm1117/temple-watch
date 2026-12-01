@@ -13,6 +13,25 @@ static func nearest_mission_deadline_days(c) -> Variant:
 		if nearest == null or days < nearest: nearest = days
 	return nearest
 
+static func task_destination(c) -> String:
+	var chosen: Dictionary = {}
+	var nearest := 2147483647
+	for option in c.state.options:
+		if chosen.is_empty(): chosen = option
+		if option.has("deadline") and int(option.deadline) >= 0:
+			var days: int = maxi(0, int(option.deadline) - int(c.state.sith.day))
+			if days < nearest:
+				nearest = days
+				chosen = option
+	if chosen.is_empty(): return ""
+	var place := str(chosen.get("location", chosen.get("planet", chosen.get("where", "")))).strip_edges()
+	if place == "" and chosen.has("mission"):
+		place = str(preload("res://scripts/campaign/galaxy_intel.gd").planet_for(c.story.mission(str(chosen.mission))))
+	if place.length() > 18:
+		place = place.substr(0, 18).strip_edges()
+		if " " in place: place = place.substr(0, place.rfind(" ")).strip_edges()
+	return place
+
 static func collect(c) -> Dictionary:
 	var result := {}
 	var missions: int = c.state.options.size()
