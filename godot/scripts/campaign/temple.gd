@@ -20,6 +20,8 @@ const Roster25 = preload("res://scripts/campaign/strat_roster.gd")
 const W25UI = preload("res://scripts/w25_temple_ui.gd")
 const RoomStory25 = preload("res://scripts/w25_menus_room_story.gd")
 const People44 = preload("res://scripts/campaign/w44_people_strip.gd")
+const TASK_RAIL_Y_RESERVED: float = 54.0
+const CUTAWAY_SAFE_TOP: float = 146.0
 var build_slot := "b0"
 var field_team: Array = []
 var edict_draft: Array = []
@@ -95,7 +97,21 @@ func _build_shell() -> void:
 	if compact:
 		var head_style: StyleBoxFlat = head.get_theme_stylebox("panel").duplicate()
 		head_style.set_content_margin_all(6); head.add_theme_stylebox_override("panel", head_style)
+	if compact and not portrait:
+		var rail_band := ColorRect.new()
+		rail_band.name = "TempleDecisionBand"
+		rail_band.color = Color(0.035, 0.075, 0.09, 0.96)
+		rail_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(rail_band)
+		rail_band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		rail_band.offset_top = safe.y + TASK_RAIL_Y_RESERVED
+		rail_band.offset_bottom = safe.y + CUTAWAY_SAFE_TOP
 	W25UI.add_task_rail(self, compact, safe)
+	var task_rail := find_child("TaskRailCard", true, false) as Control
+	if task_rail != null and compact and not portrait:
+		task_rail.custom_minimum_size.y = 48
+		task_rail.offset_top = safe.y + TASK_RAIL_Y_RESERVED
+		task_rail.offset_bottom = task_rail.offset_top + 48
 	People44.add_rail(self, get_node("/root/CampaignFlow").story, campaign.state, safe)
 	var rows := UI.column(5); head.add_child(rows)
 	var title := HBoxContainer.new(); rows.add_child(title)
@@ -160,6 +176,9 @@ func _build_shell() -> void:
 	var column := UI.column(8); station_panel.add_child(column)
 	var top := HBoxContainer.new(); column.add_child(top)
 	var heading := UI.label("TEMPLE STATION", 18 if tablet else UI.TYPE_CAPTION, UI.GOLD); heading.name = "StationHeading"; heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(heading)
+	var close_button := UI.button("Close", _close_station)
+	close_button.name = "StationClose"; close_button.custom_minimum_size = Vector2(64, 44)
+	top.add_child(close_button)
 	var scroll := preload("res://scripts/touch_scroll.gd").new(); scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; column.add_child(scroll)
 	page_content = UI.column(13); page_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL; scroll.add_child(page_content)
@@ -270,11 +289,16 @@ func _open_medical25() -> bool:
 func _close_station() -> void:
 	panel_open = false
 	Nav.update(self)
+	_sync_decision_rails()
 	temple_view.restore_camera()
 	if room_picker != null and get_viewport_rect().size.x < get_viewport_rect().size.y: room_picker.show()
 	_sync_ui_safe_rect.call_deferred()
 	HomeTabs.update(nav_buttons, HomeBadges.collect(campaign), page, panel_open)
 	if panel_tween != null: panel_tween.kill()
+	if page == "People":
+		station_panel.hide()
+		station_panel.modulate.a = 1.0
+		return
 	if Prefs.get_value("motion"):
 		station_panel.hide(); return
 	panel_tween = create_tween()
@@ -289,6 +313,7 @@ func _slide_station() -> void:
 		await get_tree().create_timer(0.5).timeout
 		if not is_inside_tree() or is_queued_for_deletion() or not panel_open: return
 	station_panel.show()
+	_sync_decision_rails()
 	_sync_ui_safe_rect.call_deferred()
 	Nav.layout_station(self)
 	if page == "People": People44.layout_panel(self)
@@ -326,6 +351,8 @@ func _show_page() -> void:
 	Nav.layout_station(self)
 	_sync_ui_safe_rect()
 	Nav.update.call_deferred(self)
+	_sync_decision_rails()
+	_sync_decision_rails.call_deferred()
 	var heading := station_panel.find_child("StationHeading", true, false) as Label
 	if heading != null: heading.text = (str(temple_view.rooms[selected_room].name).to_upper() if selected_room != "" and temple_view.rooms.has(selected_room) else page.to_upper())
 	HomeTabs.update(nav_buttons, HomeBadges.collect(campaign), page, panel_open)
@@ -389,6 +416,15 @@ func _remember25() -> void:
 	if not played:
 		var button := find_child("RememberAction", true, false)
 		if button != null: button.hide()
+
+func _sync_decision_rails() -> void:
+	var people_open := panel_open and page == "People"
+	var task_rail := find_child("TaskRailCard", true, false) as Control
+	var people_rail := find_child("People44Rail", true, false) as Control
+	if task_rail != null: task_rail.visible = not people_open and (not panel_open or page != "Research")
+	if people_rail != null: people_rail.visible = not people_open
+	var band := find_child("TempleDecisionBand", true, false) as Control
+	if band != null: band.visible = not people_open
 
 func _sync_ui_safe_rect() -> void:
 	if not is_instance_valid(temple_view) or not temple_view.is_inside_tree() or not temple_view.has_method("set_ui_safe_rect"): return

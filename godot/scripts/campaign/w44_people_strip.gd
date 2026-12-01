@@ -141,20 +141,25 @@ static func advisor_lines(s: Dictionary) -> Array:
 
 static func layout_panel(view: Control) -> void:
 	var safe := Phone.safe_margins(view.get_viewport_rect().size)
+	view.station_panel.anchor_left = 0.0
+	view.station_panel.anchor_top = 0.0
+	view.station_panel.offset_left = safe.x + 12
+	view.station_panel.offset_right = -safe.z - 12
 	view.station_panel.offset_top = safe.y + (58 if Phone.narrow(Phone.window_size()) else 114)
+	view.station_panel.offset_bottom = -safe.w - (52 if Phone.narrow(Phone.window_size()) else 100)
 	view.page_content.add_theme_constant_override("separation", 5)
 
 static func add_rail(view: Control, story: RefCounted, s: Dictionary, safe: Vector4) -> void:
 	var entries := available(story, s)
 	var rail := UI.button("", view._change_page.bind("People"))
 	rail.name = "People44Rail"
-	rail.custom_minimum_size.y = 52
+	rail.custom_minimum_size.y = 44
 	view.add_child(rail)
 	rail.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	rail.offset_left = safe.x + 12
 	rail.offset_right = -safe.z - (140 if Phone.narrow(Phone.window_size()) else 12)
-	rail.offset_top = safe.y + (130 if Phone.narrow(Phone.window_size()) else 184)
-	rail.offset_bottom = rail.offset_top + 52
+	rail.offset_top = safe.y + (102 if Phone.narrow(Phone.window_size()) else 184)
+	rail.offset_bottom = rail.offset_top + (44 if Phone.narrow(Phone.window_size()) else 52)
 	var names: Array = []
 	for entry in entries:
 		if names.size() >= 3: break
@@ -186,6 +191,9 @@ static func fill_page(view: Control, story: RefCounted, s: Dictionary) -> void:
 		var button := UI.button("%s · %s" % [entry.name, entry.prompt], view.get_node("/root/CampaignFlow").open_people_talk.bind(str(entry.id)))
 		button.name = "People44_" + str(entry.id)
 		button.custom_minimum_size.y = 48
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.autowrap_mode = TextServer.AUTOWRAP_OFF
+		button.clip_text = true
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.tooltip_text = "%s · %s" % [entry.name, entry.prompt]
 		view.page_content.add_child(button)
 	if entries.is_empty(): view.page_content.add_child(UI.label("No conversations are waiting.", 15, UI.MUTED))
