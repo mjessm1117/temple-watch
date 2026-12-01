@@ -22,9 +22,24 @@ static func add_task_rail(view, compact: bool, safe: Vector4) -> void:
 	if view.priority_room == "": return
 	var missions: int = view.campaign.state.options.size()
 	var nearest: Variant = Badges.nearest_mission_deadline_days(view.campaign)
-	var deadline := "nearest expires %dd" % int(nearest) if nearest != null else "no timed deadline"
-	var destination: String = {"war":"Galaxy", "archives":"Research", "barracks":"Roster", "works":"Build", "council":"Command", "forge":"Build"}.get(view.priority_room, "Galaxy")
-	var task_text := "%s · %d missions · %s · Open %s" % [label, missions, deadline, destination]
+	var words := label.strip_edges().split(" ", false)
+	var action := "Mission"
+	for word in words:
+		var clean := word.strip_edges().trim_prefix("·").trim_suffix(":")
+		if clean.is_valid_int() or clean.to_lower() in ["a", "an", "the", "next"]: continue
+		if clean.to_lower() in ["mission", "missions"]: break
+		action = clean
+		break
+	var parts := PackedStringArray([action])
+	if nearest != null and int(nearest) <= 1:
+		parts.append("URGENT")
+	elif missions > 0:
+		parts.append("%d %s" % [missions, "mission" if missions == 1 else "missions"])
+	if nearest != null:
+		parts.append("%d days" % int(nearest) if int(nearest) > 1 else "%dh" % (maxi(0, int(nearest)) * 24))
+	var destination: String = Badges.task_destination(view.campaign)
+	if destination != "": parts.append(destination)
+	var task_text := " · ".join(parts)
 	var rail := UI.button("", func(): view.temple_view.activate_room(view.priority_room))
 	rail.name = "TaskRailCard"; rail.tooltip_text = reason
 	rail.custom_minimum_size.y = 60
@@ -39,12 +54,21 @@ static func add_task_rail(view, compact: bool, safe: Vector4) -> void:
 	var caption := UI.label(task_text, 14, UI.TEXT); caption.name = "PriorityBannerText"
 	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption.offset_left = 10; caption.offset_right = -10
-	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	caption.max_lines_visible = 2
-	caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+	caption.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rail.add_child(caption)
+	rail.resized.connect(func(): _fit_caption(caption, rail))
+	_fit_caption.call_deferred(caption, rail)
+
+static func _fit_caption(caption: Label, rail: Control) -> void:
+	if not is_instance_valid(caption) or not is_instance_valid(rail): return
+	var width := maxf(1.0, rail.size.x - 20.0)
+	var font := caption.get_theme_font("font")
+	for size in range(14, 9, -1):
+		caption.add_theme_font_size_override("font_size", size)
+		if font.get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= width: return
 
 static func medical_status(campaign: RefCounted) -> String:
 	return medical_status_state(campaign.state)
