@@ -9,6 +9,11 @@ const OUT := "res://../docs/w48/arch/shots/"
 func _initialize() -> void: run.call_deferred()
 
 func run() -> void:
+	# Skip gracefully in headless mode — no rendering, nothing to capture.
+	if DisplayServer.get_name() == "headless":
+		print("w48_arch_capture: skipped in headless mode (no display)")
+		quit(0)
+		return
 	Phone.test_touch = 1; Phone.test_mobile = 1; Phone.test_scale = 1
 	var phase := "before" if "--before" in OS.get_cmdline_user_args() else "after"
 	var room := "--room" in OS.get_cmdline_user_args()
