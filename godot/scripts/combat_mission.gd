@@ -6,6 +6,7 @@ const ThreatRoute24 = preload("res://scripts/w24_threat_route.gd")
 const DecisionPreview27 = preload("res://scripts/w27b_decision_preview.gd")
 const Concealment = preload("res://scripts/combat_concealment.gd")
 const Bonds = preload("res://scripts/combat_bonds.gd")
+const Bleed48 = preload("res://scripts/w48_bleed.gd")
 var combat_initialized := false
 var presentation_active := false
 var defer_resolution := false
@@ -39,6 +40,7 @@ func w40_cancel_backup(caller_id: int) -> Dictionary:
 
 func finish_enemy_turn() -> void:
 	super.finish_enemy_turn()
+	if result == "" and phase == "player": Bleed48.player_turn(self)
 	Backup40.begin_turn(self)
 
 
@@ -370,6 +372,7 @@ func enemy_actor(e: Dictionary, fired: Dictionary) -> void:
 func apply_damage(target: Dictionary, amount: int, source: Dictionary = {}) -> int:
 	var alive := int(target.get("hp",0)) > 0
 	var actual := super.apply_damage(target,amount,source)
+	if alive and actual > 0 and int(target.hp) <= 0 and str(target.get("side", "")) == "player": Bleed48.on_down(self,target)
 	if actual > 0 and identity != null:
 		identity.voice(self,target,"down" if int(target.hp) <= 0 else "hit")
 		if alive and int(target.hp) <= 0 and not source.is_empty():

@@ -38,7 +38,17 @@
     "player_hp": 1,
     "enemy_damage": -1,
     "combat_enemy_aim": -10,
-    "player_mob": 2
+    "player_mob": 2,
+    "modern": {
+      "enemy_aim": -5,
+      "enemy_hp": 1,
+      "extra_per_group": 0,
+      "active_cap": 5,
+      "bleedout_turns": 8,
+      "turn_bonus": {"rescue": 10, "destroy_relay": 6},
+      "evac_turn_bonus": {"hack_terminal": 4},
+      "rescue_vip_hp_bonus": 4
+    }
   },
   "hard": {
     "name": "Hard",

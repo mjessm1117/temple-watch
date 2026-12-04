@@ -111,6 +111,9 @@ func _clear(node: Node) -> void:
 	for child in node.get_children(): child.queue_free()
 
 func _refresh_figures() -> void:
+	var selected: Dictionary = g.mission.unit_by_id(g.selected_id)
+	if g.sound != null and g.sound.has_method("set_saber_active"):
+		g.sound.set_saber_active(not selected.is_empty() and int(selected.get("hp", 0)) > 0 and str(selected.get("model", "")) == "jedi")
 	if g.mission.modern and g.terrain.get_child_count() > 0: g.terrain.get_child(0).refresh_markers(g.mission)
 	var seen: Dictionary = {}
 	for u in g.mission.units:
@@ -143,7 +146,7 @@ func _refresh_figures() -> void:
 		if g.views.has(id):
 			if g.views[id].has_method("set_saber_halo"): g.views[id].set_saber_halo(true)
 			g.views[id].set_status(u)
-			g.views[id].set_downed(str(u.get("status", "ok")) == "down")
+			g.views[id].set_downed(str(u.get("status", "ok")) in ["down", "dead"])
 			g.views[id].set_selected(id == g.selected_id, str(u.side) == "enemy")
 			var cover_level := 0
 			var threat := -1
