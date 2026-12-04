@@ -112,3 +112,4 @@ func build(width: int, height: int) -> void:
 		elif theme in ["snow","caves","ruins"]: g.rock(at,Vector3(7,h,5))
 		elif theme == "plains": put("rock","ground",at,Vector3(11,h,8))
 	b.end_record()
+	preload("res://scripts/w48_architecture.gd").new(g).build(width,height)

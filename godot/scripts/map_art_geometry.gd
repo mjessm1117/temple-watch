@@ -2,6 +2,7 @@ extends RefCounted
 ## Original procedural architecture. No collision, navigation or rules live here.
 const Meshy = preload("res://scripts/meshy_theme_models.gd")
 const Shot = preload("res://scripts/shot.gd")
+const Architecture = preload("res://scripts/w48_architecture.gd")
 const ATLAS_COLOR = preload("res://assets/maps/w23_terrain/w23_albedo.webp")
 const ATLAS_ROUGH = preload("res://assets/maps/w23_terrain/w23_roughness.webp")
 var r
@@ -10,9 +11,11 @@ var p: Dictionary
 var theme: String
 var mapped_seen: Dictionary = {}
 var cover_materials26: Dictionary = {}
+var architecture
 
 func _init(renderer) -> void:
 	r = renderer; b = r.batch; p = r.palette; theme = r.theme
+	architecture = Architecture.new(self)
 
 func put(shape: String, mat: String, at: Vector3, size: Vector3, angle := 0.0) -> AABB:
 	var cover_kind := str(b.current.get("kind", "")) if b.current.get("role", "") == "cover" else ""
@@ -106,7 +109,11 @@ func floor_tile(m: RefCounted, tile: Vector2i) -> void:
 		var lower := Shot.elevation(m,tile+d)*0.7
 		# One low-poly uneven escarpment replaces the bright slab lip.
 		var height := level-lower
-		put("crag","dark",at+dir*0.47+Vector3.UP*(lower+height*0.5),Vector3(0.98,height,0.12),angle)
+		if theme == "temple":
+			put("box","wall",at+dir*0.47+Vector3.UP*(lower+height*0.5),Vector3(0.98,height,0.12),angle)
+			put("box","ledge",at+dir*0.47+Vector3.UP*(level-0.025),Vector3(0.98,0.05,0.16),angle)
+		else:
+			put("crag","dark",at+dir*0.47+Vector3.UP*(lower+height*0.5),Vector3(0.98,height,0.12),angle)
 
 func cover(m: RefCounted, tile: Vector2i) -> void:
 	var c: String = m.tile(tile)
@@ -179,6 +186,7 @@ func cover(m: RefCounted, tile: Vector2i) -> void:
 			put("box","metal",at+Vector3.UP*0.39,Vector3(0.98,0.78,0.88),angle)
 			put("box","dark",at+Vector3.UP*0.80,Vector3(0.99,0.04,0.96),angle)
 			for dx in [-0.33,0.33]: put("box","trim",at+Vector3(dx,0.4,0.445).rotated(Vector3.UP,angle),Vector3(0.07,0.7,0.02),angle)
+	architecture.cover_detail(tile,c,at,angle)
 	b.end_record()
 
 func cover_family(at: Vector3, c: String, family: int, angle: float) -> bool:
