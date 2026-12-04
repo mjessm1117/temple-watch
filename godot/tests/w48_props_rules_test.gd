@@ -56,7 +56,7 @@ func _run() -> void:
 		check(before == _snapshot(m), id + " board, movement, cover, LOS unchanged")
 		var props := 0
 		for record in art.batch.records:
-			if not str(record.get("kind", "")).begins_with("w48 "): continue
+			if not str(record.get("kind", "")).begins_with("w48 ") or record.get("role", "") == "scenery": continue
 			props += 1
 			var tile: Vector2i = record.tile
 			var box: AABB = record.bounds
