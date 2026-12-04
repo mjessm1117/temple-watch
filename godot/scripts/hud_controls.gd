@@ -82,6 +82,7 @@ func _build_ui() -> void:
 	desktop_threat_chip.add_theme_font_override("font", preload("res://scripts/campaign/ui.gd").font("body"))
 	desktop_threat_chip.custom_minimum_size.x = 104; desktop_threat_chip.visible = false
 	command_row.add_child(desktop_threat_chip)
+	var end_turn_spacer := Control.new(); end_turn_spacer.custom_minimum_size.x = 12; command_row.add_child(end_turn_spacer)
 	command_row.add_child(_button("END TURN", g._request_end_turn))
 	command_row.add_child(_button("RESTART", func() -> void: g.get_tree().reload_current_scene()))
 	g.phase_banner = _label("ENEMY ACTIVITY", 30); g.phase_banner.visible = false; g.phase_banner.anchor_left = 0.5; g.phase_banner.anchor_right = 0.5; g.phase_banner.anchor_top = 0.18; g.phase_banner.offset_left = -370; g.phase_banner.offset_right = 370; g.phase_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; g.phase_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; root.add_child(g.phase_banner)
@@ -180,7 +181,8 @@ func _refresh() -> void:
 	# --- wave10 story ---
 	var flow = g.get_node_or_null("/root/CampaignFlow")
 	if flow != null and flow.active and u.has("rid"):
-		g.selected_label.text += "\nBOND  " + preload("res://scripts/campaign/bond_overlay.gd").summary(flow.session().state,str(u.rid))
+		var bond_summary: String = preload("res://scripts/campaign/bond_overlay.gd").summary(flow.session().state,str(u.rid))
+		if bond_summary != "": g.selected_label.text += "\nBOND  " + bond_summary
 	if bool(u.get("concealed", false)): g.selected_label.text += "\nCONCEALED"
 	if g.mission.get("momentum") != null: g.selected_label.text += "\nMOMENTUM %d/10" % int(g.mission.momentum)
 	var kind := str(u.get("model", ""))

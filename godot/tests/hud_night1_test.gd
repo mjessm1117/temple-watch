@@ -33,6 +33,7 @@ func run() -> void:
 	var actor: Dictionary = m.units[2]; var enemy: Dictionary = m.units[4]
 	game.selected_id = int(actor.id); game.action = "move"; game._refresh()
 	var plate = game.hud_controls.night.vitals_label
+	check(plate.get_theme_font_size("font_size") == 15, "stats text uses 15px")
 	check(plate.text.contains("FOCUS %d" % int(actor.focus_left)), "plate restores focus from unit")
 	check(plate.text.contains("MEDPACS %d" % int(actor.medpacs)), "plate restores medpacs from unit")
 	check(plate.text.contains("AMMO %d/%d" % [int(actor.ammo), int(actor.clip)]), "plate restores ammo from unit")
@@ -41,7 +42,7 @@ func run() -> void:
 	actor.will = 4; game._refresh()
 	check(plate.text.contains("WILL 4"), "unit with will shows numeric field")
 	actor.erase("will"); game._refresh()
-	check(plate.text.contains("HP ") and plate.text.contains("AP ") and plate.text.contains("BOND"), "plate keeps HP, AP and bond")
+	check(plate.text.contains("HP ") and plate.text.contains("AP ") and not plate.text.contains("BOND"), "plate keeps HP and AP and hides empty bond")
 	var old_set: Array[String] = ["move", "shoot", "strike", "push", "free", "overwatch", "hunker"]
 	for id in m.abilities:
 		if id not in old_set: old_set.append(id)

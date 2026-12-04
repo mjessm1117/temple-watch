@@ -46,7 +46,7 @@ func _ready() -> void:
 	column.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(column)
 	var flow = get_node("/root/CampaignFlow")
-	column.add_child(UI.button("Settings", flow.open_settings))
+	column.add_child(_settings_button(flow.open_settings))
 	column.add_child(UI.label("THE SEALED RECORD",26,UI.ACCENT))
 	column.add_child(UI.label("NEW CAMPAIGN  /  CHOOSE YOUR DIFFICULTY",13,UI.MUTED))
 	var descriptions := {
@@ -111,7 +111,7 @@ func _build_tablet() -> void:
 	for id in ["story", "normal", "hard", "legend"]:
 		var button := UI.button(id.capitalize(), _pick.bind(id)); button.toggle_mode = true
 		button.button_pressed = id == picked; _tablet_action(actions, button); buttons[id] = button
-	_tablet_action(actions, UI.button("Settings", flow.open_settings))
+	_tablet_action(actions, _settings_button(flow.open_settings))
 	_tablet_action(actions, UI.button("Save / Load", func(): flow.open_saves("menu")))
 	_tablet_action(actions, UI.button("Direct Rescue Mission", _start))
 	actions.add_child(UI.label(SaveSlots.description(0), 16, UI.MUTED))
@@ -136,7 +136,7 @@ func _build_phone() -> void:
 	var head := HBoxContainer.new(); body.add_child(head)
 	var title := UI.label("TEMPLE WATCH", 32, UI.TEXT); title.size_flags_horizontal = SIZE_EXPAND_FILL
 	head.add_child(title)
-	var settings := UI.button("Settings", get_node("/root/CampaignFlow").open_settings)
+	var settings := _settings_button(get_node("/root/CampaignFlow").open_settings)
 	head.add_child(settings)
 	body.add_child(UI.label("COMMAND THE ORDER. BEND WHAT IS COMING.", 14, UI.ACCENT))
 	if Phone.window_size().x < Phone.window_size().y:
@@ -157,6 +157,18 @@ func _build_phone() -> void:
 	actions.add_child(UI.button("SAVE / LOAD", func(): flow.open_saves("menu")))
 	actions.add_child(UI.button("DIRECT RESCUE", _start))
 	body.add_child(UI.label("Your first order: hold the Temple gate.", 15, UI.GOLD))
+
+func _settings_button(action: Callable) -> Button:
+	var button := UI.button("Settings", action)
+	button.tooltip_text = "⚙ Settings"
+	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><g fill="none" stroke="#e9eff0" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></g>'
+	for i in range(8): svg += '<rect x="10" y="1" width="4" height="4" rx="0.5" fill="#e9eff0" transform="rotate(%d 12 12)"/>' % (i * 45)
+	svg += '</svg>'
+	var image := Image.new()
+	if image.load_svg_from_buffer(svg.to_utf8_buffer()) == OK:
+		button.icon = ImageTexture.create_from_image(image)
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	return button
 
 func _pick(id: String) -> void:
 	picked = id

@@ -35,7 +35,7 @@ func setup(left_box: VBoxContainer, right_box: VBoxContainer) -> void:
 	plate.add_theme_stylebox_override("panel", panel_style())
 	var body := VBoxContainer.new(); plate.add_child(body)
 	name_label = label("", 17, Color("efd49b")); name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; body.add_child(name_label)
-	vitals_label = label("", 12); vitals_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; body.add_child(vitals_label)
+	vitals_label = label("", 15); vitals_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; body.add_child(vitals_label)
 	vitals_pips = preload("res://scripts/hud_pips.gd").new(); body.add_child(vitals_pips)
 	status_row = HBoxContainer.new(); body.add_child(status_row)
 	details_button = Button.new(); details_button.text = "ODDS BREAKDOWN ▸"; details_button.focus_mode = Control.FOCUS_NONE
@@ -114,7 +114,7 @@ func refresh() -> void:
 		var supplies := "AMMO %d/%d" % [int(u.ammo), int(u.clip)] if u.has("ammo") else ""
 		if g.mission.get("momentum") != null: supplies += ("  ·  " if supplies != "" else "") + "MOMENTUM %d/10" % int(g.mission.momentum)
 		if supplies != "": rows.append(supplies)
-		rows.append("BOND  " + bond if bond != "" else "NO BOND PARTNER")
+		if bond != "": rows.append("BOND  " + bond)
 		vitals_label.text = "\n".join(rows)
 		for child in status_row.get_children(): child.queue_free()
 		for key in ["hunkered", "overwatch", "concealed", "stunned", "rooted", "disarmed", "wounded"]:

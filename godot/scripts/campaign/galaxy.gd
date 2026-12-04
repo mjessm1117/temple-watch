@@ -91,7 +91,7 @@ func _build() -> void:
 	head.add_theme_constant_override("separation", 8 if compact else 4); outer.add_child(head)
 	var title := UI.column(0); title.size_flags_horizontal = Control.SIZE_EXPAND_FILL; head.add_child(title)
 	if not compact: title.add_child(UI.label("J E D I   T E M P L E   /   W A R   R O O M",12,Color("79d3e2")))
-	title.add_child(UI.label("Galaxy command",20 if compact else 30,Color("dbe7e4")))
+	title.add_child(UI.label("GALAXY COMMAND",20 if compact else 30,Color("dbe7e4")))
 	var actions: BoxContainer = HBoxContainer.new() if portrait else head
 	if portrait:
 		actions.add_theme_constant_override("separation", 8)
