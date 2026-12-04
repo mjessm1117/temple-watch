@@ -1,0 +1,12 @@
+{
+  "engine": "Chromium",
+  "viewport": "844x390",
+  "touch": true,
+  "state": {
+    "scene": "rescue",
+    "phase": "player",
+    "turn": 1,
+    "controls": 7
+  },
+  "errors": []
+}
