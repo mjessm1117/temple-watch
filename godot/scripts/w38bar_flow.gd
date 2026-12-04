@@ -1,7 +1,6 @@
 extends Node
 ## Phone action details, confirmation ownership and non-blocking battle feedback.
 const RESULT_MS := 2400
-const END_CONFIRM_MS := 4000
 var hud
 var objectives: VBoxContainer
 var end_notice: Label
@@ -76,14 +75,17 @@ func action_chosen() -> void:
 func end_turn() -> void:
 	sync()
 	var g = hud.g
-	if g.mission.phase != "player" or g.playing_enemy_events or g.player_attack_pending or g.mission.result != "":
+	if g.is_input_busy24():
+		hud.end_button.disabled = true
+		return
+	if g.mission.phase != "player" or g.mission.result != "":
 		reset_end(); return
 	cancel_handoff()
 	# Only this HUD's current context can authorize its second tap.
 	if not hud.end_confirm: g.end_turn_armed = false
 	g._request_end_turn()
 	if g.end_turn_armed:
-		hud.end_confirm = true; hud.end_confirm_at_ms = Time.get_ticks_msec()
+		hud.end_confirm = true
 		arm_context = _context()
 		arm_warning40 = g.warning_label.text
 		var ready := 0
@@ -97,7 +99,8 @@ func end_turn() -> void:
 func sync() -> void:
 	if hud == null or not is_instance_valid(hud.overlay): return
 	var g = hud.g
-	if hud.end_confirm and (not g.end_turn_armed or _context() != arm_context or g.playing_enemy_events or Time.get_ticks_msec() - hud.end_confirm_at_ms >= END_CONFIRM_MS): reset_end()
+	if hud.end_confirm and (not g.end_turn_armed or _context() != arm_context or g.playing_enemy_events): reset_end()
+	hud.end_button.disabled = g.is_input_busy24() or g.mission.phase != "player" or g.mission.result != ""
 	objectives.visible = hud.open_card == "more" and objectives.get_child_count() > 0
 	hud.more_back_button.text = "BACK TO ACTIONS" if hud.open_card == "ability_detail" else "BACK TO BATTLE"
 	end_notice.visible = hud.end_confirm and hud.open_card == ""

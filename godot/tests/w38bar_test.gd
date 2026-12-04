@@ -139,7 +139,9 @@ func run() -> void:
 	check(not hud.end_confirm and not game.end_turn_armed, "choosing another unit disarms")
 	await arm()
 	await create_timer(4.1).timeout
-	check(not hud.end_confirm and not game.end_turn_armed and not hud.bar_flow.end_notice.visible, "confirmation expires and hides warning")
+	check(hud.end_confirm and game.end_turn_armed and hud.bar_flow.end_notice.visible, "confirmation stays visible until the player acts")
+	hud.bar_flow._cancel_end40(); await frames()
+	check(not hud.end_confirm and not game.end_turn_armed and not hud.bar_flow.end_notice.visible, "cancel visibly disarms confirmation")
 	await arm()
 	game.mission.phase = "enemy"; await frames()
 	game.mission.phase = "player"; game.mission.turn += 1; await frames()

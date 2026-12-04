@@ -82,6 +82,8 @@ func run() -> void:
 			game.mission.phase = "player"
 			# W38 only requires confirmation when a squad member can still act.
 			for member in game.mission.living("player"): member.ap = 0
+			for i in 2: await process_frame
+			check(not hud.end_button.disabled, "%s player phase re-enables End Turn" % size)
 			end_touch(end_center, true)
 			end_touch(end_center, false)
 			check(not hud.end_confirm and not hud.end_button.button_pressed and game.mission.turn == turn + 1, "%s spent squad ends turn in one tap" % size)
