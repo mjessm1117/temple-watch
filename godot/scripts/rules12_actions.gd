@@ -22,6 +22,9 @@ static func defense_turn(mission: RefCounted, unit: Dictionary) -> bool:
 	if mission.spec.family != "defend" or mission.objective_state.phase != "primary": return false
 	if bool(unit.get("stunned", false)) or bool(unit.get("skip_turn", false)): return false
 	var target: Vector2i = Maps.point(mission.spec.objective.points[0])
+	var radius := float(mission.spec.objective.get("zone_radius", 2))
+	# When the squad covers the objective, use normal unit-targeting AI.
+	if mission.living("player").any(func(player): return Shot.distance(Shot.pos(player), target) <= radius): return false
 	if Shot.distance(Shot.pos(unit), target) > 5.0 or not Shot.los(mission, Shot.pos(unit), target):
 		var tiles: Dictionary = reach(mission, unit, 1)
 		var best: Vector2i = Shot.pos(unit)
