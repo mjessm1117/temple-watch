@@ -371,7 +371,7 @@ func _layout_phone_room_names() -> void:
 		var info: Dictionary = rooms[id]
 		var label: Label = buttons[id].get_node("RoomName")
 		label.hide()
-		var title: Variant = str(info.name) if id == selected else RoomNames.display_name(info)
+		var title: Variant = str(info.name) if id == selected else RoomNames.SHORT.get(str(id), str(info.name).left(10)) if info.built else null
 		if title == null or not buttons[id].visible or not bounds.has_area(): continue
 		label.text = str(title)
 		label.add_theme_font_size_override("font_size", 14)

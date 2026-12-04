@@ -80,7 +80,8 @@ func _instance_model(parent: Node3D, key: String, at: Vector3, scale_value: floa
 	return true
 
 func _build_terrain() -> void:
-	if g.terrain.get_child_count() == 0:
+	var rebuild: bool = g.terrain.get_child_count() > 0
+	if not rebuild:
 		var art = preload("res://scripts/map_presentation.gd").new()
 		art.game = g
 		g.terrain.add_child(art)
@@ -95,6 +96,10 @@ func _build_terrain() -> void:
 		world.environment.ambient_light_energy *= 1.16
 		sun.light_energy *= 0.88
 		sun.light_angular_distance = 2.2
+		# Terrain revisions rebuild the W23 atlas; rerun the Low graphics pass for surface marks and cover contacts.
+		if rebuild:
+			g.get_node("/root/Graphics").apply_node(weakref(world))
+			g.get_node("/root/Graphics").apply_node(weakref(sun))
 
 func _sync_terrain() -> void:
 	if g.mission.terrain_revision == g.terrain_seen_revision: return

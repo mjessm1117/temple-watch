@@ -1,7 +1,7 @@
 extends "res://scripts/map_presentation.gd"
 ## Compatibility entry point: the rescue fixture uses the shared biome renderer.
 const Presets = preload("res://scripts/gfx_theme_presets.gd")
-const SURFACE_MARKS = preload("res://assets/env/w48/surface_marks.png")
+const SURFACE_MARKS = preload("res://assets/env/w49/surface_marks.png")
 
 func apply_environment(world: WorldEnvironment, key: DirectionalLight3D, theme_name: String) -> void:
 	var preset: Dictionary = Presets.get_preset(theme_name)
@@ -57,6 +57,11 @@ func apply_environment(world: WorldEnvironment, key: DirectionalLight3D, theme_n
 			env.ambient_light_color = Color(preset.ambient).darkened(0.10)
 			env.ambient_light_energy = 0.48
 			env.adjustment_contrast = 1.16
+		elif theme_name in ["plains", "snow"]:
+			key.light_energy = float(preset.sun_power) * (1.38 if theme_name == "plains" else 1.22)
+			env.ambient_light_color = Color(preset.ambient).darkened(0.06)
+			env.ambient_light_energy = 0.56 if theme_name == "snow" else 0.52
+			env.adjustment_contrast = 1.14 if theme_name == "snow" else 1.12
 		else:
 			var warm: bool = theme_name in ["ruins", "plains"]
 			var cold: bool = theme_name == "snow"
@@ -70,16 +75,16 @@ func apply_environment(world: WorldEnvironment, key: DirectionalLight3D, theme_n
 func _bind_surface_marks(key: DirectionalLight3D) -> void:
 	var game := key.get_parent()
 	if game == null or game.get("terrain") == null: return
-	if str(game.mission.spec.get("theme", "")) not in ["temple", "dock"]: return
+	if str(game.mission.spec.get("theme", "")) not in ["temple", "dock", "plains", "snow"]: return
 	var terrain: Node = game.terrain
 	if terrain.get_child_count() == 0: return
 	var art: Node = terrain.get_child(0)
-	if str(game.mission.spec.get("theme", "")) in ["temple", "dock"]:
-		var objective: StandardMaterial3D = art.palette.objective
-		objective.albedo_color = Color("ffd46d")
-		objective.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		objective.emission_energy_multiplier = 2.4
-		_boost_objective_rings(art, objective)
+	var objective: StandardMaterial3D = art.palette.objective
+	objective.albedo_color = Color("ffb43a") if str(game.mission.spec.get("theme", "")) == "snow" else Color("ffd46d")
+	objective.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if str(game.mission.spec.get("theme", "")) == "snow": objective.emission = objective.albedo_color
+	objective.emission_energy_multiplier = 1.7 if str(game.mission.spec.get("theme", "")) == "snow" else 2.4
+	_boost_objective_rings(art, objective)
 	var seen := {}
 	for material in art.palette.values():
 		_set_marks(material, seen)
@@ -117,7 +122,7 @@ func _apply_mood(key: DirectionalLight3D, theme_name: String, preset: Dictionary
 	if old != null: game.remove_child(old); old.queue_free()
 	var pools := Node3D.new(); pools.name = "Cine15PropPools"; game.add_child(pools)
 	var tint := Color("36b1ce") if theme_name in ["city", "dock", "caves"] else Color("d18d76") if theme_name in ["temple", "ruins", "plains"] else Color("5d93ce") if theme_name == "snow" else Color("92c078")
-	if not low or theme_name in ["temple", "dock"]:
+	if not low or theme_name in ["temple", "dock", "plains", "snow"]:
 		var fill := DirectionalLight3D.new(); fill.name = "Cine15ColorFill"
 		fill.light_color = Color(preset.fill) if preset.has("fill") else tint
 		fill.light_energy = float(preset.fill_power) if low else 0.72 if theme_name == "snow" else 0.58
@@ -134,7 +139,8 @@ func _apply_mood(key: DirectionalLight3D, theme_name: String, preset: Dictionary
 	if low:
 		contact_pool = MultiMeshInstance3D.new(); contact_pool.name = "LightfxContactDarkening"
 		var plane := PlaneMesh.new(); plane.size = Vector2(1.48, 1.48)
-		var mat := StandardMaterial3D.new(); mat.albedo_color = Color("101018", 0.43)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color("152c3e", 0.49) if theme_name == "snow" else Color("222317", 0.45) if theme_name == "plains" else Color("101018", 0.43)
 		mat.albedo_texture = _pool_texture(); mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
@@ -153,7 +159,7 @@ func _apply_mood(key: DirectionalLight3D, theme_name: String, preset: Dictionary
 			var at := Vector3(float(tile.x), Shot.elevation(game.mission, tile) * 0.7 + 0.035, float(tile.y))
 			contact_pool.multimesh.set_instance_transform(contact_index, Transform3D(Basis.IDENTITY, at))
 			contact_index += 1
-		_add_cover_contact(pools, game)
+		_add_cover_contact(pools, game, theme_name)
 	var offsets := [Vector2(-2.0, -2.0), Vector2(3.0, 1.0)]
 	for index in offsets.size():
 		var offset: Vector2 = offsets[index]
@@ -165,7 +171,7 @@ func _apply_mood(key: DirectionalLight3D, theme_name: String, preset: Dictionary
 			lamp.light_energy = 1.05; lamp.omni_range = 4.2; lamp.shadow_enabled = false
 			pools.add_child(lamp)
 
-func _add_cover_contact(pools: Node3D, game: Node3D) -> void:
+func _add_cover_contact(pools: Node3D, game: Node3D, theme_name: String) -> void:
 	var positions: Array[Vector3] = []
 	for y in int(game.mission.spec.height):
 		for x in int(game.mission.spec.width):
@@ -175,7 +181,8 @@ func _add_cover_contact(pools: Node3D, game: Node3D) -> void:
 				positions.append(Vector3(x, Shot.elevation(game.mission, tile) * 0.7 + 0.03, y))
 	if positions.is_empty(): return
 	var plane := PlaneMesh.new(); plane.size = Vector2(1.34, 1.34)
-	var mat := StandardMaterial3D.new(); mat.albedo_color = Color("101820", 0.22)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("243847", 0.29) if theme_name == "snow" else Color("242719", 0.25) if theme_name == "plains" else Color("101820", 0.22)
 	mat.albedo_texture = _pool_texture(); mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED

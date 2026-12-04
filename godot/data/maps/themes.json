@@ -201,10 +201,10 @@
     "exp": 0.78,
     "ground": 14674158,
     "floor": [
-      "#ccdce3",
-      "#ccdce3",
+      "#a6bed0",
+      "#a6bed0",
       "rgba(80,120,150,.25)",
-      "#e8eef2"
+      "#d5e4ec"
     ],
     "wall": 8228764,
     "wallTop": 15660280,
@@ -224,8 +224,8 @@
       "color": 16777215
     },
     "surface": {
-      "base": "#a4b6c3",
-      "secondary": "#70899c",
+      "base": "#a6bed0",
+      "secondary": "#63839c",
       "biome": 3
     },
     "w33c_mood": {
@@ -377,10 +377,10 @@
     "exp": 1.05,
     "ground": 5204536,
     "floor": [
-      "#777650",
-      "#777650",
+      "#6e8058",
+      "#6e8058",
       "rgba(30,40,20,.25)",
-      "#6b8a4a"
+      "#819666"
     ],
     "wall": 8223340,
     "wallTop": 10131078,
@@ -400,8 +400,8 @@
       "color": 16773808
     },
     "surface": {
-      "base": "#777650",
-      "secondary": "#596443",
+      "base": "#6e8058",
+      "secondary": "#6a5846",
       "biome": 2
     },
     "w33c_mood": {

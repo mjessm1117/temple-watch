@@ -2,8 +2,11 @@ extends RefCounted
 ## Small, batched work-site details. Every solid part stays inside an existing cover tile.
 const Shot = preload("res://scripts/shot.gd")
 const Ambient = preload("res://scripts/w48_props_ambient.gd")
+const Outdoor = preload("res://scripts/w49_props_outdoor.gd")
 
 static func clusters(m: RefCounted) -> Array[Dictionary]:
+	if str(m.spec.get("id", "")) in ["web_dantooine_crossroads", "web_frozen_watchpost"]:
+		return Outdoor.clusters(m)
 	if str(m.spec.get("id", "")) not in ["temple_sweep", "web_listening_post_interior"]: return []
 	var targets: Array[Vector2i] = []
 	for point in m.spec.get("objective", {}).get("points", []):
@@ -45,6 +48,9 @@ static func clusters(m: RefCounted) -> Array[Dictionary]:
 
 func build(g, m: RefCounted) -> void:
 	var theme := str(m.spec.get("theme", ""))
+	if theme in ["plains", "snow"] and str(m.spec.get("id", "")) in ["web_dantooine_crossroads", "web_frozen_watchpost"]:
+		Outdoor.new().build(g, m, clusters(m))
+		return
 	if theme not in ["temple", "dock"]: return
 	var sites := clusters(m)
 	var effects: Array[Dictionary] = []

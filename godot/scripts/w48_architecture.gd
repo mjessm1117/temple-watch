@@ -13,6 +13,9 @@ func put(shape: String, mat: String, at: Vector3, size: Vector3, angle := 0.0) -
 	g.put(shape,mat,at,size,angle)
 
 func build(width: int, height: int) -> void:
+	if theme in ["plains","snow"]:
+		preload("res://scripts/w49_landform.gd").new(g).build(width,height)
+		return
 	if theme not in ["temple","dock"]: return
 	# The two shallow terraces are separated by visible breaks. They soften the
 	# straight map edge without raising anything in front of reachable cells.
@@ -80,6 +83,9 @@ func build(width: int, height: int) -> void:
 	b.end_record()
 
 func cover_detail(tile: Vector2i, kind: String, at: Vector3, angle: float) -> void:
+	if theme in ["plains","snow"]:
+		preload("res://scripts/w49_landform.gd").new(g).cover_detail(tile,kind,at,angle)
+		return
 	if theme not in ["temple","dock"] or kind not in ["#","c","h"]: return
 	# The existing tile supplies the cover value. The added cap only states that
 	# value in silhouette: tall upright for full, broad waist-high slab for half.

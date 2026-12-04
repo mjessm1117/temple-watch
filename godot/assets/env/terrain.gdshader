@@ -24,7 +24,7 @@ void vertex() {
 }
 void fragment() {
 	vec2 p=world_pos.xz;
-	bool legacy=biome==2 || biome==3;
+	bool legacy=false;
 	float broad=legacy?noise(p*0.22):noise(p*0.14+vec2(map_seed*0.013));
 	float mid=noise(p*0.72+vec2(map_seed*0.027));
 	float grain=noise(p*(legacy?32.0:22.0));
@@ -67,19 +67,43 @@ void fragment() {
 		rough=mix(rough,0.20,puddle*0.72);
 		if(detail_quality>0.5) rough+=noise(p*16.0)*0.08;
 	} else if(biome==2) {
-		col=mix(col,secondary_color.rgb*(0.9+detail),smoothstep(0.25,0.78,broad)*0.65);
-		col=mix(col,secondary_color.rgb,smoothstep(0.52,0.78,wear)*0.26);
+		// Broad grass fields, close tufts, and two meandering dirt tracks share one atlas/material.
+		float meadow=noise(p*0.13+vec2(map_seed*0.013,2.7));
+		float tufts=noise(p*2.9+vec2(1.3,map_seed*0.023));
+		float dry=smoothstep(0.61,0.81,noise(p*0.39+vec2(8.1,2.5)));
+		float cross_a=abs(sin((p.x+sin(p.y*0.16+map_seed*0.003)*1.8)*0.16));
+		float cross_b=abs(sin((p.y+sin(p.x*0.18+map_seed*0.002)*1.5)*0.20));
+		float trail=max(1.0-smoothstep(0.12,0.31,cross_a),1.0-smoothstep(0.10,0.27,cross_b));
+		vec3 grass=base_color.rgb*(0.55+meadow*0.43+tufts*0.17+grain*0.08);
+		grass=mix(grass,grass*tex*1.32,0.42);
+		grass=mix(grass,secondary_color.rgb*1.12,dry*0.32);
+		vec3 earth=mix(base_color.rgb,secondary_color.rgb,0.78)*vec3(1.13,1.01,0.82);
+		earth*=0.71+mid*0.24+grain*0.11;
+		col=mix(grass,earth,clamp(trail*0.88+dry*0.29,0.0,0.92));
+		rough=clamp(0.71+rough_tex*0.14+tufts*0.11,0.68,0.98);
 	} else if(biome==3) {
-		col=mix(secondary_color.rgb, col,0.75+0.25*sin(p.x*2.0+noise(p*0.7)*6.0));
-		col*=0.88+wear*0.22;
-		rough=0.83;
+		// Blue shadowed hollows, packed wind tracks, and rare exposed blue-gray rock.
+		float drift=noise(p*0.16+vec2(map_seed*0.011,3.8));
+		float crust=noise(p*1.8+vec2(4.2,map_seed*0.021));
+		float hollow=smoothstep(0.45,0.78,1.0-drift);
+		float track_axis=abs(sin((p.x+sin(p.y*0.22+map_seed*0.003)*0.9)*0.23));
+		float track=1.0-smoothstep(0.12,0.34,track_axis);
+		float exposed=smoothstep(0.70,0.86,noise(p*0.32+vec2(7.1,map_seed*0.017)))*smoothstep(0.40,0.70,mid);
+		vec3 snow=mix(secondary_color.rgb,base_color.rgb,0.73+drift*0.20);
+		snow*=0.82+crust*0.10+grain*0.05;
+		snow=mix(snow,snow*tex*1.28,0.31);
+		snow*=0.82*(1.0-hollow*0.23);
+		vec3 packed=mix(snow,secondary_color.rgb*1.18,0.58);
+		col=mix(snow,packed,track*0.82);
+		col=mix(col,secondary_color.rgb*vec3(0.56,0.65,0.71),exposed*0.58);
+		rough=clamp(0.76+rough_tex*0.15+crust*0.07-exposed*0.13,0.58,0.98);
 	} else if(biome==4) {
 		col*=0.88+wear*0.22+sin(p.y*18.0+noise(p)*5.0)*0.035;
 	} else {
 		col=mix(col,secondary_color.rgb,noise(p*1.9)*0.23);
 		col*=0.82+wear*0.24+abs(sin(p.x*3.0+p.y*2.0+noise(p)*6.0))*0.12;
 	}
-	if(!legacy && world_normal.y<0.65) {
+	if(world_normal.y<0.65) {
 		// Vertical step risers sit below the tread even with Low shadows disabled.
 		col*=mix(0.70,1.0,clamp(world_normal.y+0.35,0.0,1.0));
 		rough=clamp(rough+0.12,0.0,1.0);

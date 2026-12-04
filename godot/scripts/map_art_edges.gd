@@ -17,7 +17,7 @@ func put(shape: String, mat: String, at: Vector3, size: Vector3, angle := 0.0) -
 
 func build(width: int, height: int) -> void:
 	# The landing pad has a genuine visual drop; other biomes blend into earth.
-	var ground_y := -3.0 if theme == "dock" else -0.45
+	var ground_y := -3.0 if theme == "dock" else -0.25 if theme in ["plains","snow"] else -0.45
 	put("box","ground",Vector3((width-1)*0.5,ground_y,(height-1)*0.5),Vector3(width+90,0.4,height+90))
 	if theme == "dock":
 		b.begin_record({"role":"scenery","kind":"hangar apron"})
@@ -82,8 +82,8 @@ func build(width: int, height: int) -> void:
 					for j in 3:
 						put("boulder","bark",at+Vector3((j-1)*0.5,0.16,0.45).rotated(Vector3.UP,angle),Vector3(0.9,0.34,0.8),angle)
 				"snow":
-					g.rock(at,Vector3(3.6,h,2.5))
-					put("boulder","snow",at+Vector3.UP*h*0.77,Vector3(3.5,h*0.5,2.3),angle)
+					put("crag","wall",at+Vector3.UP*0.20,Vector3(3.6,1.35,2.5),angle)
+					put("rock","snow",at+Vector3.UP*(0.45+h*0.15),Vector3(3.5,0.8+h*0.18,2.3),angle)
 					if side == 0: g.tree(at+Vector3(0,0,-1.8),h+2,false)
 				"temple":
 					put("box","wall",at+Vector3.UP*0.2,Vector3(3.4,0.4,1.9),angle)
@@ -109,7 +109,8 @@ func build(width: int, height: int) -> void:
 		var at := Vector3(i,-0.5,-10.0-float(posmod(i*7,5)))
 		var h := 4.0+float(posmod(i*17,7))*0.6
 		if theme == "jungle": g.tree(at,h+3,true)
-		elif theme in ["snow","caves","ruins"]: g.rock(at,Vector3(7,h,5))
+		elif theme == "snow": put("crag","snow",at+Vector3.UP*(h*0.23),Vector3(7,h*0.75,5))
+		elif theme in ["caves","ruins"]: g.rock(at,Vector3(7,h,5))
 		elif theme == "plains": put("rock","ground",at,Vector3(11,h,8))
 	b.end_record()
 	preload("res://scripts/w48_architecture.gd").new(g).build(width,height)

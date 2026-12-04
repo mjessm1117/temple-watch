@@ -201,6 +201,18 @@ func ring(b, at: Vector3, mat: Material, radius := 0.43) -> void:
 		var angle := TAU*float(i)/24.0
 		b.put("box",mat,at+Vector3(sin(angle)*radius,0.012,cos(angle)*radius),Vector3(0.10,0.024,0.025),angle)
 
+# Marker rebuilds keep env_art's raised, wider gold objective ring; the meta guard avoids double widening.
+func raise_objective_rings(m: RefCounted) -> void:
+	if str(m.spec.get("theme","")) not in ["temple","dock","plains","snow"]: return
+	for node in marker_root.get_children():
+		if not node is MultiMeshInstance3D or node.material_override != palette.objective or node.has_meta("w48_ring_width"): continue
+		for i in node.multimesh.instance_count:
+			var transform: Transform3D = node.multimesh.get_instance_transform(i)
+			transform.origin.y += 0.035
+			transform.basis = transform.basis * Basis.from_scale(Vector3(1.0, 1.0, 2.4))
+			node.multimesh.set_instance_transform(i, transform)
+		node.set_meta("w48_ring_width", true)
+
 func person(b, at: Vector3, freed: bool) -> void:
 	var cloth: Material = palette.banner if freed else palette.bags
 	for side in [-1,1]:
@@ -261,6 +273,7 @@ func refresh_markers(m: RefCounted) -> void:
 					for x in range(tile.x-radius,tile.x+radius+1):
 						if m.passable(Vector2i(x,y)): ring(markers,Vector3(x,Shot.elevation(m,Vector2i(x,y))*0.7+0.02,y),palette.objective,0.36)
 	batch.records.append_array(markers.records); markers.flush(marker_root)
+	raise_objective_rings(m)
 	if m.modern and int(m.spec.objective.get("hold_turns",0)) > 0:
 		var gate_tile := Maps.point(m.spec.objective.points[0])
 		overwatch_arc({"at":gate_tile,"side":"zone","range":float(m.spec.objective.zone_radius),"height":0.28})
@@ -361,5 +374,6 @@ func weather(settings: Dictionary, width: int, height: int) -> void:
 	mesh.material = mat
 	if compatibility: node.mesh = mesh
 	else: node.draw_pass_1 = mesh
-	if preload("res://scripts/phone_layout.gd").touch_device(): node.visible = false
+	# Touch keeps weather visible but capped so phones still show ambient motion.
+	if preload("res://scripts/phone_layout.gd").touch_device(): node.amount = mini(int(settings.n), 30)
 	add_child(node)

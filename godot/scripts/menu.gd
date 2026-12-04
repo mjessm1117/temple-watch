@@ -51,7 +51,7 @@ func _ready() -> void:
 	column.add_child(UI.label("NEW CAMPAIGN  /  CHOOSE YOUR DIFFICULTY",13,UI.MUTED))
 	var descriptions := {
 		"story":"Weaker enemies, 6 turns to bleed out, an extra medkit, more Senate money.",
-		"normal":"The intended fight. 4 turns to bleed out. Misses in a row get a hidden aim boost.",
+		"normal":"The intended fight. 8 turns to bleed out. Misses in a row get a hidden aim boost.",
 		"hard":"Sharper enemies, an extra trooper per wave, 3 turns to bleed out, no aim help.",
 		"legend":"Tougher, sharper enemies and 2 turns to bleed out. Expect losses."}
 	var choices := Settings.all()

@@ -14,7 +14,8 @@ RASTER = {".png", ".webp", ".jpg", ".jpeg"}
 # Raster folders the game loads at runtime by path; kept in the web copy.
 RUNTIME_RASTER_DIRS = ("assets/loadout/icons13/", "assets/story/portraits14/", "assets/portraits/jedi/",
                        "assets/maps/w23_terrain/", "assets/temple/surface_atlas.png",
-                       "assets/env/w48/surface_marks.png")
+                       "assets/env/w48/surface_marks.png",
+                       "assets/env/w49/surface_marks.png")
 
 
 def glb_images_embedded(path: Path) -> bool:

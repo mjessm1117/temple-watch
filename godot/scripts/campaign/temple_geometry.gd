@@ -4,6 +4,7 @@ const HUMAN = preload("res://assets/temple/human.glb")
 const HUMAN_LOD = preload("res://assets/temple/human_lod.glb")
 const SURFACE_ATLAS = preload("res://assets/temple/surface_atlas.png")
 const Data = preload("res://scripts/campaign/data.gd")
+const HomeFocals = preload("res://scripts/campaign/w49_home_focals.gd")
 var people: Array[Dictionary] = []
 var pulses: Array[MeshInstance3D] = []
 var sparks: Array[Dictionary] = []
@@ -99,8 +100,7 @@ func room(parent: Node3D, info: Dictionary) -> Node3D:
 	box(cell, Vector3(0, 0.13, 1.7), Vector3(width - 0.2, 0.045, 0.04), color if built else Color("76634d"), 1.1 if built else 0.15)
 	var alcove := box(cell, Vector3(0, height * 0.61, -1.36), Vector3(width * 0.62, height * 0.66, 0.04), Color("10242d")); alcove.name = "RearAlcove"
 	var lip := box(cell, Vector3(0, 0.22, 1.61), Vector3(width * 0.58, 0.28, 0.18), Color("a09275")); lip.name = "FrontCutaway"
-	var light := OmniLight3D.new(); light.name = "RoomPractical"; light.position = Vector3(-width * 0.25, height - 0.35, -0.75)
-	light.light_color = color; light.light_energy = 0.8 if built else 0.18; light.omni_range = 2.9 if built else 1.6; cell.add_child(light)
+	var light := OmniLight3D.new(); light.name = "RoomPractical"; light.visible = false; cell.add_child(light)
 	if not built:
 		for x in [-width * 0.3, width * 0.3]:
 			var brace := box(cell, Vector3(x, height * 0.5, -0.7), Vector3(0.07, height * 1.2, 0.07), Color("5d6058"))
@@ -121,7 +121,8 @@ func room(parent: Node3D, info: Dictionary) -> Node3D:
 		box(cell, Vector3(width * 0.36, 0.44, 1.30), Vector3(0.68, 0.45, 0.42), Color("637177"))
 	else:
 		cylinder(cell, Vector3(-width * 0.38, 0.33, 1.22), 0.28, 0.48, Color("55616a"), 0.22)
-	furnish(cell, str(info.kind), color)
+	if info.kind == "forge": furnish(cell, str(info.kind), color)
+	HomeFocals.put(self, cell, info)
 	cell.set_meta("focal_kind", str(info.kind))
 	if info.kind == "vault": person(cell, Vector3(-0.9, 0.1, 0.65), color, false)
 	if info.kind != "vault":
@@ -177,27 +178,41 @@ func furnish(cell: Node3D, kind: String, color: Color, active: bool = true) -> v
 				box(cell, Vector3(x, 1.0, -0.36), Vector3(0.5, 0.13, 0.03), color, 1.2)
 
 func person(cell: Node3D, at: Vector3, color: Color, walking: bool) -> void:
-	var actor := Node3D.new(); actor.set_meta("animated", true); cell.add_child(actor); actor.position = at
-	var low := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	var model := (HUMAN_LOD if low else HUMAN).instantiate() as Node3D; actor.add_child(model); model.scale = Vector3.ONE * 1.3
-	var animator: AnimationPlayer = null
-	for node in model.find_children("*", "AnimationPlayer", true, false): animator = node; break
-	for node in model.find_children("*", "MeshInstance3D", true, false):
-		node.material_override = material(color.lightened(0.1))
-	if animator != null:
-		var clip := "walk" if walking else "idle"
-		if animator.has_animation(clip):
-			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-			animator.play(clip); animator.seek(float(people.size()) * 0.37, true)
-	# Readable Jedi/clone silhouettes and a faint saber for the patrol.
+	var actor := Node3D.new(); cell.add_child(actor); actor.position = at
+	if walking: actor.set_meta("animated", true)
+	var palette := [Color("927d62"), Color("6c807b"), Color("596f80"), Color("8b7771"), Color("777361")]
+	var cloth: Color = palette[people.size() % palette.size()]
+	actor.rotation.y = float(people.size() % 7) * 0.39
+	actor.rotation.z = [-0.09, 0.0, 0.07, -0.04][people.size() % 4]
+	actor.scale = Vector3.ONE * [0.93, 1.0, 1.08][people.size() % 3]
+	var pose := people.size() % 3
+	actor.set_meta("pose", "patrol" if walking else "reading" if pose == 0 else "kneeling" if pose == 1 else "attending")
 	if walking:
-		var robe := cylinder(actor, Vector3(0, 0.29, 0), 0.2, 0.5, Color("a09576"), 0.12)
-		robe.name = "JediRobe"
-		box(actor, Vector3(0.27, 0.65, 0.06), Vector3(0.025, 0.5, 0.025), color, 2)
+		var low := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+		var model := (HUMAN_LOD if low else HUMAN).instantiate() as Node3D; actor.add_child(model); model.scale = Vector3.ONE * 0.88
+		var animator: AnimationPlayer = null
+		for node in model.find_children("*", "AnimationPlayer", true, false): animator = node; break
+		for node in model.find_children("*", "MeshInstance3D", true, false): node.material_override = material(cloth)
+		if animator != null and animator.has_animation("walk"):
+			animator.get_animation("walk").loop_mode = Animation.LOOP_LINEAR
+			animator.play("walk"); animator.seek(float(people.size()) * 0.37, true)
+		cylinder(actor, Vector3(0, 0.32, 0), 0.24, 0.58, cloth.darkened(0.12), 0.12).name = "JediRobe"
+		box(actor, Vector3(0, 0.68, -0.02), Vector3(0.37, 0.28, 0.23), cloth).name = "JediMantle"
+		if people.size() % 4 == 0:
+			box(actor, Vector3(0.27, 0.65, 0.06), Vector3(0.025, 0.5, 0.025), color, 1.2)
 	else:
-		box(actor, Vector3(0, 0.6, 0), Vector3(0.3, 0.28, 0.18), Color("dddeda"))
-		cylinder(actor, Vector3(0, 0.92, 0), 0.11, 0.19, Color("d5dedb"))
-		box(actor, Vector3(0, 0.94, 0.105), Vector3(0.17, 0.035, 0.03), Color("172b34"))
+		var kneel := pose == 1
+		var top := 0.62 if kneel else 0.83
+		cylinder(actor, Vector3(0, top * 0.42, 0), 0.26, top * 0.84, cloth.darkened(0.14), 0.12).name = "StaffRobe"
+		var shoulders := box(actor, Vector3(0, top, 0), Vector3(0.43, 0.33, 0.24), cloth)
+		shoulders.rotation.z = -0.18 if pose == 0 else 0.12 if kneel else 0.0
+		var head := SphereMesh.new(); head.radius = 0.13; head.height = 0.26; head.radial_segments = 8; head.rings = 4
+		shape(actor, head, Vector3(0.02, top + 0.31, 0.035), Color("a58b70") if pose != 2 else Color("796654"))
+		var hood := cylinder(actor, Vector3(0.01, top + 0.22, -0.045), 0.16, 0.15, cloth.darkened(0.25), 0.12)
+		hood.rotation.z = 0.08 if pose == 0 else -0.07
+		for side in [-1.0, 1.0]:
+			var arm := box(actor, Vector3(side * 0.28, top - 0.12, 0.13 if pose == 0 else 0.0), Vector3(0.12, 0.42, 0.13), cloth.darkened(0.08))
+			arm.rotation.z = side * (0.55 if pose == 0 else 0.18 if kneel else -0.12)
 	people.append({"node":actor, "origin":at, "walk":walking, "phase":float(people.size())})
 
 func galaxy(parent: Node3D, show_labels: bool = true) -> Node3D:

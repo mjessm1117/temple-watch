@@ -161,6 +161,9 @@ func _ready() -> void:
 		var gate := Vector3(float(mission.spec.objective.points[0][0]),0,float(mission.spec.objective.points[0][1]))
 		pivot = BattleCamera.clamp_pivot(mission,gate + Vector3(0,0,-2.5))
 		zoom = maxf(zoom,25.0)
+	# Listening Post opens on an apron; lean the first frame toward the row-19 room wall (camera only).
+	if str(mission.spec.get("id", "")) == "web_listening_post_interior":
+		pivot = BattleCamera.clamp_pivot(mission, pivot + Vector3(0, 0, -2.0))
 	pivot = BattleCamera.phone_focus(pivot,yaw,1.55)
 	_update_camera()
 	_refresh()
