@@ -19,6 +19,11 @@ func _run() -> void:
 	if map_id not in ["temple_sweep", "web_listening_post_interior"] or stage not in ["before", "after"]:
 		push_error("W48 capture needs one target map and before/after stage")
 		quit(2); return
+
+	if DisplayServer.get_name() == "headless":
+		print("W48 PROPS CAPTURE skip (headless) OK")
+		quit(0)
+		return
 	Phone.test_touch = 1; Phone.test_mobile = 1; Phone.test_scale = 1
 	Phone.test_window_size = size
 	root.size = size; root.content_scale_size = size
