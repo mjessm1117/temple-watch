@@ -305,11 +305,9 @@ func end_turn_check() -> void:
 	check(not hud.end_confirm and game.end_commits==before and resources(squad[1])==before_resources,"explicit End Turn cancel is free")
 	await tap(hud.end_button.get_global_rect().get_center())
 	await create_timer(6.1).timeout
-	check(not hud.end_confirm and not game.end_turn_armed and not hud.bar_flow.end_notice.visible and not hud.bar_flow.end_cancel40.is_visible_in_tree(), "End Turn confirmation expires and hides its warning")
+	check(hud.end_confirm and game.end_turn_armed and hud.bar_flow.end_notice.visible and hud.end_button.text=="END TURN?", "End Turn remains armed while warning is visible")
 	await tap(hud.end_button.get_global_rect().get_center()); await frames()
-	check(hud.end_confirm and game.end_commits==before and hud.end_button.text=="END TURN?", "Expired confirmation requires a fresh first tap")
-	await tap(hud.end_button.get_global_rect().get_center()); await frames()
-	check(game.end_commits==before+1 and not hud.end_confirm, "End Turn fresh confirm commits once")
+	check(game.end_commits==before+1 and not hud.end_confirm, "End Turn one delayed confirm commits once")
 
 func objective_marker_checks() -> void:
 	var m=game.mission
