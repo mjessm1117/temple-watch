@@ -30,8 +30,8 @@
       "rgba(224,189,120,.18)",
       "#1b262b"
     ],
-    "wall": 3425613,
-    "wallTop": 4612202,
+    "wall": 5265241,
+    "wallTop": 7439495,
     "trim": 14728568,
     "crate": 7040882,
     "band": 2764337,
@@ -48,8 +48,8 @@
       "color": 10467005
     },
     "surface": {
-      "base": "#53616a",
-      "secondary": "#394952",
+      "base": "#63747b",
+      "secondary": "#455960",
       "biome": 1
     },
     "w33c_mood": {
@@ -283,8 +283,8 @@
       "color": 16767392
     },
     "surface": {
-      "base": "#82715b",
-      "secondary": "#675c48",
+      "base": "#82705d",
+      "secondary": "#5d5f60",
       "biome": 0
     },
     "w33c_mood": {
