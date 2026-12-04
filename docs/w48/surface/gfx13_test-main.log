@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GFX13 PERF after (844, 390): {"adapter":"","draw_calls_max":0,"fps_estimate":144.9,"triangles_max":0}
+GFX13 PERF after (1366, 768): {"adapter":"","draw_calls_max":0,"fps_estimate":144.9,"triangles_max":0}
+gfx13 after: 30 checks, 0 failures

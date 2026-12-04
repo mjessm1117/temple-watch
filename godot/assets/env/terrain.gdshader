@@ -24,22 +24,34 @@ void vertex() {
 }
 void fragment() {
 	vec2 p=world_pos.xz;
-	float broad=noise(p*0.22), grain=noise(p*32.0);
-	float detail=noise(p*4.0)*0.23+grain*0.08;
+	bool legacy=biome==2 || biome==3;
+	float broad=legacy?noise(p*0.22):noise(p*0.14+vec2(map_seed*0.013));
+	float mid=noise(p*0.72+vec2(map_seed*0.027));
+	float grain=noise(p*(legacy?32.0:22.0));
+	float detail=legacy?noise(p*4.0)*0.23+grain*0.08:noise(p*5.0)*0.20+grain*0.09;
 	vec2 quad=vec2(float(atlas_quadrant%2),float(atlas_quadrant/2));
 	vec2 uv=(quad+clamp(fract(p*0.32+map_seed*0.0001),vec2(0.012),vec2(0.988)))*0.5;
 	vec3 tex=texture(atlas_albedo,uv).rgb;
 	float rough_tex=texture(atlas_roughness,uv).r;
+	float mark_rough=texture(atlas_albedo,uv).a;
 	float tile=noise(p*0.31+vec2(map_seed*0.017,map_seed*0.031));
 	float wear=noise(p*0.78+vec2(map_seed*0.011,map_seed*0.023));
-	vec3 col=base_color.rgb*(0.72+broad*0.18+detail*0.55+tile*0.06);
-	col=mix(col,col*tex*2.0,0.27);
+	vec3 col=base_color.rgb*(legacy?(0.72+broad*0.18+detail*0.55+tile*0.06):(0.68+broad*0.32+mid*0.10+detail*0.42+tile*0.04));
+	col=mix(col,col*tex*(legacy?2.0:1.5),legacy?0.27:0.30);
 	col*=mix(0.88,1.06,smoothstep(0.12,0.84,wear));
-	float rough=clamp(0.61+rough_tex*0.33+grain*0.07,0.55,0.98), metal=0.015;
+	float rough=legacy?clamp(0.61+rough_tex*0.33+grain*0.07,0.55,0.98):clamp(0.51+rough_tex*0.16+mark_rough*0.21+grain*0.07,0.55,0.98);
+	float metal=0.015;
+	// World-aligned joints cross neighboring meshes without a tile material.
+	vec2 joint=abs(fract(p+0.5)-0.5);
+	float seam=smoothstep(0.458,0.494,max(joint.x,joint.y));
+	seam*=0.60+0.40*noise(floor(p+0.5)*2.7+vec2(map_seed*0.01));
+	float edge_wear=smoothstep(0.405,0.474,max(joint.x,joint.y))*(1.0-seam);
 	if(biome==0) {
 		float vein=sin(p.x*7.0+p.y*3.0+noise(p)*8.0)*0.025;
 		float crack=smoothstep(0.76,0.88,noise(p*1.37+vec2(4.0,7.0)));
-		col*=1.0+vein-crack*0.11;
+		col*=1.0+vein-crack*0.11-seam*0.11+edge_wear*0.07;
+		// Raised terraces and stair treads keep a cooler, worn stone face.
+		col=mix(col,col*vec3(0.84,0.91,0.97),smoothstep(0.18,1.0,world_pos.y)*0.18);
 		if(detail_quality>0.5) {
 			float chips=noise(p*11.0+vec2(3.7,8.1));
 			col*=0.94+chips*0.10;
@@ -48,8 +60,8 @@ void fragment() {
 	} else if(biome==1) {
 		float tread=step(0.85,sin((p.x+p.y)*55.0))*step(0.6,sin((p.x-p.y)*32.0));
 		float scorch=smoothstep(0.70,0.86,noise(p*0.55+vec2(map_seed*0.01)));
-		col*=1.0+tread*0.06-scorch*0.19;
-		rough=0.35+rough_tex*0.32; metal=0.65;
+		col*=1.0+tread*0.06-scorch*0.15-seam*0.14+edge_wear*0.08;
+		rough=0.29+rough_tex*0.19+mark_rough*0.21; metal=0.55;
 		float puddle=smoothstep(0.77,0.89,wear)*step(0.65,tile);
 		col=mix(col,col*vec3(0.64,0.82,0.91),puddle*0.58);
 		rough=mix(rough,0.20,puddle*0.72);
@@ -66,6 +78,11 @@ void fragment() {
 	} else {
 		col=mix(col,secondary_color.rgb,noise(p*1.9)*0.23);
 		col*=0.82+wear*0.24+abs(sin(p.x*3.0+p.y*2.0+noise(p)*6.0))*0.12;
+	}
+	if(!legacy && world_normal.y<0.65) {
+		// Vertical step risers sit below the tread even with Low shadows disabled.
+		col*=mix(0.70,1.0,clamp(world_normal.y+0.35,0.0,1.0));
+		rough=clamp(rough+0.12,0.0,1.0);
 	}
 	// Tactical grid is local to the hovered destination; never a permanent checkerboard.
 	vec2 edge=abs(fract(p+0.5)-0.5);

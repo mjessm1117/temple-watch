@@ -1,0 +1,459 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+MCP | plugin disabled in headless mode
+[38;2;218;165;32mIt was recognized that GdUnit4 is running in a test environment, therefore the GdUnit4 plugin will not be executed![0m
+ERROR: Failed loading resource: res://addons/effekseer/icon16.png.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _enter_tree (res://addons/effekseer/plugin.gd:21)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/region_add.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:108)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:37)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/region_remove.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:126)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:37)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/height_add.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:108)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:43)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/height_sub.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:126)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:43)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/height_smooth.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:108)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:47)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/height_flat.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:108)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:50)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/height_flat.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:126)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:50)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/height_slope.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:108)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:54)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/texture_paint.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:108)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:59)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/texture_spray.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:108)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:62)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/autoshader.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:108)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:65)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/autoshader.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:126)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:65)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/color_paint.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:108)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:71)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/color_paint.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:126)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:71)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/wetness.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:108)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:75)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/wetness.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:126)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:75)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/holes.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:108)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:81)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/holes.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:126)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:81)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/navigation.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:108)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:85)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/navigation.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:126)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:85)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/multimesh.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:108)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:89)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/multimesh.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] add_tool_button (res://addons/terrain_3d/src/toolbar.gd:126)
+       [1] _ready (res://addons/terrain_3d/src/toolbar.gd:89)
+       [2] _enter_tree (res://addons/terrain_3d/src/ui.gd:105)
+       [3] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+ERROR: Failed loading resource: res://addons/terrain_3d/icons/picker_checked.svg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _enter_tree (res://addons/terrain_3d/src/multi_picker.gd:22)
+       [1] add_setting (res://addons/terrain_3d/src/tool_settings.gd:570)
+       [2] _ready (res://addons/terrain_3d/src/tool_settings.gd:124)
+       [3] _enter_tree (res://addons/terrain_3d/src/ui.gd:106)
+       [4] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:73)
+SCRIPT ERROR: Parse Error: Preload file "res://addons/terrain_3d/icons/terrain3d.svg" has no resource loaders (unrecognized file extension).
+          at: GDScript::reload (res://addons/terrain_3d/src/asset_dock.gd:55)
+          GDScript backtrace (most recent call first):
+              [0] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:79)
+ERROR: Failed to load script "res://addons/terrain_3d/src/asset_dock.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:79)
+SCRIPT ERROR: Invalid call function 'initialize' in base 'PanelContainer (asset_dock.gd)': Attempt to call a method on a placeholder instance. Check if the script is in tool mode.
+          at: _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:82)
+          GDScript backtrace (most recent call first):
+              [0] _enter_tree (res://addons/terrain_3d/src/editor_plugin.gd:82)
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+WARNING: Missing .uid file for path "res://scripts/battle/margin_buttons.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/campaign/home14_room_names.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/campaign/loadout_phone_layout.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/campaign/loadout_stats.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/campaign/skill_card.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/campaign/temple_nav.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/campaign/w40_loadout.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/campaign/w44_people_strip.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/story/ending_resolution.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w31c_impact.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w31c_trail.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w31e_enemy_card.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w33c_theme_dressing.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w34a_action_art.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w34a_action_recovery.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w34b_facing.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w34c_enemy_timing.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w34c_turnbench.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w36hud_card_guard.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w36hud_enemy_card.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w36route_objective.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w36route_overwatch.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w36turn_handoff.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w37B_objective_cue.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w37C_return_queue.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w38ai_tactics.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w38hit_feedback.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w38mission_objectives.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w40_backup.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w42_float_pool.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w42_hp_drain.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://scripts/w42_kill_timing.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/decisions31_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/e31_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/economy32_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/galaxy32_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/impact31_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/mapart33_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/menu32_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/people32_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/render31_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/temple32_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w34a_actionbar_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w34b_facing_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w34c_enemyturn_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w36_hud_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w36_route_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w36_turn_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w37C_capture.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w37_arc_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w37_endings_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w37_identity_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w37_phone_story_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w38ai_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w38bar_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w38hit_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w38mission_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w40_backup_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w40_camera_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w40_hud_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w40_loadout_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w40_research_tree_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w41_battle_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w41_loadout_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w41_menus_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w41_rankup_phone_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w41_skills_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w42_numbers_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w42_text_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w43_nav_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w43_rooms_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w43_tablet_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w43_task_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w44_consequence_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w44_opening_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w44_people_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w44_records_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w46_shotcam_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w47_endturn_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w47_hold_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/w48_surface_rules_test.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (3 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (22 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | icon16.png[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | icon64.png[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | autoshader.svg[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | color_paint.svg[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | height_add.svg[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | height_div.svg[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | height_flat.svg[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | height_mul.svg[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | height_slope.svg[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | height_smooth.svg[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | height_sub.svg[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | holes.svg[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | layers.svg[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | multimesh.svg[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | navigation.svg[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | picker_checked.svg[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | region_add.svg[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | region_remove.svg[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | terrain3d.svg[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | texture_paint.svg[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | texture_spray.svg[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | wetness.svg[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (22 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mreimport[22m | wetness.svg[39m[0m
+[   4% ] [90m[1mreimport[22m | texture_spray.svg[39m[0m
+[   8% ] [90m[1mreimport[22m | texture_paint.svg[39m[0m
+[  13% ] [90m[1mreimport[22m | terrain3d.svg[39m[0m
+[  17% ] [90m[1mreimport[22m | region_remove.svg[39m[0m
+[  21% ] [90m[1mreimport[22m | region_add.svg[39m[0m
+[  26% ] [90m[1mreimport[22m | picker_checked.svg[39m[0m
+[  30% ] [90m[1mreimport[22m | navigation.svg[39m[0m
+[  34% ] [90m[1mreimport[22m | multimesh.svg[39m[0m
+[  39% ] [90m[1mreimport[22m | layers.svg[39m[0m
+[  43% ] [90m[1mreimport[22m | holes.svg[39m[0m
+[  47% ] [90m[1mreimport[22m | height_sub.svg[39m[0m
+[  52% ] [90m[1mreimport[22m | height_smooth.svg[39m[0m
+[  56% ] [90m[1mreimport[22m | height_slope.svg[39m[0m
+[  60% ] [90m[1mreimport[22m | height_mul.svg[39m[0m
+[  65% ] [90m[1mreimport[22m | height_flat.svg[39m[0m
+[  69% ] [90m[1mreimport[22m | height_div.svg[39m[0m
+[  73% ] [90m[1mreimport[22m | height_add.svg[39m[0m
+[  78% ] [90m[1mreimport[22m | color_paint.svg[39m[0m
+[  82% ] [90m[1mreimport[22m | autoshader.svg[39m[0m
+[  86% ] [90m[1mreimport[22m | icon64.png[39m[0m
+[  91% ] [90m[1mreimport[22m | icon16.png[39m[0m
+[  95% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (22 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+SCRIPT ERROR: Invalid call function 'update_assets' in base 'PanelContainer (asset_dock.gd)': Attempt to call a method on a placeholder instance. Check if the script is in tool mode.
+          at: _on_scene_changed (res://addons/terrain_3d/src/editor_plugin.gd:425)
+          GDScript backtrace (most recent call first):
+              [0] _on_scene_changed (res://addons/terrain_3d/src/editor_plugin.gd:425)
+SCRIPT ERROR: Invalid call function 'remove_dock' in base 'PanelContainer (asset_dock.gd)': Attempt to call a method on a placeholder instance. Check if the script is in tool mode.
+          at: _exit_tree (res://addons/terrain_3d/src/editor_plugin.gd:90)
+          GDScript backtrace (most recent call first):
+              [0] _exit_tree (res://addons/terrain_3d/src/editor_plugin.gd:90)
+WARNING: 18 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 144 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 79 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
