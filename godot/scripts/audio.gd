@@ -20,6 +20,8 @@ var _accent_active := false
 var _web_audio_pending := false
 var _background_gain := 1.0
 var _ambience: AudioStreamPlayer
+var _saber_hum: AudioStreamPlayer
+var _saber_active := false
 var _music: Array[AudioStreamPlayer] = []
 var _music_slot := 0
 var _music_state := "calm"
@@ -36,8 +38,11 @@ func _ready() -> void:
 		_voice_levels.append(0.0)
 		_voice_cutoff_ms.append(0)
 	player = _voices[0]
-	for kind in ["shot", "saber", "push", "hit", "death", "click", "turn", "step", "whiz", "clash", "ignite", "crit", "kill", "blast", "saber_clash", "alert", "reaction", "villain", "radio", "objective_hit", "victory", "defeat", "rapid_fire", "suppress", "force_push", "force_pull", "force_heal", "barrier", "saber_throw", "grenade"]:
+	for kind in ["shot", "saber", "push", "hit", "death", "click", "turn", "step", "whiz", "clash", "ignite", "saber_ignite", "saber_hum", "saber_swing", "saber_hit", "saber_deflect", "crit", "kill", "blast", "saber_clash", "alert", "reaction", "villain", "radio", "objective_hit", "victory", "defeat", "rapid_fire", "suppress", "force_push", "force_pull", "force_heal", "barrier", "saber_throw", "grenade"]:
 		sounds[kind] = _synthesize(kind)
+	_saber_hum = AudioStreamPlayer.new()
+	_saber_hum.stream = sounds["saber_hum"]
+	add_child(_saber_hum)
 	for kind in ["shot", "hit", "whiz", "crit", "kill", "alert", "reaction", "turn"]:
 		var bank: Array[AudioStream] = []
 		for filename in _sample_files(kind):
@@ -84,6 +89,10 @@ func _update_mix() -> void:
 	if _music.is_empty(): return
 	var gain := 0.0 if muted else volume
 	_ambience.volume_linear = gain * 0.035 * _background_gain
+	_saber_hum.volume_linear = gain * 0.08 * _background_gain
+	if _saber_active and gain > 0.0 and not _web_audio_pending:
+		if not _saber_hum.playing: _saber_hum.play()
+	elif _saber_hum.playing: _saber_hum.stop()
 	if gain > 0.0 and not _web_audio_pending and not _ambience.playing: _ambience.play()
 	if gain > 0.0 and not _web_audio_pending and _music_state != "off" and not _music[_music_slot].playing: _music[_music_slot].play()
 	for i in _voices.size(): _voices[i].volume_linear = gain * _voice_levels[i]
@@ -98,6 +107,13 @@ func _input(event: InputEvent) -> void:
 	if not muted and volume > 0.0:
 		_ambience.play()
 		if _music_state != "off": _music[_music_slot].play()
+		if _saber_active: play("saber_ignite")
+	_update_mix()
+
+func set_saber_active(active: bool) -> void:
+	if active == _saber_active: return
+	_saber_active = active
+	if active: play("saber_ignite")
 	_update_mix()
 
 func _sample_files(kind: String) -> Array[String]:
@@ -172,11 +188,13 @@ func _synthesize(kind: String) -> AudioStreamWAV:
 	var rate := 22050
 	var seconds := 0.13
 	match kind:
-		"saber", "push", "turn", "ignite": seconds = 0.38
+		"saber", "push", "turn", "ignite", "saber_ignite": seconds = 0.38
+		"saber_swing": seconds = 0.24
+		"saber_hit", "saber_deflect": seconds = 0.18
 		"death": seconds = 0.58
 		"blast": seconds = 0.62
 		"crit", "kill", "alert", "reaction", "villain", "radio", "objective_hit", "victory", "defeat": seconds = 0.42
-		"hum": seconds = 0.5
+		"hum", "saber_hum": seconds = 0.5
 		"ambience": seconds = 3.0
 		"step": seconds = 0.085
 		"rapid_fire", "suppress", "force_push", "force_pull", "force_heal", "barrier", "saber_throw", "grenade": seconds = 0.34
@@ -204,6 +222,10 @@ func _synthesize(kind: String) -> AudioStreamWAV:
 			"grenade": wave = sin(TAU * (70.0 - 45.0 * phase) * t) * 0.6 + noise * 0.22
 			"shot": wave = sin(TAU * (1100.0 * t - 560.0 * t * t)) * 0.46 + noise * 0.2
 			"saber": wave = sin(TAU * (145.0 * t + 30.0 * t * t)) * 0.4 + sin(TAU * 370.0 * t) * 0.18 + filtered * 0.42
+			"saber_ignite": wave = sin(TAU * (85.0 * t + 510.0 * t * t)) * 0.38 + sin(TAU * 180.0 * t) * 0.16 + filtered * 0.18
+			"saber_swing": wave = sin(TAU * (190.0 * t + 230.0 * t * t)) * 0.32 + filtered * 0.36
+			"saber_hit": wave = sin(TAU * (520.0 - 160.0 * phase) * t) * 0.42 + filtered * 0.30
+			"saber_deflect": wave = sin(TAU * (650.0 + 420.0 * phase) * t) * 0.38 + noise * 0.20
 			"push": wave = sin(TAU * (72.0 * t + 360.0 * t * t)) * 0.42 + filtered * 0.75
 			"hit", "clash": wave = noise * 0.42 + sin(TAU * 120.0 * t) * 0.35
 			"saber_clash": wave = noise * 0.3 + sin(TAU * 630.0 * t) * 0.4
@@ -211,6 +233,7 @@ func _synthesize(kind: String) -> AudioStreamWAV:
 			"kill": wave = sin(TAU * (220.0 - 90.0 * phase) * t) * 0.48 + sin(TAU * 660.0 * t) * 0.18 + filtered * 0.2
 			"blast": wave = sin(TAU * (55.0 - 16.0 * phase) * t) * 0.7 + filtered * 0.5 + noise * 0.1
 			"hum": envelope = 0.85; wave = sin(TAU * 96.0 * t) * 0.25 + sin(TAU * 192.0 * t) * 0.12
+			"saber_hum": envelope = 0.85; wave = sin(TAU * 96.0 * t) * 0.25 + sin(TAU * 192.0 * t) * 0.12
 			"alert": wave = sin(TAU * (430.0 - 160.0 * phase) * t) * 0.5 + filtered * 0.12
 			"reaction": wave = sin(TAU * (370.0 - 110.0 * phase) * t) * 0.42 + filtered * 0.16
 			"villain": wave = sin(TAU * (165.0 - 55.0 * phase) * t) * 0.5 + sin(TAU * 220.0 * t) * 0.16
@@ -233,7 +256,7 @@ func _synthesize(kind: String) -> AudioStreamWAV:
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = rate
 	stream.data = data
-	if kind == "hum":
+	if kind in ["hum", "saber_hum"]:
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		stream.loop_end = count
 	return stream
@@ -258,5 +281,6 @@ func play(kind: String) -> void:
 func _exit_tree() -> void:
 	for voice in _voices: voice.stop()
 	if _ambience != null: _ambience.stop()
+	if _saber_hum != null: _saber_hum.stop()
 	for music in _music: music.stop()
 	sounds.clear()

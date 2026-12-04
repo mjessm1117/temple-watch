@@ -8,9 +8,14 @@ static func mira_rescue(m: RefCounted) -> bool:
 	return str(m.spec.get("id", "")) == "rescue" or str(m.spec.get("web_source", {}).get("base", "")) == "rescue"
 
 static func setup(m: RefCounted) -> void:
-	if mira_rescue(m): m.prisoner.name = "Mira Tal"
+	if mira_rescue(m):
+		m.prisoner.name = "Mira Tal"
+		m.prisoner.hp = int(m.prisoner.get("hp", 0)) + int(m.difficulty.get("rescue_vip_hp_bonus", 0))
 	var f := str(m.spec.family)
 	if str(m.difficulty.name) == "Normal" and int(m.spec.get("normal_turn_limit",0)) > 0: m.spec.turn_limit = int(m.spec.normal_turn_limit)
+	if str(m.difficulty.name) == "Normal":
+		m.spec.turn_limit = int(m.spec.turn_limit) + int(m.difficulty.get("turn_bonus", {}).get(f, 0))
+		if int(m.spec.get("evac_turn_limit", 0)) > 0: m.spec.evac_turn_limit = int(m.spec.evac_turn_limit) + int(m.difficulty.get("evac_turn_bonus", {}).get(f, 0))
 	var relay_hp := int(m.spec.objective.hp)
 	if bool(m.spec.get("first_mission",false)):
 		relay_hp = int(m.spec.objective.get("hard_hold_hp" if str(m.difficulty.name) == "Hard" else "normal_hold_hp",relay_hp))

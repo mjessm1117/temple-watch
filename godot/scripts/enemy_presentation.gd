@@ -259,7 +259,7 @@ static func impact(game: Node3D, event: Dictionary) -> void:
 	var victim: Node3D = game.views.get(int(event.target))
 	if actor != null: actor.face(to); actor.act("cast" if mode == "push" else "swing" if mode == "strike" else "shoot")
 	if mode == "push": game.fx.shockwave(from, to); game.sound.play("push")
-	elif mode == "strike": game.fx.saber(from, to); game.sound.play("saber")
+	elif mode == "strike": game.fx.saber(from, to); game.sound.play("saber_swing")
 	else: game.fx.bolt(from, to, bool(event.get("enemy", false)), int(event.damage) == 0); game.sound.play("shot")
 	await game.cam.wait(0.28 if mode == "push" else 0.16 if mode == "strike" else clampf(from.distance_to(to) / 38.0, 0.11, 0.31), game.playing_enemy_events)
 	var damage := int(event.damage)
@@ -270,7 +270,7 @@ static func impact(game: Node3D, event: Dictionary) -> void:
 			var contact_node := Node3D.new(); contact_node.name = "W31CContactAnchor"; game.fx.add_child(contact_node); contact_node.position = to
 			Impact31.enlarge_contact_flash(contact_node, game.fx.contact_scale27(to) if game.fx.has_method("contact_scale27") else 2.0)
 		Events.emit(game, "hit", event, to)
-		Events.cue(game, "hit")
+		Events.cue(game, "saber_hit" if mode == "strike" else "hit")
 		Events.music(game, "contact")
 		if bool(event.get("flanked", false)): Events.emit(game, "flank", event, to)
 		if outcome == "crits": Events.emit(game, "crit", event, to); Events.cue(game, "crit")
@@ -280,7 +280,9 @@ static func impact(game: Node3D, event: Dictionary) -> void:
 		if not game.villain_retreat_seen and str(game.mission.objective_state.get("villain_outcome", "")) == "retreated":
 			game.villain_retreat_seen = true
 			Events.emit(game, "villain_retreat", event, to)
-	elif mode != "push": Events.emit(game, "miss", event, to, {"result":Feedback38.result_kind(event), "miss_pos":Feedback38.miss_endpoint(from, to)})
+	elif mode != "push":
+		Events.emit(game, "miss", event, to, {"result":Feedback38.result_kind(event), "miss_pos":Feedback38.miss_endpoint(from, to)})
+		if outcome == "is deflected by": game.sound.play("saber_deflect")
 	# The bolt owns the missed-path impact; D35's event now owns its dodge/puff.
 	if damage > 0 or mode == "push": FeelBeats24.impact(game, event, from, to, victim)
 	else: FeelBeats24.clutch(game, event, to)
@@ -303,7 +305,7 @@ static func impact(game: Node3D, event: Dictionary) -> void:
 				else: victim.fall()
 				game.views.erase(int(event.target))
 	if bool(event.get("killed", false)) and not game.cam.skip_requested and not game.playing_enemy_events: await game.cam.wait(float(kill_hold_ms) / 1000.0)
-	if damage > 0: game.sound.play("hit")
+	if damage > 0 and mode != "strike": game.sound.play("hit")
 	if not game.cam.skip_requested and (outcome == "crits" or bool(event.killed)) and not bool(event.get("killcam_played", false)):
 		await game.cam.impact_beat(to)
 	if victim != null and not bool(event.killed): victim.set_status(game.mission.unit_by_id(int(event.target)))
