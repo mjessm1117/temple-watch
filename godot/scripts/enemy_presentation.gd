@@ -8,6 +8,7 @@ const Trail31 = preload("res://scripts/w31c_trail.gd")
 const W31ECard = preload("res://scripts/w31e_enemy_card.gd")
 const EnemyTiming = preload("res://scripts/w34c_enemy_timing.gd")
 const Feedback38 = preload("res://scripts/w38hit_feedback.gd")
+const Contact46 = preload("res://scripts/w46_contact_beats.gd")
 const kill_hold_ms := 300
 
 static func _point(m: RefCounted, tile: Vector2i, height: float = 0.0) -> Vector3:
@@ -78,9 +79,9 @@ static func play(game: Node3D, events: Array[Dictionary], _sequence: int) -> voi
 static func show_event(game: Node3D, event: Dictionary) -> void:
 	var actor: Node3D = game.views.get(int(event.get("actor", -1)))
 	var kind := str(event.kind)
-	var reaction := kind == "intent" and bool(event.get("reaction", false))
+	var reaction := kind in ["intent", "attack", "push"] and bool(event.get("reaction", false))
 	var reaction_names := {"watcher": "", "target": ""}
-	if game.cam.skip_requested: W31ECard.clear(game, true)
+	if game.cam.skip_requested: W31ECard.clear(game, true); Contact46.hide(game)
 	var quiet_offscreen := false
 	if game.playing_enemy_events and kind in ["move", "reload"] and actor != null:
 		quiet_offscreen = not EnemyTiming.on_screen(game, actor.position)
@@ -102,26 +103,36 @@ static func show_event(game: Node3D, event: Dictionary) -> void:
 			var unit: Dictionary = game.mission.unit_by_id(actor_id)
 			if int(unit.get("hp", 0)) > 0:
 				W31ECard.show_actor(game, unit, reason)
+	if reaction:
+		var watcher: Dictionary = game.mission.unit_by_id(int(event.actor))
+		var target: Dictionary = game.mission.unit_by_id(int(event.target))
+		reaction_names = {"watcher": str(watcher.get("name", "Watcher")), "target": str(target.get("name", "Target"))}
+		game.cam.trace.append("reaction_%s_to_%s" % [reaction_names.watcher, reaction_names.target])
+		game.phase_banner.text = "REACTION FIRE"; game.phase_banner.visible = true
+		var victim: Node3D = game.views.get(int(event.target))
+		if victim != null:
+			if victim.motion != null and victim.motion.is_running(): victim.motion.kill()
+			victim.position = _point(game.mission, event.to)
+		if not game.cam.skip_requested:
+			await game.cam.frame(_point(game.mission, event.from), _point(game.mission, event.from), "w46_reaction")
+			Contact46.show(game, "OVERWATCH / REACTION FIRE", _point(game.mission, event.from))
+			Contact46.cue(game, "reaction")
+			await game.cam.wait(0.16, true)
 	if kind == "intent":
 		var a: Dictionary = game.mission.unit_by_id(int(event.actor))
 		var t: Dictionary = game.mission.unit_by_id(int(event.target))
 		if int(a.get("hp", 0)) <= 0 or int(t.get("hp", 0)) <= 0: return
-		if reaction:
-			reaction_names = {"watcher": str(a.get("name", "Watcher")), "target": str(t.get("name", "Target"))}
-			game.cam.trace.append("reaction_%s_to_%s" % [reaction_names.watcher, reaction_names.target])
-			game.phase_banner.text = "REACTION FIRE"; game.phase_banner.visible = true
-			var victim: Node3D = game.views.get(int(event.target))
-			if victim != null:
-				if victim.motion != null and victim.motion.is_running(): victim.motion.kill()
-				victim.position = _point(game.mission, event.to)
-			if not game.cam.skip_requested:
-				await game.cam.frame(_point(game.mission, event.from), _point(game.mission, event.from), "reveal")
-				await game.cam.wait(0.14, true)
 		await game.cam.frame(_point(game.mission, event.from), _point(game.mission, event.to), str(event.mode))
+		if game.playing_enemy_events and not reaction:
+			Contact46.show(game, Contact46.odds(event), _point(game.mission, event.from))
+			await game.cam.wait(0.16, true)
 		game.cam.trace.append("resolve_%d" % int(event.actor))
 		var intent_info: Dictionary = event.get("info", {})
 		event = game.mission.resolve_intent(event)
-		if event.is_empty(): return
+		if event.is_empty():
+			Contact46.hide(game)
+			game.cam.finish()
+			return
 		event.flanked = bool(intent_info.get("flanked", false))
 		game.mission.action_events.erase(event)
 		kind = str(event.kind)
@@ -154,7 +165,7 @@ static func show_event(game: Node3D, event: Dictionary) -> void:
 			if actor != null: actor.position = _point(game.mission, event.at)
 			var unit: Dictionary = game.mission.unit_by_id(int(event.actor))
 			var group_id := int(unit.get("group", -1))
-			if group_id != game.last_reveal_group:
+			if Contact46.first_group(game, group_id):
 				game.last_reveal_group = group_id
 				var members: Array = []
 				var center := Vector3.ZERO
@@ -167,11 +178,14 @@ static func show_event(game: Node3D, event: Dictionary) -> void:
 				var info: Dictionary = pressure_script.call("reveal_info", game.mission, members) if pressure_script.has_method("reveal_info") else {}
 				game.phase_banner.text = str(info.get("title", "PATROL ALERTED"))
 				game.phase_banner.visible = true
-				await game.cam.frame(center, center, "reveal")
+				var reveal_started := Time.get_ticks_msec()
+				await game.cam.frame(center, center, "w46_reveal")
+				Contact46.show(game, "POD SPOTTED", center)
+				Contact46.spotted(game, members)
 				Events.emit(game, "reveal", event, center, {"group":group_id, "count":members.size(), "title":game.phase_banner.text})
 				Events.cue(game, "alert")
 				Events.music(game, "contact")
-				await game.cam.hold_drama_w34c()
+				await Contact46.reveal_wait(game, reveal_started)
 		"move":
 			if actor == null:
 				game._refresh_figures(); actor = game.views.get(int(event.actor))
@@ -180,7 +194,7 @@ static func show_event(game: Node3D, event: Dictionary) -> void:
 				var points: Array[Vector3] = []
 				var stop: Vector2i = event.to
 				for queued in game.mission.action_events:
-					if queued.kind == "intent" and bool(queued.get("reaction",false)) and int(queued.target) == int(event.actor): stop = queued.to; break
+					if str(queued.get("kind", "")) in ["intent", "attack", "push"] and bool(queued.get("reaction",false)) and int(queued.target) == int(event.actor): stop = queued.to; break
 				var remainder: Array[Vector3] = []
 				var past := false
 				for p in event.get("path", [event.to]):
@@ -202,6 +216,7 @@ static func show_event(game: Node3D, event: Dictionary) -> void:
 				else: actor.position = _point(game.mission, stop)
 		"attack", "push":
 			await impact(game, event)
+			if reaction and not game.playing_enemy_events and not game.cam.skip_requested: await game.cam.wait(0.24, true)
 			if reaction and game.hud_controls.phone != null and game.hud_controls.phone.has_method("w36_show_enemy_callout"):
 				game.hud_controls.phone.call("w36_show_enemy_callout", reaction_names.watcher, "%s reacts" % reaction_names.target, "Hit" if int(event.get("damage", 0)) > 0 else "Miss")
 		"overwatch", "reload":
@@ -215,6 +230,7 @@ static func show_event(game: Node3D, event: Dictionary) -> void:
 			FeelBeats24.clutch(game, event, _point(game.mission, event.get("at", Vector2i.ZERO)))
 			FeelBeats24.cue(game, "cover_break", _point(game.mission, event.get("at", Vector2i.ZERO)))
 	if kind != "move": game.cam.finish()
+	if kind != "move": Contact46.hide(game)
 	if game.cam.skip_requested: W31ECard.clear(game, true)
 	decorate(game)
 
@@ -270,6 +286,8 @@ static func impact(game: Node3D, event: Dictionary) -> void:
 	else: FeelBeats24.clutch(game, event, to)
 	if game.playing_enemy_events: W31ECard.result(game, int(event.actor), Feedback38.result_kind(event))
 	Feedback38.show_result(game, event, to)
+	if game.playing_enemy_events or bool(event.get("reaction", false)):
+		Contact46.show(game, Contact46.result(event), to, Color("ff8278") if damage > 0 else Color("b8ddff"))
 	var result_started := Time.get_ticks_msec()
 	if game.playing_enemy_events:
 		game.cam.trace.append("result_visible_%d" % int(event.actor))
