@@ -8,6 +8,11 @@ const Phone = preload("res://scripts/phone_layout.gd")
 func _initialize() -> void: run.call_deferred()
 
 func run() -> void:
+	# Skip gracefully in headless mode — no rendering, nothing to capture.
+	if DisplayServer.get_name() == "headless":
+		print("w48_surface_capture: skipped in headless mode (no display)")
+		quit(0)
+		return
 	Settings.difficulty = "normal"
 	Phone.test_touch = 1; Phone.test_mobile = 1; Phone.test_scale = 1
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
