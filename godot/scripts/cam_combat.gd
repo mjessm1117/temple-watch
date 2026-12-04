@@ -4,7 +4,7 @@ const Shot = preload("res://scripts/shot.gd")
 const EnemyTiming = preload("res://scripts/w34c_enemy_timing.gd")
 const BLEND := 0.16
 const REPEAT_BLEND := 0.08
-const PLAYER_SHOT_BLEND := 0.36
+const PLAYER_SHOT_BLEND := 0.44
 const AIM_BLEND := 0.28
 const RETURN_BLEND24 := 0.28
 const TACTICAL_V_OFFSET := -0.5
@@ -19,6 +19,7 @@ var preview_actor := -1
 var preview_target := -1
 var preview_tween: Tween
 var beat_tween: Tween
+var shot_tween46: Tween
 var return_tween24: Tween
 var safe_rect24 := Rect2()
 var frame_drag_serial24 := 0
@@ -431,7 +432,7 @@ func impact_beat(point: Vector3) -> void:
 	if drag_serial == g.camera_drag_serial24: g.camera.fov = original_fov
 
 func frame(from: Vector3, to: Vector3, style: String = "shoot") -> void:
-	if g.playing_enemy_events and style in ["shoot", "strike", "reveal"] and not g.cinematic and EnemyTiming.on_screen(g, from) and EnemyTiming.on_screen(g, to):
+	if g.playing_enemy_events and style == "reveal" and not g.cinematic and EnemyTiming.on_screen(g, from) and EnemyTiming.on_screen(g, to):
 		trace.append("camera_already_visible")
 		return
 	if return_tween24 != null and return_tween24.is_running(): return_tween24.kill()
@@ -462,18 +463,28 @@ func frame(from: Vector3, to: Vector3, style: String = "shoot") -> void:
 	if style in ["push", "pull", "force", "reveal"]:
 		shoulder = from.lerp(to, 0.4) + side * maxf(4.0, from.distance_to(to) * 0.8) + Vector3.UP * 3.4
 		look = from.lerp(to, 0.5) + Vector3.UP
+	if style == "w46_reveal":
+		shoulder = from.lerp(to, 0.5) + side * maxf(7.0, from.distance_to(to) * 1.1) + Vector3.UP * 5.2
+		look = from.lerp(to, 0.5) + Vector3.UP * 1.2
+	if style == "w46_reaction":
+		shoulder = from - direction * 2.2 + side * 3.0 + Vector3.UP * 2.7
+		look = from.lerp(to, 0.25) + Vector3.UP * 1.2
 	if safe_rect24.has_area() and style in ["shoot", "strike"]:
 		var viewport: Vector2 = g.get_viewport().get_visible_rect().size
 		shoulder = aim_shoulder(g.mission, from, to, viewport.x < viewport.y, viewport, safe_rect24)
 		look = to + Vector3.UP * 1.25
 		look = safe_look24(shoulder, look, to + Vector3.UP * 1.25, viewport, 58.0 if viewport.x < viewport.y else 52.0, safe_rect24)
 	shoulder = preload("res://scripts/battle11_camera.gd").safe_position(g.mission, shoulder)
+	if safe_rect24.has_area() and style in ["w46_reveal", "w46_reaction"]:
+		var focus: Vector3 = from + Vector3.UP * 1.2 if style == "w46_reaction" else from.lerp(to, 0.5) + Vector3.UP * 1.2
+		look = safe_look24(shoulder, look, focus, g.get_viewport().get_visible_rect().size, 58.0, safe_rect24)
 	var initial_look: Vector3 = g.camera.position - g.camera.global_basis.z * 8.0
 	g.action_tween = g.create_tween().set_parallel(true).set_speed_scale(float(preload("res://scripts/campaign/strat_preferences.gd").get_value("speed")) * (RescueSettings.enemy_speed() if g.playing_enemy_events else 1.0))
-	var duration := 0.0 if g.playing_enemy_events and fast_forward_w34c else 0.05 if g.playing_enemy_events and Time.get_ticks_msec() / 1000.0 - last_frame_at < 1.0 else 0.10 if g.playing_enemy_events else PLAYER_SHOT_BLEND if style in ["shoot", "strike"] else BLEND
+	var duration := 0.0 if g.playing_enemy_events and fast_forward_w34c else 0.24 * RescueSettings.enemy_speed() if g.playing_enemy_events and style in ["shoot", "strike", "w46_reveal", "w46_reaction"] else 0.05 if g.playing_enemy_events and Time.get_ticks_msec() / 1000.0 - last_frame_at < 1.0 else 0.10 if g.playing_enemy_events else PLAYER_SHOT_BLEND if style in ["shoot", "strike"] else BLEND
 	last_frame_at = Time.get_ticks_msec() / 1000.0
 	g.action_tween.tween_property(g.camera, "position", shoulder, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	g.action_tween.tween_method(func(value: Vector3): g.camera.look_at(value, Vector3.UP), initial_look, look, duration)
+	if style in ["w46_reveal", "w46_reaction"]: g.action_tween.tween_property(g.camera, "fov", 58.0, duration)
 	await wait(duration, g.playing_enemy_events)
 	if not skip_requested and frame_drag_serial24 == g.camera_drag_serial24:
 		g.camera.position = shoulder; g.camera.look_at(look, Vector3.UP)
@@ -483,6 +494,12 @@ func skip() -> void:
 	skip_requested = true
 	trace.append("camera_skipped")
 	if beat_tween != null and beat_tween.is_running(): beat_tween.kill()
+	if shot_tween46 != null and shot_tween46.is_running(): shot_tween46.kill()
+	if g != null and g.has_meta("w42_kill_slow_active"):
+		preload("res://scripts/w42_kill_timing.gd").end(g)
+		g.remove_meta("w42_kill_slow_active")
+	if g != null and g.fx != null and g.fx._hit_stop_serial != 0:
+		Engine.time_scale = g.fx._time_scale_before
 	finish()
 
 func finish(target_pivot: Vector3 = Vector3.INF) -> void:

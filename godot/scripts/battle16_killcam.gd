@@ -29,11 +29,12 @@ static func play(game: Node3D, event: Dictionary) -> void:
 		actor.animation.play("swing", 0.06)
 		actor.animation.seek(0.0, true)
 	var tween := game.create_tween().set_parallel(true)
-	tween.tween_property(game.camera, "position", eye, 0.06).set_trans(Tween.TRANS_SINE)
-	tween.tween_property(game.camera, "fov", 54.0, 0.06)
+	game.cam.shot_tween46 = tween
+	tween.tween_property(game.camera, "position", eye, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(game.camera, "fov", 54.0, 0.12)
 	var from_look: Vector3 = game.camera.position - game.camera.global_basis.z * 8.0
-	tween.tween_method(func(point: Vector3) -> void: game.camera.look_at(point, Vector3.UP), from_look, look, 0.06)
-	await game.cam.wait(0.06)
+	tween.tween_method(func(point: Vector3) -> void: game.camera.look_at(point, Vector3.UP), from_look, look, 0.12)
+	await game.cam.wait(0.12)
 	if tween.is_running(): tween.kill()
 	if game.cam.skip_requested:
 		actor.model.rotation = prior_pose
@@ -49,6 +50,16 @@ static func play(game: Node3D, event: Dictionary) -> void:
 		game.cam.trace.append("jedi_killcam_hit")
 	await game.cam.wait(0.35)
 	actor.model.rotation = prior_pose
+	if game.cam.skip_requested: game.cam.trace.append("jedi_killcam_skipped"); return
+	var close_look: Vector3 = game.camera.position - game.camera.global_basis.z * 8.0
+	var prior_look: Vector3 = prior.origin - prior.basis.z * 8.0
+	tween = game.create_tween().set_parallel(true)
+	game.cam.shot_tween46 = tween
+	tween.tween_property(game.camera, "position", prior.origin, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(game.camera, "fov", prior_fov, 0.12)
+	tween.tween_method(func(point: Vector3) -> void: game.camera.look_at(point, Vector3.UP), close_look, prior_look, 0.12)
+	await game.cam.wait(0.12)
+	if tween.is_running(): tween.kill()
 	if game.cam.skip_requested: game.cam.trace.append("jedi_killcam_skipped"); return
 	game.camera.transform = prior
 	game.camera.fov = prior_fov

@@ -144,7 +144,7 @@ func run() -> void:
 	while not state.done and Time.get_ticks_msec() < deadline: await process_frame
 	var kill_ms := Time.get_ticks_msec() - impact_start
 	check(state.done and "cine15_fall_frame" in game.cam.trace, "killing blaster shot shows fall frame")
-	check(kill_ms >= 450 and kill_ms <= 650, "kill beat lasts about 0.5 seconds: %d ms" % kill_ms)
+	check(kill_ms >= 640 and kill_ms <= 930, "kill beat holds the fall about 0.7 seconds: %d ms" % kill_ms)
 	await create_timer(0.09, true, false, true).timeout
 	check(is_equal_approx(Engine.time_scale, 1.0), "cinematic kill restores game speed")
 	game.queue_free(); await frames(3)
