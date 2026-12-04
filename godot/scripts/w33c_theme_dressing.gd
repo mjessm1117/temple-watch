@@ -148,6 +148,7 @@ func build(g, m: RefCounted, width: int, height: int) -> void:
 				g.put("cone","wall",north+Vector3(side*1.6,2.1,0),Vector3(1.5,4.2,1.2))
 				g.crystal(north+Vector3(side*2.6,0,0),1.4)
 	b.end_record()
+	preload("res://scripts/w48_props_clusters.gd").new().build(g,m)
 
 func _anchors(m: RefCounted, focus: Vector2i) -> Array[Vector2i]:
 	var result: Array[Vector2i] = [focus]
