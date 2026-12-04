@@ -14,8 +14,6 @@ android.arm32 = "res://addons/effekseer/bin/android/libeffekseer.arm32.so"
 android.arm64 = "res://addons/effekseer/bin/android/libeffekseer.arm64.so"
 android.x86_32 = "res://addons/effekseer/bin/android/libeffekseer.x86_32.so"
 android.x86_64 = "res://addons/effekseer/bin/android/libeffekseer.x86_64.so"
-web.wasm32.nothreads = "res://addons/effekseer/bin/web/libeffekseer.nothreads.wasm"
-web.wasm32 = "res://addons/effekseer/bin/web/libeffekseer.threads.wasm"
 
 [dependencies]
 ios = {"res://addons/effekseer/bin/ios/libgodot-cpp.xcframework": ""}

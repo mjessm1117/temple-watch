@@ -12,7 +12,7 @@ CampaignFlow="*res://scripts/campaign_bridge.gd"
 W40Frame="*res://scripts/w40_frame.gd"
 
 [editor_plugins]
-enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg", "res://addons/gdUnit4/plugin.cfg", "res://addons/effekseer/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")
+enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg", "res://addons/gdUnit4/plugin.cfg")
 
 [physics]
 3d/physics_engine="Jolt Physics"
