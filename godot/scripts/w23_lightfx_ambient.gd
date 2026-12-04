@@ -14,13 +14,13 @@ func configure(theme: String, size: Vector2, low: bool, center: Vector3) -> void
 	width = size.x; depth = size.y; _origin = center
 	var mood: Dictionary = Presets.motes(theme)
 	rise = float(mood.rise)
-	var plane := QuadMesh.new(); plane.size = Vector2(0.16, 0.16)
+	var plane := QuadMesh.new(); plane.size = Vector2(0.10, 0.10)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-	mat.albedo_color = Color(mood.color, 0.42 if low else 0.55)
+	mat.albedo_color = Color(mood.color, 0.30 if low else 0.42)
 	plane.material = mat
 	var pool := MultiMesh.new(); pool.transform_format = MultiMesh.TRANSFORM_3D
 	pool.instance_count = count; pool.mesh = plane
@@ -40,5 +40,6 @@ func _update_instances() -> void:
 		var seed := float(i) * 7.713
 		var x := fposmod(seed * 2.7 + phase * (0.13 + float(i % 3) * 0.05), width) - width * 0.5
 		var z := fposmod(seed * 4.3 + phase * 0.09, depth) - depth * 0.5
-		var y := fposmod(seed * 0.71 + phase * rise, 2.4) + 0.35
+		# Keep the ambient field above floor selection rings and unit feet.
+		var y := fposmod(seed * 0.71 + phase * rise, 1.55) + 1.35
 		multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, _origin + Vector3(x, y, z)))
