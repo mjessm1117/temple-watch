@@ -154,6 +154,7 @@ static func add_rail(view: Control, story: RefCounted, s: Dictionary, safe: Vect
 	var rail := UI.button("", view._change_page.bind("People"))
 	rail.name = "People44Rail"
 	rail.custom_minimum_size.y = 44
+	rail.flat = true
 	view.add_child(rail)
 	rail.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	rail.offset_left = safe.x + 12
@@ -169,16 +170,24 @@ static func add_rail(view: Control, story: RefCounted, s: Dictionary, safe: Vect
 		for existing in names:
 			if candidate.contains(str(existing)): repeated = true
 		if not repeated: names.append(candidate)
-	var summary := " · ".join(names)
-	var label := UI.label("PEOPLE · %s\n%s" % [summary if not summary.is_empty() else "No one waiting", str(entries[0].prompt) if not entries.is_empty() else "The Temple is quiet for now."], 13, UI.TEXT)
+	var cue := "No one waiting"
+	if not names.is_empty():
+		cue = str(names[0]).get_slice(" ", 0)
+		if entries.size() == 2 and names.size() > 1:
+			cue += ", " + str(names[1]).get_slice(" ", 0)
+		elif entries.size() > 1:
+			cue += " + %d waiting" % (entries.size() - 1)
+	var label := UI.label("PEOPLE · " + cue, 13, UI.TEXT)
 	label.name = "People44Summary"
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	label.offset_left = 10; label.offset_right = -8
+	label.offset_top = 8; label.offset_bottom = -8
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rail.add_child(label)
+	rail.tooltip_text = "People waiting: " + ", ".join(names) if not names.is_empty() else "Open People"
 
 static func fill_page(view: Control, story: RefCounted, s: Dictionary) -> void:
 	var entries := available(story, s)
@@ -190,10 +199,10 @@ static func fill_page(view: Control, story: RefCounted, s: Dictionary) -> void:
 	for entry in entries:
 		var button := UI.button("%s · %s" % [entry.name, entry.prompt], view.get_node("/root/CampaignFlow").open_people_talk.bind(str(entry.id)))
 		button.name = "People44_" + str(entry.id)
-		button.custom_minimum_size.y = 48
-		button.autowrap_mode = TextServer.AUTOWRAP_OFF
-		button.clip_text = true
-		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.custom_minimum_size.y = 64
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.clip_text = false
+		button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		button.tooltip_text = "%s · %s" % [entry.name, entry.prompt]
 		view.page_content.add_child(button)
 	if entries.is_empty(): view.page_content.add_child(UI.label("No conversations are waiting.", 15, UI.MUTED))
