@@ -1,0 +1,27 @@
+battle12_test
+battle13_test --rendering-method gl_compatibility -- --graphics=low
+battle19_test --rendering-method gl_compatibility --resolution 667x375 -- --graphics=low
+d30_test
+decision22_test --rendering-method gl_compatibility --resolution 844x390 -- --graphics=low
+decision22_test --rendering-method gl_compatibility --resolution 390x844 -- --graphics=low --portrait
+e31_test --rendering-method gl_compatibility --resolution 844x390
+hud18_test --rendering-method gl_compatibility --resolution 844x390 -- --graphics=low
+hud24_test --rendering-method gl_compatibility --resolution 390x844 -- --graphics=low
+phone26_hud_test
+phone29_test --rendering-method gl_compatibility --resolution 390x844 -- --graphics=low
+phoneaim31_test --rendering-method gl_compatibility --resolution 390x844 -- --graphics=low
+phonehud28_test --rendering-method gl_compatibility --resolution 390x844 -- --graphics=low
+phoneui18_test --rendering-method gl_compatibility --resolution 844x390 -- --graphics=low
+story14_test --rendering-method gl_compatibility -- --graphics=low
+story29_test
+storydelivery22_test --rendering-method gl_compatibility --resolution 844x390 -- --graphics=low
+w34a_actionbar_test --rendering-method gl_compatibility --resolution 956x440 -- --graphics=low
+w38bar_test --rendering-method gl_compatibility -- --graphics=low
+w38hit_test
+w40_hud_test --rendering-method gl_compatibility -- --graphics=low
+w41_battle_test
+w42_numbers_test --rendering-method gl_compatibility -- --graphics=low
+w42_text_test --rendering-method gl_compatibility -- --graphics=low
+w50_fps_test --rendering-method gl_compatibility -- --graphics=low
+tap16_test --resolution 844x390
+menus25_test --rendering-method gl_compatibility --resolution 390x844 -- --graphics=low

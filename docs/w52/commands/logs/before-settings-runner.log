@@ -1,0 +1,2 @@
+{'suite': 'tap16_test', 'exit': 1, 'script_errors': 0, 'fail_lines': 0, 'elapsed': 5.4, 'result': 'TAP16 TEST RESULTS: 176 checks, 42 failures'}
+{'suite': 'menus25_test', 'exit': 0, 'script_errors': 0, 'fail_lines': 0, 'elapsed': 8.2, 'result': 'menus25_test: 37 checks, 0 failures'}

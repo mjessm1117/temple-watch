@@ -1,0 +1,1077 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS 1426x1003 non-touch desktop smoke chooses desktop
+PASS desktop fixture expands toolbar beyond old fixed exclusion
+PASS desktop toolbar safe board is nonempty and inside viewport
+PASS desktop toolbar safe board clears @PanelContainer@75
+PASS desktop toolbar safe board clears @PanelContainer@94
+PASS desktop toolbar safe board clears CompactActions
+PASS desktop aim safe board is nonempty and inside viewport
+PASS desktop aim safe board clears @PanelContainer@75
+PASS desktop aim safe board clears AimStrip
+PASS desktop decision safe board is nonempty and inside viewport
+PASS desktop decision safe board clears @PanelContainer@75
+PASS desktop decision safe board clears @PanelContainer@94
+PASS desktop decision safe board clears CompactActions
+PASS desktop decision safe board clears TurnDecision40
+PASS desktop helper safe board is nonempty and inside viewport
+PASS desktop helper safe board clears @PanelContainer@75
+PASS desktop helper safe board clears @PanelContainer@94
+PASS desktop helper safe board clears CompactActions
+PASS desktop helper safe board clears BackupHelperSheet40
+PASS touch fold gets phone HUD
+PASS (1426, 1003) exactly one phone subtree after rotation
+PASS (1426, 1003) Kira excludes previous kit metadata: []
+PASS (1426, 1003) Kira equipped strike reachable in column or More
+PASS (1426, 1003) strike target >=44 CSS px
+PASS (1426, 1003) strike entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped guard reachable in column or More
+PASS (1426, 1003) guard target >=44 CSS px
+PASS (1426, 1003) guard entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped push reachable in column or More
+PASS (1426, 1003) push target >=44 CSS px
+PASS (1426, 1003) push entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped meditate reachable in column or More
+PASS (1426, 1003) meditate target >=44 CSS px
+PASS (1426, 1003) meditate entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped saberThrow reachable in column or More
+PASS (1426, 1003) saberThrow target >=44 CSS px
+PASS (1426, 1003) saberThrow entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped leap reachable in column or More
+PASS (1426, 1003) leap target >=44 CSS px
+PASS (1426, 1003) leap entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped sweep reachable in column or More
+PASS (1426, 1003) sweep target >=44 CSS px
+PASS (1426, 1003) sweep entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped choke reachable in column or More
+PASS (1426, 1003) choke target >=44 CSS px
+PASS (1426, 1003) choke entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped subdue reachable in column or More
+PASS (1426, 1003) subdue target >=44 CSS px
+PASS (1426, 1003) subdue entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped collapse reachable in column or More
+PASS (1426, 1003) collapse target >=44 CSS px
+PASS (1426, 1003) collapse entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped w40_protect reachable in column or More
+PASS (1426, 1003) w40_protect target >=44 CSS px
+PASS (1426, 1003) w40_protect entire action reachable after scrolling
+FAIL (1426, 1003) selected Kira status shows name/HP/armor
+FAIL (1426, 1003) status updates damage
+FAIL (1426, 1003) status updates heal
+PASS (1426, 1003) Rhal excludes previous kit metadata: []
+PASS (1426, 1003) Rhal equipped shoot reachable in column or More
+PASS (1426, 1003) shoot target >=44 CSS px
+PASS (1426, 1003) shoot entire action reachable after scrolling
+PASS (1426, 1003) Rhal equipped overwatch reachable in column or More
+PASS (1426, 1003) overwatch target >=44 CSS px
+PASS (1426, 1003) overwatch entire action reachable after scrolling
+PASS (1426, 1003) Rhal equipped hunker reachable in column or More
+PASS (1426, 1003) hunker target >=44 CSS px
+PASS (1426, 1003) hunker entire action reachable after scrolling
+PASS (1426, 1003) Rhal equipped suppress reachable in column or More
+PASS (1426, 1003) suppress target >=44 CSS px
+PASS (1426, 1003) suppress entire action reachable after scrolling
+PASS (1426, 1003) Rhal equipped rapidFire reachable in column or More
+PASS (1426, 1003) rapidFire target >=44 CSS px
+PASS (1426, 1003) rapidFire entire action reachable after scrolling
+PASS (1426, 1003) Rhal equipped rally reachable in column or More
+PASS (1426, 1003) rally target >=44 CSS px
+PASS (1426, 1003) rally entire action reachable after scrolling
+PASS (1426, 1003) Rhal equipped w40_suppress reachable in column or More
+PASS (1426, 1003) w40_suppress target >=44 CSS px
+PASS (1426, 1003) w40_suppress entire action reachable after scrolling
+PASS (1426, 1003) Rhal equipped reload reachable in column or More
+PASS (1426, 1003) reload target >=44 CSS px
+PASS (1426, 1003) reload entire action reachable after scrolling
+PASS (1426, 1003) Rhal equipped medpac reachable in column or More
+PASS (1426, 1003) medpac target >=44 CSS px
+PASS (1426, 1003) medpac entire action reachable after scrolling
+PASS (1426, 1003) Rhal equipped grenade reachable in column or More
+PASS (1426, 1003) grenade target >=44 CSS px
+PASS (1426, 1003) grenade entire action reachable after scrolling
+FAIL (1426, 1003) selected Rhal status shows name/HP/armor
+FAIL (1426, 1003) status updates damage
+FAIL (1426, 1003) status updates heal
+PASS (1426, 1003) Medic excludes previous kit metadata: []
+PASS (1426, 1003) Medic equipped shoot reachable in column or More
+PASS (1426, 1003) shoot target >=44 CSS px
+PASS (1426, 1003) shoot entire action reachable after scrolling
+PASS (1426, 1003) Medic equipped overwatch reachable in column or More
+PASS (1426, 1003) overwatch target >=44 CSS px
+PASS (1426, 1003) overwatch entire action reachable after scrolling
+PASS (1426, 1003) Medic equipped heal reachable in column or More
+PASS (1426, 1003) heal target >=44 CSS px
+PASS (1426, 1003) heal entire action reachable after scrolling
+PASS (1426, 1003) Medic equipped smoke reachable in column or More
+PASS (1426, 1003) smoke target >=44 CSS px
+PASS (1426, 1003) smoke entire action reachable after scrolling
+PASS (1426, 1003) Medic equipped hack reachable in column or More
+PASS (1426, 1003) hack target >=44 CSS px
+PASS (1426, 1003) hack entire action reachable after scrolling
+PASS (1426, 1003) Medic equipped reviveStim reachable in column or More
+PASS (1426, 1003) reviveStim target >=44 CSS px
+PASS (1426, 1003) reviveStim entire action reachable after scrolling
+PASS (1426, 1003) Medic equipped protocol reachable in column or More
+PASS (1426, 1003) protocol target >=44 CSS px
+PASS (1426, 1003) protocol entire action reachable after scrolling
+PASS (1426, 1003) Medic equipped shieldDrone reachable in column or More
+PASS (1426, 1003) shieldDrone target >=44 CSS px
+PASS (1426, 1003) shieldDrone entire action reachable after scrolling
+PASS (1426, 1003) Medic equipped hackDroid reachable in column or More
+PASS (1426, 1003) hackDroid target >=44 CSS px
+PASS (1426, 1003) hackDroid entire action reachable after scrolling
+PASS (1426, 1003) Medic equipped scan reachable in column or More
+PASS (1426, 1003) scan target >=44 CSS px
+PASS (1426, 1003) scan entire action reachable after scrolling
+PASS (1426, 1003) Medic equipped w40_bacta_spray reachable in column or More
+PASS (1426, 1003) w40_bacta_spray target >=44 CSS px
+PASS (1426, 1003) w40_bacta_spray entire action reachable after scrolling
+PASS (1426, 1003) Medic equipped reload reachable in column or More
+PASS (1426, 1003) reload target >=44 CSS px
+PASS (1426, 1003) reload entire action reachable after scrolling
+PASS (1426, 1003) Medic equipped medpac reachable in column or More
+PASS (1426, 1003) medpac target >=44 CSS px
+PASS (1426, 1003) medpac entire action reachable after scrolling
+PASS (1426, 1003) Medic equipped grenade reachable in column or More
+PASS (1426, 1003) grenade target >=44 CSS px
+PASS (1426, 1003) grenade entire action reachable after scrolling
+FAIL (1426, 1003) selected Medic status shows name/HP/armor
+FAIL (1426, 1003) status updates damage
+FAIL (1426, 1003) status updates heal
+PASS (1426, 1003) Kira excludes previous kit metadata: []
+PASS (1426, 1003) Kira equipped strike reachable in column or More
+PASS (1426, 1003) strike target >=44 CSS px
+PASS (1426, 1003) strike entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped guard reachable in column or More
+PASS (1426, 1003) guard target >=44 CSS px
+PASS (1426, 1003) guard entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped push reachable in column or More
+PASS (1426, 1003) push target >=44 CSS px
+PASS (1426, 1003) push entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped meditate reachable in column or More
+PASS (1426, 1003) meditate target >=44 CSS px
+PASS (1426, 1003) meditate entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped saberThrow reachable in column or More
+PASS (1426, 1003) saberThrow target >=44 CSS px
+PASS (1426, 1003) saberThrow entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped leap reachable in column or More
+PASS (1426, 1003) leap target >=44 CSS px
+PASS (1426, 1003) leap entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped sweep reachable in column or More
+PASS (1426, 1003) sweep target >=44 CSS px
+PASS (1426, 1003) sweep entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped choke reachable in column or More
+PASS (1426, 1003) choke target >=44 CSS px
+PASS (1426, 1003) choke entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped subdue reachable in column or More
+PASS (1426, 1003) subdue target >=44 CSS px
+PASS (1426, 1003) subdue entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped collapse reachable in column or More
+PASS (1426, 1003) collapse target >=44 CSS px
+PASS (1426, 1003) collapse entire action reachable after scrolling
+PASS (1426, 1003) Kira equipped w40_protect reachable in column or More
+PASS (1426, 1003) w40_protect target >=44 CSS px
+PASS (1426, 1003) w40_protect entire action reachable after scrolling
+FAIL (1426, 1003) selected Kira status shows name/HP/armor
+FAIL (1426, 1003) status updates damage
+FAIL (1426, 1003) status updates heal
+PASS (1426, 1003) persistent commands have no duplicate overlapping rectangles
+PASS (1426, 1003) persistent status within viewport
+PASS (1426, 1003) all visible button hit rectangles are distinct: []
+PASS (1426, 1003) empty Shoot visible with Reload first
+PASS (1426, 1003) reload selection previews without cost
+PASS (1426, 1003) reload cost preview states ends-unit-turn rule
+FAIL (1426, 1003) reload compact preview shows accurate unit-turn consequence
+FAIL (1426, 1003) reload targeting retains HP/armor
+PASS (1426, 1003) reload status and confirmation do not overlap
+PASS (1426, 1003) reload target list remains reachable
+PASS (1426, 1003) reload End Turn cannot share confirm
+PASS (1426, 1003) reload confirm/cancel in viewport
+PASS (1426, 1003) reload target changes free
+PASS (1426, 1003) reload details remain within viewport
+FAIL (1426, 1003) reload details clear status/confirm/targets
+FAIL (1426, 1003) reload details have explicit close
+FAIL (1426, 1003) reload closing details preserves preview resources
+PASS (1426, 1003) reload cancel free
+FAIL (1426, 1003) medpac selection previews without cost
+PASS (1426, 1003) medpac cost preview states ends-unit-turn rule
+FAIL (1426, 1003) medpac compact preview shows accurate unit-turn consequence
+FAIL (1426, 1003) medpac targeting retains HP/armor
+PASS (1426, 1003) medpac status and confirmation do not overlap
+FAIL (1426, 1003) medpac target list remains reachable
+PASS (1426, 1003) medpac End Turn cannot share confirm
+PASS (1426, 1003) medpac confirm/cancel in viewport
+PASS (1426, 1003) medpac target changes free
+PASS (1426, 1003) medpac details remain within viewport
+FAIL (1426, 1003) medpac details clear status/confirm/targets
+FAIL (1426, 1003) medpac details have explicit close
+PASS (1426, 1003) medpac closing details preserves preview resources
+PASS (1426, 1003) medpac cancel free
+PASS (1426, 1003) grenade selection previews without cost
+PASS (1426, 1003) grenade cost preview states ends-unit-turn rule
+FAIL (1426, 1003) grenade compact preview shows accurate unit-turn consequence
+FAIL (1426, 1003) grenade targeting retains HP/armor
+PASS (1426, 1003) grenade status and confirmation do not overlap
+PASS (1426, 1003) grenade target list remains reachable
+PASS (1426, 1003) grenade End Turn cannot share confirm
+PASS (1426, 1003) grenade confirm/cancel in viewport
+PASS (1426, 1003) grenade target changes free
+PASS (1426, 1003) grenade details remain within viewport
+FAIL (1426, 1003) grenade details clear status/confirm/targets
+FAIL (1426, 1003) grenade details have explicit close
+FAIL (1426, 1003) grenade closing details preserves preview resources
+PASS (1426, 1003) grenade cancel free
+FAIL (1426, 1003) suppress selection previews without cost
+PASS (1426, 1003) suppress cost preview states ends-unit-turn rule
+FAIL (1426, 1003) suppress compact preview shows accurate unit-turn consequence
+FAIL (1426, 1003) suppress targeting retains HP/armor
+PASS (1426, 1003) suppress status and confirmation do not overlap
+FAIL (1426, 1003) suppress target list remains reachable
+PASS (1426, 1003) suppress End Turn cannot share confirm
+PASS (1426, 1003) suppress confirm/cancel in viewport
+PASS (1426, 1003) suppress target changes free
+PASS (1426, 1003) suppress cancel free
+PASS (1426, 1003) ordinary Strike available without Shoot/Momentum
+FAIL (1426, 1003) Strike preview warns it ends the unit turn
+PASS (1426, 1003) detailed Strike cost agrees with compact preview
+PASS (1426, 1003) Strike confirms exactly once
+PASS (1426, 1003) stable reload position
+PASS (1426, 1003) decision probe explicitly observes readiness
+PASS (1426, 1003) decision choice reachable
+PASS (1426, 1003) decision choice reachable
+PASS (1426, 1003) Turn Decision defers during Shoot/Aim
+PASS (1426, 1003) deferred decision leaves targeting/status visible
+PASS (1426, 1003) cancel restores ready decision
+PASS (1426, 1003) decision resolves once through choice tap
+PASS (844, 390) exactly one phone subtree after rotation
+PASS (844, 390) Kira excludes previous kit metadata: []
+PASS (844, 390) Kira equipped strike reachable in column or More
+PASS (844, 390) strike target >=44 CSS px
+PASS (844, 390) strike entire action reachable after scrolling
+PASS (844, 390) Kira equipped guard reachable in column or More
+PASS (844, 390) guard target >=44 CSS px
+PASS (844, 390) guard entire action reachable after scrolling
+PASS (844, 390) Kira equipped push reachable in column or More
+PASS (844, 390) push target >=44 CSS px
+PASS (844, 390) push entire action reachable after scrolling
+PASS (844, 390) Kira equipped meditate reachable in column or More
+PASS (844, 390) meditate target >=44 CSS px
+PASS (844, 390) meditate entire action reachable after scrolling
+PASS (844, 390) Kira equipped saberThrow reachable in column or More
+PASS (844, 390) saberThrow target >=44 CSS px
+PASS (844, 390) saberThrow entire action reachable after scrolling
+PASS (844, 390) Kira equipped leap reachable in column or More
+PASS (844, 390) leap target >=44 CSS px
+PASS (844, 390) leap entire action reachable after scrolling
+PASS (844, 390) Kira equipped sweep reachable in column or More
+PASS (844, 390) sweep target >=44 CSS px
+PASS (844, 390) sweep entire action reachable after scrolling
+PASS (844, 390) Kira equipped choke reachable in column or More
+PASS (844, 390) choke target >=44 CSS px
+PASS (844, 390) choke entire action reachable after scrolling
+PASS (844, 390) Kira equipped subdue reachable in column or More
+PASS (844, 390) subdue target >=44 CSS px
+PASS (844, 390) subdue entire action reachable after scrolling
+PASS (844, 390) Kira equipped collapse reachable in column or More
+PASS (844, 390) collapse target >=44 CSS px
+PASS (844, 390) collapse entire action reachable after scrolling
+PASS (844, 390) Kira equipped w40_protect reachable in column or More
+PASS (844, 390) w40_protect target >=44 CSS px
+PASS (844, 390) w40_protect entire action reachable after scrolling
+FAIL (844, 390) selected Kira status shows name/HP/armor
+FAIL (844, 390) status updates damage
+FAIL (844, 390) status updates heal
+PASS (844, 390) Rhal excludes previous kit metadata: []
+PASS (844, 390) Rhal equipped shoot reachable in column or More
+PASS (844, 390) shoot target >=44 CSS px
+PASS (844, 390) shoot entire action reachable after scrolling
+PASS (844, 390) Rhal equipped overwatch reachable in column or More
+PASS (844, 390) overwatch target >=44 CSS px
+PASS (844, 390) overwatch entire action reachable after scrolling
+PASS (844, 390) Rhal equipped hunker reachable in column or More
+PASS (844, 390) hunker target >=44 CSS px
+PASS (844, 390) hunker entire action reachable after scrolling
+PASS (844, 390) Rhal equipped suppress reachable in column or More
+PASS (844, 390) suppress target >=44 CSS px
+PASS (844, 390) suppress entire action reachable after scrolling
+PASS (844, 390) Rhal equipped rapidFire reachable in column or More
+PASS (844, 390) rapidFire target >=44 CSS px
+PASS (844, 390) rapidFire entire action reachable after scrolling
+PASS (844, 390) Rhal equipped rally reachable in column or More
+PASS (844, 390) rally target >=44 CSS px
+PASS (844, 390) rally entire action reachable after scrolling
+PASS (844, 390) Rhal equipped w40_suppress reachable in column or More
+PASS (844, 390) w40_suppress target >=44 CSS px
+PASS (844, 390) w40_suppress entire action reachable after scrolling
+PASS (844, 390) Rhal equipped reload reachable in column or More
+PASS (844, 390) reload target >=44 CSS px
+PASS (844, 390) reload entire action reachable after scrolling
+PASS (844, 390) Rhal equipped medpac reachable in column or More
+PASS (844, 390) medpac target >=44 CSS px
+PASS (844, 390) medpac entire action reachable after scrolling
+PASS (844, 390) Rhal equipped grenade reachable in column or More
+PASS (844, 390) grenade target >=44 CSS px
+PASS (844, 390) grenade entire action reachable after scrolling
+FAIL (844, 390) selected Rhal status shows name/HP/armor
+FAIL (844, 390) status updates damage
+FAIL (844, 390) status updates heal
+PASS (844, 390) Medic excludes previous kit metadata: []
+PASS (844, 390) Medic equipped shoot reachable in column or More
+PASS (844, 390) shoot target >=44 CSS px
+PASS (844, 390) shoot entire action reachable after scrolling
+PASS (844, 390) Medic equipped overwatch reachable in column or More
+PASS (844, 390) overwatch target >=44 CSS px
+PASS (844, 390) overwatch entire action reachable after scrolling
+PASS (844, 390) Medic equipped heal reachable in column or More
+PASS (844, 390) heal target >=44 CSS px
+PASS (844, 390) heal entire action reachable after scrolling
+PASS (844, 390) Medic equipped smoke reachable in column or More
+PASS (844, 390) smoke target >=44 CSS px
+PASS (844, 390) smoke entire action reachable after scrolling
+PASS (844, 390) Medic equipped hack reachable in column or More
+PASS (844, 390) hack target >=44 CSS px
+PASS (844, 390) hack entire action reachable after scrolling
+PASS (844, 390) Medic equipped reviveStim reachable in column or More
+PASS (844, 390) reviveStim target >=44 CSS px
+PASS (844, 390) reviveStim entire action reachable after scrolling
+PASS (844, 390) Medic equipped protocol reachable in column or More
+PASS (844, 390) protocol target >=44 CSS px
+PASS (844, 390) protocol entire action reachable after scrolling
+PASS (844, 390) Medic equipped shieldDrone reachable in column or More
+PASS (844, 390) shieldDrone target >=44 CSS px
+PASS (844, 390) shieldDrone entire action reachable after scrolling
+PASS (844, 390) Medic equipped hackDroid reachable in column or More
+PASS (844, 390) hackDroid target >=44 CSS px
+PASS (844, 390) hackDroid entire action reachable after scrolling
+PASS (844, 390) Medic equipped scan reachable in column or More
+PASS (844, 390) scan target >=44 CSS px
+PASS (844, 390) scan entire action reachable after scrolling
+PASS (844, 390) Medic equipped w40_bacta_spray reachable in column or More
+PASS (844, 390) w40_bacta_spray target >=44 CSS px
+PASS (844, 390) w40_bacta_spray entire action reachable after scrolling
+PASS (844, 390) Medic equipped reload reachable in column or More
+PASS (844, 390) reload target >=44 CSS px
+PASS (844, 390) reload entire action reachable after scrolling
+PASS (844, 390) Medic equipped medpac reachable in column or More
+PASS (844, 390) medpac target >=44 CSS px
+PASS (844, 390) medpac entire action reachable after scrolling
+PASS (844, 390) Medic equipped grenade reachable in column or More
+PASS (844, 390) grenade target >=44 CSS px
+PASS (844, 390) grenade entire action reachable after scrolling
+FAIL (844, 390) selected Medic status shows name/HP/armor
+FAIL (844, 390) status updates damage
+FAIL (844, 390) status updates heal
+PASS (844, 390) Kira excludes previous kit metadata: []
+PASS (844, 390) Kira equipped strike reachable in column or More
+PASS (844, 390) strike target >=44 CSS px
+PASS (844, 390) strike entire action reachable after scrolling
+PASS (844, 390) Kira equipped guard reachable in column or More
+PASS (844, 390) guard target >=44 CSS px
+PASS (844, 390) guard entire action reachable after scrolling
+PASS (844, 390) Kira equipped push reachable in column or More
+PASS (844, 390) push target >=44 CSS px
+PASS (844, 390) push entire action reachable after scrolling
+PASS (844, 390) Kira equipped meditate reachable in column or More
+PASS (844, 390) meditate target >=44 CSS px
+PASS (844, 390) meditate entire action reachable after scrolling
+PASS (844, 390) Kira equipped saberThrow reachable in column or More
+PASS (844, 390) saberThrow target >=44 CSS px
+PASS (844, 390) saberThrow entire action reachable after scrolling
+PASS (844, 390) Kira equipped leap reachable in column or More
+PASS (844, 390) leap target >=44 CSS px
+PASS (844, 390) leap entire action reachable after scrolling
+PASS (844, 390) Kira equipped sweep reachable in column or More
+PASS (844, 390) sweep target >=44 CSS px
+PASS (844, 390) sweep entire action reachable after scrolling
+PASS (844, 390) Kira equipped choke reachable in column or More
+PASS (844, 390) choke target >=44 CSS px
+PASS (844, 390) choke entire action reachable after scrolling
+PASS (844, 390) Kira equipped subdue reachable in column or More
+PASS (844, 390) subdue target >=44 CSS px
+PASS (844, 390) subdue entire action reachable after scrolling
+PASS (844, 390) Kira equipped collapse reachable in column or More
+PASS (844, 390) collapse target >=44 CSS px
+PASS (844, 390) collapse entire action reachable after scrolling
+PASS (844, 390) Kira equipped w40_protect reachable in column or More
+PASS (844, 390) w40_protect target >=44 CSS px
+PASS (844, 390) w40_protect entire action reachable after scrolling
+FAIL (844, 390) selected Kira status shows name/HP/armor
+FAIL (844, 390) status updates damage
+FAIL (844, 390) status updates heal
+PASS (844, 390) persistent commands have no duplicate overlapping rectangles
+PASS (844, 390) persistent status within viewport
+PASS (844, 390) all visible button hit rectangles are distinct: []
+PASS (844, 390) empty Shoot visible with Reload first
+PASS (844, 390) reload selection previews without cost
+PASS (844, 390) reload cost preview states ends-unit-turn rule
+FAIL (844, 390) reload compact preview shows accurate unit-turn consequence
+FAIL (844, 390) reload targeting retains HP/armor
+PASS (844, 390) reload status and confirmation do not overlap
+PASS (844, 390) reload target list remains reachable
+PASS (844, 390) reload End Turn cannot share confirm
+PASS (844, 390) reload confirm/cancel in viewport
+PASS (844, 390) reload target changes free
+PASS (844, 390) reload details remain within viewport
+FAIL (844, 390) reload details clear status/confirm/targets
+FAIL (844, 390) reload details have explicit close
+FAIL (844, 390) reload closing details preserves preview resources
+PASS (844, 390) reload cancel free
+FAIL (844, 390) medpac selection previews without cost
+PASS (844, 390) medpac cost preview states ends-unit-turn rule
+FAIL (844, 390) medpac compact preview shows accurate unit-turn consequence
+FAIL (844, 390) medpac targeting retains HP/armor
+PASS (844, 390) medpac status and confirmation do not overlap
+FAIL (844, 390) medpac target list remains reachable
+PASS (844, 390) medpac End Turn cannot share confirm
+PASS (844, 390) medpac confirm/cancel in viewport
+PASS (844, 390) medpac target changes free
+PASS (844, 390) medpac details remain within viewport
+FAIL (844, 390) medpac details clear status/confirm/targets
+FAIL (844, 390) medpac details have explicit close
+PASS (844, 390) medpac closing details preserves preview resources
+PASS (844, 390) medpac cancel free
+PASS (844, 390) grenade selection previews without cost
+PASS (844, 390) grenade cost preview states ends-unit-turn rule
+FAIL (844, 390) grenade compact preview shows accurate unit-turn consequence
+FAIL (844, 390) grenade targeting retains HP/armor
+PASS (844, 390) grenade status and confirmation do not overlap
+PASS (844, 390) grenade target list remains reachable
+PASS (844, 390) grenade End Turn cannot share confirm
+PASS (844, 390) grenade confirm/cancel in viewport
+PASS (844, 390) grenade target changes free
+PASS (844, 390) grenade details remain within viewport
+FAIL (844, 390) grenade details clear status/confirm/targets
+FAIL (844, 390) grenade details have explicit close
+FAIL (844, 390) grenade closing details preserves preview resources
+PASS (844, 390) grenade cancel free
+FAIL (844, 390) suppress selection previews without cost
+PASS (844, 390) suppress cost preview states ends-unit-turn rule
+FAIL (844, 390) suppress compact preview shows accurate unit-turn consequence
+FAIL (844, 390) suppress targeting retains HP/armor
+PASS (844, 390) suppress status and confirmation do not overlap
+FAIL (844, 390) suppress target list remains reachable
+PASS (844, 390) suppress End Turn cannot share confirm
+PASS (844, 390) suppress confirm/cancel in viewport
+PASS (844, 390) suppress target changes free
+PASS (844, 390) suppress cancel free
+PASS (844, 390) ordinary Strike available without Shoot/Momentum
+FAIL (844, 390) Strike preview warns it ends the unit turn
+PASS (844, 390) detailed Strike cost agrees with compact preview
+PASS (844, 390) Strike confirms exactly once
+PASS (844, 390) stable reload position
+PASS (844, 390) decision probe explicitly observes readiness
+PASS (844, 390) decision choice reachable
+PASS (844, 390) decision choice reachable
+PASS (844, 390) Turn Decision defers during Shoot/Aim
+PASS (844, 390) deferred decision leaves targeting/status visible
+PASS (844, 390) cancel restores ready decision
+PASS (844, 390) decision resolves once through choice tap
+PASS (956, 440) exactly one phone subtree after rotation
+PASS (956, 440) Kira excludes previous kit metadata: []
+PASS (956, 440) Kira equipped strike reachable in column or More
+PASS (956, 440) strike target >=44 CSS px
+PASS (956, 440) strike entire action reachable after scrolling
+PASS (956, 440) Kira equipped guard reachable in column or More
+PASS (956, 440) guard target >=44 CSS px
+PASS (956, 440) guard entire action reachable after scrolling
+PASS (956, 440) Kira equipped push reachable in column or More
+PASS (956, 440) push target >=44 CSS px
+PASS (956, 440) push entire action reachable after scrolling
+PASS (956, 440) Kira equipped meditate reachable in column or More
+PASS (956, 440) meditate target >=44 CSS px
+PASS (956, 440) meditate entire action reachable after scrolling
+PASS (956, 440) Kira equipped saberThrow reachable in column or More
+PASS (956, 440) saberThrow target >=44 CSS px
+PASS (956, 440) saberThrow entire action reachable after scrolling
+PASS (956, 440) Kira equipped leap reachable in column or More
+PASS (956, 440) leap target >=44 CSS px
+PASS (956, 440) leap entire action reachable after scrolling
+PASS (956, 440) Kira equipped sweep reachable in column or More
+PASS (956, 440) sweep target >=44 CSS px
+PASS (956, 440) sweep entire action reachable after scrolling
+PASS (956, 440) Kira equipped choke reachable in column or More
+PASS (956, 440) choke target >=44 CSS px
+PASS (956, 440) choke entire action reachable after scrolling
+PASS (956, 440) Kira equipped subdue reachable in column or More
+PASS (956, 440) subdue target >=44 CSS px
+PASS (956, 440) subdue entire action reachable after scrolling
+PASS (956, 440) Kira equipped collapse reachable in column or More
+PASS (956, 440) collapse target >=44 CSS px
+PASS (956, 440) collapse entire action reachable after scrolling
+PASS (956, 440) Kira equipped w40_protect reachable in column or More
+PASS (956, 440) w40_protect target >=44 CSS px
+PASS (956, 440) w40_protect entire action reachable after scrolling
+FAIL (956, 440) selected Kira status shows name/HP/armor
+FAIL (956, 440) status updates damage
+FAIL (956, 440) status updates heal
+PASS (956, 440) Rhal excludes previous kit metadata: []
+PASS (956, 440) Rhal equipped shoot reachable in column or More
+PASS (956, 440) shoot target >=44 CSS px
+PASS (956, 440) shoot entire action reachable after scrolling
+PASS (956, 440) Rhal equipped overwatch reachable in column or More
+PASS (956, 440) overwatch target >=44 CSS px
+PASS (956, 440) overwatch entire action reachable after scrolling
+PASS (956, 440) Rhal equipped hunker reachable in column or More
+PASS (956, 440) hunker target >=44 CSS px
+PASS (956, 440) hunker entire action reachable after scrolling
+PASS (956, 440) Rhal equipped suppress reachable in column or More
+PASS (956, 440) suppress target >=44 CSS px
+PASS (956, 440) suppress entire action reachable after scrolling
+PASS (956, 440) Rhal equipped rapidFire reachable in column or More
+PASS (956, 440) rapidFire target >=44 CSS px
+PASS (956, 440) rapidFire entire action reachable after scrolling
+PASS (956, 440) Rhal equipped rally reachable in column or More
+PASS (956, 440) rally target >=44 CSS px
+PASS (956, 440) rally entire action reachable after scrolling
+PASS (956, 440) Rhal equipped w40_suppress reachable in column or More
+PASS (956, 440) w40_suppress target >=44 CSS px
+PASS (956, 440) w40_suppress entire action reachable after scrolling
+PASS (956, 440) Rhal equipped reload reachable in column or More
+PASS (956, 440) reload target >=44 CSS px
+PASS (956, 440) reload entire action reachable after scrolling
+PASS (956, 440) Rhal equipped medpac reachable in column or More
+PASS (956, 440) medpac target >=44 CSS px
+PASS (956, 440) medpac entire action reachable after scrolling
+PASS (956, 440) Rhal equipped grenade reachable in column or More
+PASS (956, 440) grenade target >=44 CSS px
+PASS (956, 440) grenade entire action reachable after scrolling
+FAIL (956, 440) selected Rhal status shows name/HP/armor
+FAIL (956, 440) status updates damage
+FAIL (956, 440) status updates heal
+PASS (956, 440) Medic excludes previous kit metadata: []
+PASS (956, 440) Medic equipped shoot reachable in column or More
+PASS (956, 440) shoot target >=44 CSS px
+PASS (956, 440) shoot entire action reachable after scrolling
+PASS (956, 440) Medic equipped overwatch reachable in column or More
+PASS (956, 440) overwatch target >=44 CSS px
+PASS (956, 440) overwatch entire action reachable after scrolling
+PASS (956, 440) Medic equipped heal reachable in column or More
+PASS (956, 440) heal target >=44 CSS px
+PASS (956, 440) heal entire action reachable after scrolling
+PASS (956, 440) Medic equipped smoke reachable in column or More
+PASS (956, 440) smoke target >=44 CSS px
+PASS (956, 440) smoke entire action reachable after scrolling
+PASS (956, 440) Medic equipped hack reachable in column or More
+PASS (956, 440) hack target >=44 CSS px
+PASS (956, 440) hack entire action reachable after scrolling
+PASS (956, 440) Medic equipped reviveStim reachable in column or More
+PASS (956, 440) reviveStim target >=44 CSS px
+PASS (956, 440) reviveStim entire action reachable after scrolling
+PASS (956, 440) Medic equipped protocol reachable in column or More
+PASS (956, 440) protocol target >=44 CSS px
+PASS (956, 440) protocol entire action reachable after scrolling
+PASS (956, 440) Medic equipped shieldDrone reachable in column or More
+PASS (956, 440) shieldDrone target >=44 CSS px
+PASS (956, 440) shieldDrone entire action reachable after scrolling
+PASS (956, 440) Medic equipped hackDroid reachable in column or More
+PASS (956, 440) hackDroid target >=44 CSS px
+PASS (956, 440) hackDroid entire action reachable after scrolling
+PASS (956, 440) Medic equipped scan reachable in column or More
+PASS (956, 440) scan target >=44 CSS px
+PASS (956, 440) scan entire action reachable after scrolling
+PASS (956, 440) Medic equipped w40_bacta_spray reachable in column or More
+PASS (956, 440) w40_bacta_spray target >=44 CSS px
+PASS (956, 440) w40_bacta_spray entire action reachable after scrolling
+PASS (956, 440) Medic equipped reload reachable in column or More
+PASS (956, 440) reload target >=44 CSS px
+PASS (956, 440) reload entire action reachable after scrolling
+PASS (956, 440) Medic equipped medpac reachable in column or More
+PASS (956, 440) medpac target >=44 CSS px
+PASS (956, 440) medpac entire action reachable after scrolling
+PASS (956, 440) Medic equipped grenade reachable in column or More
+PASS (956, 440) grenade target >=44 CSS px
+PASS (956, 440) grenade entire action reachable after scrolling
+FAIL (956, 440) selected Medic status shows name/HP/armor
+FAIL (956, 440) status updates damage
+FAIL (956, 440) status updates heal
+PASS (956, 440) Kira excludes previous kit metadata: []
+PASS (956, 440) Kira equipped strike reachable in column or More
+PASS (956, 440) strike target >=44 CSS px
+PASS (956, 440) strike entire action reachable after scrolling
+PASS (956, 440) Kira equipped guard reachable in column or More
+PASS (956, 440) guard target >=44 CSS px
+PASS (956, 440) guard entire action reachable after scrolling
+PASS (956, 440) Kira equipped push reachable in column or More
+PASS (956, 440) push target >=44 CSS px
+PASS (956, 440) push entire action reachable after scrolling
+PASS (956, 440) Kira equipped meditate reachable in column or More
+PASS (956, 440) meditate target >=44 CSS px
+PASS (956, 440) meditate entire action reachable after scrolling
+PASS (956, 440) Kira equipped saberThrow reachable in column or More
+PASS (956, 440) saberThrow target >=44 CSS px
+PASS (956, 440) saberThrow entire action reachable after scrolling
+PASS (956, 440) Kira equipped leap reachable in column or More
+PASS (956, 440) leap target >=44 CSS px
+PASS (956, 440) leap entire action reachable after scrolling
+PASS (956, 440) Kira equipped sweep reachable in column or More
+PASS (956, 440) sweep target >=44 CSS px
+PASS (956, 440) sweep entire action reachable after scrolling
+PASS (956, 440) Kira equipped choke reachable in column or More
+PASS (956, 440) choke target >=44 CSS px
+PASS (956, 440) choke entire action reachable after scrolling
+PASS (956, 440) Kira equipped subdue reachable in column or More
+PASS (956, 440) subdue target >=44 CSS px
+PASS (956, 440) subdue entire action reachable after scrolling
+PASS (956, 440) Kira equipped collapse reachable in column or More
+PASS (956, 440) collapse target >=44 CSS px
+PASS (956, 440) collapse entire action reachable after scrolling
+PASS (956, 440) Kira equipped w40_protect reachable in column or More
+PASS (956, 440) w40_protect target >=44 CSS px
+PASS (956, 440) w40_protect entire action reachable after scrolling
+FAIL (956, 440) selected Kira status shows name/HP/armor
+FAIL (956, 440) status updates damage
+FAIL (956, 440) status updates heal
+PASS (956, 440) persistent commands have no duplicate overlapping rectangles
+PASS (956, 440) persistent status within viewport
+PASS (956, 440) all visible button hit rectangles are distinct: []
+PASS (956, 440) empty Shoot visible with Reload first
+PASS (956, 440) reload selection previews without cost
+PASS (956, 440) reload cost preview states ends-unit-turn rule
+FAIL (956, 440) reload compact preview shows accurate unit-turn consequence
+FAIL (956, 440) reload targeting retains HP/armor
+PASS (956, 440) reload status and confirmation do not overlap
+PASS (956, 440) reload target list remains reachable
+PASS (956, 440) reload End Turn cannot share confirm
+PASS (956, 440) reload confirm/cancel in viewport
+PASS (956, 440) reload target changes free
+PASS (956, 440) reload details remain within viewport
+FAIL (956, 440) reload details clear status/confirm/targets
+FAIL (956, 440) reload details have explicit close
+FAIL (956, 440) reload closing details preserves preview resources
+PASS (956, 440) reload cancel free
+FAIL (956, 440) medpac selection previews without cost
+PASS (956, 440) medpac cost preview states ends-unit-turn rule
+FAIL (956, 440) medpac compact preview shows accurate unit-turn consequence
+FAIL (956, 440) medpac targeting retains HP/armor
+PASS (956, 440) medpac status and confirmation do not overlap
+FAIL (956, 440) medpac target list remains reachable
+PASS (956, 440) medpac End Turn cannot share confirm
+PASS (956, 440) medpac confirm/cancel in viewport
+PASS (956, 440) medpac target changes free
+PASS (956, 440) medpac details remain within viewport
+FAIL (956, 440) medpac details clear status/confirm/targets
+FAIL (956, 440) medpac details have explicit close
+PASS (956, 440) medpac closing details preserves preview resources
+PASS (956, 440) medpac cancel free
+PASS (956, 440) grenade selection previews without cost
+PASS (956, 440) grenade cost preview states ends-unit-turn rule
+FAIL (956, 440) grenade compact preview shows accurate unit-turn consequence
+FAIL (956, 440) grenade targeting retains HP/armor
+PASS (956, 440) grenade status and confirmation do not overlap
+PASS (956, 440) grenade target list remains reachable
+PASS (956, 440) grenade End Turn cannot share confirm
+PASS (956, 440) grenade confirm/cancel in viewport
+PASS (956, 440) grenade target changes free
+PASS (956, 440) grenade details remain within viewport
+FAIL (956, 440) grenade details clear status/confirm/targets
+FAIL (956, 440) grenade details have explicit close
+FAIL (956, 440) grenade closing details preserves preview resources
+PASS (956, 440) grenade cancel free
+FAIL (956, 440) suppress selection previews without cost
+PASS (956, 440) suppress cost preview states ends-unit-turn rule
+FAIL (956, 440) suppress compact preview shows accurate unit-turn consequence
+FAIL (956, 440) suppress targeting retains HP/armor
+PASS (956, 440) suppress status and confirmation do not overlap
+FAIL (956, 440) suppress target list remains reachable
+PASS (956, 440) suppress End Turn cannot share confirm
+PASS (956, 440) suppress confirm/cancel in viewport
+PASS (956, 440) suppress target changes free
+PASS (956, 440) suppress cancel free
+PASS (956, 440) ordinary Strike available without Shoot/Momentum
+FAIL (956, 440) Strike preview warns it ends the unit turn
+PASS (956, 440) detailed Strike cost agrees with compact preview
+PASS (956, 440) Strike confirms exactly once
+PASS (956, 440) stable reload position
+PASS (390, 844) exactly one phone subtree after rotation
+PASS (390, 844) Kira excludes previous kit metadata: []
+PASS (390, 844) Kira equipped strike reachable in column or More
+PASS (390, 844) strike target >=44 CSS px
+PASS (390, 844) strike entire action reachable after scrolling
+PASS (390, 844) Kira equipped guard reachable in column or More
+PASS (390, 844) guard target >=44 CSS px
+PASS (390, 844) guard entire action reachable after scrolling
+PASS (390, 844) Kira equipped push reachable in column or More
+PASS (390, 844) push target >=44 CSS px
+PASS (390, 844) push entire action reachable after scrolling
+PASS (390, 844) Kira equipped meditate reachable in column or More
+PASS (390, 844) meditate target >=44 CSS px
+PASS (390, 844) meditate entire action reachable after scrolling
+PASS (390, 844) Kira equipped saberThrow reachable in column or More
+PASS (390, 844) saberThrow target >=44 CSS px
+PASS (390, 844) saberThrow entire action reachable after scrolling
+PASS (390, 844) Kira equipped leap reachable in column or More
+PASS (390, 844) leap target >=44 CSS px
+PASS (390, 844) leap entire action reachable after scrolling
+PASS (390, 844) Kira equipped sweep reachable in column or More
+PASS (390, 844) sweep target >=44 CSS px
+PASS (390, 844) sweep entire action reachable after scrolling
+PASS (390, 844) Kira equipped choke reachable in column or More
+PASS (390, 844) choke target >=44 CSS px
+PASS (390, 844) choke entire action reachable after scrolling
+PASS (390, 844) Kira equipped subdue reachable in column or More
+PASS (390, 844) subdue target >=44 CSS px
+PASS (390, 844) subdue entire action reachable after scrolling
+PASS (390, 844) Kira equipped collapse reachable in column or More
+PASS (390, 844) collapse target >=44 CSS px
+PASS (390, 844) collapse entire action reachable after scrolling
+PASS (390, 844) Kira equipped w40_protect reachable in column or More
+PASS (390, 844) w40_protect target >=44 CSS px
+PASS (390, 844) w40_protect entire action reachable after scrolling
+FAIL (390, 844) selected Kira status shows name/HP/armor
+FAIL (390, 844) status updates damage
+FAIL (390, 844) status updates heal
+PASS (390, 844) Rhal excludes previous kit metadata: []
+PASS (390, 844) Rhal equipped shoot reachable in column or More
+PASS (390, 844) shoot target >=44 CSS px
+PASS (390, 844) shoot entire action reachable after scrolling
+PASS (390, 844) Rhal equipped overwatch reachable in column or More
+PASS (390, 844) overwatch target >=44 CSS px
+PASS (390, 844) overwatch entire action reachable after scrolling
+PASS (390, 844) Rhal equipped hunker reachable in column or More
+PASS (390, 844) hunker target >=44 CSS px
+PASS (390, 844) hunker entire action reachable after scrolling
+PASS (390, 844) Rhal equipped suppress reachable in column or More
+PASS (390, 844) suppress target >=44 CSS px
+PASS (390, 844) suppress entire action reachable after scrolling
+PASS (390, 844) Rhal equipped rapidFire reachable in column or More
+PASS (390, 844) rapidFire target >=44 CSS px
+PASS (390, 844) rapidFire entire action reachable after scrolling
+PASS (390, 844) Rhal equipped rally reachable in column or More
+PASS (390, 844) rally target >=44 CSS px
+PASS (390, 844) rally entire action reachable after scrolling
+PASS (390, 844) Rhal equipped w40_suppress reachable in column or More
+PASS (390, 844) w40_suppress target >=44 CSS px
+PASS (390, 844) w40_suppress entire action reachable after scrolling
+PASS (390, 844) Rhal equipped reload reachable in column or More
+PASS (390, 844) reload target >=44 CSS px
+PASS (390, 844) reload entire action reachable after scrolling
+PASS (390, 844) Rhal equipped medpac reachable in column or More
+PASS (390, 844) medpac target >=44 CSS px
+PASS (390, 844) medpac entire action reachable after scrolling
+PASS (390, 844) Rhal equipped grenade reachable in column or More
+PASS (390, 844) grenade target >=44 CSS px
+PASS (390, 844) grenade entire action reachable after scrolling
+FAIL (390, 844) selected Rhal status shows name/HP/armor
+FAIL (390, 844) status updates damage
+FAIL (390, 844) status updates heal
+PASS (390, 844) Medic excludes previous kit metadata: []
+PASS (390, 844) Medic equipped shoot reachable in column or More
+PASS (390, 844) shoot target >=44 CSS px
+PASS (390, 844) shoot entire action reachable after scrolling
+PASS (390, 844) Medic equipped overwatch reachable in column or More
+PASS (390, 844) overwatch target >=44 CSS px
+PASS (390, 844) overwatch entire action reachable after scrolling
+PASS (390, 844) Medic equipped heal reachable in column or More
+PASS (390, 844) heal target >=44 CSS px
+PASS (390, 844) heal entire action reachable after scrolling
+PASS (390, 844) Medic equipped smoke reachable in column or More
+PASS (390, 844) smoke target >=44 CSS px
+PASS (390, 844) smoke entire action reachable after scrolling
+PASS (390, 844) Medic equipped hack reachable in column or More
+PASS (390, 844) hack target >=44 CSS px
+PASS (390, 844) hack entire action reachable after scrolling
+PASS (390, 844) Medic equipped reviveStim reachable in column or More
+PASS (390, 844) reviveStim target >=44 CSS px
+PASS (390, 844) reviveStim entire action reachable after scrolling
+PASS (390, 844) Medic equipped protocol reachable in column or More
+PASS (390, 844) protocol target >=44 CSS px
+PASS (390, 844) protocol entire action reachable after scrolling
+PASS (390, 844) Medic equipped shieldDrone reachable in column or More
+PASS (390, 844) shieldDrone target >=44 CSS px
+PASS (390, 844) shieldDrone entire action reachable after scrolling
+PASS (390, 844) Medic equipped hackDroid reachable in column or More
+PASS (390, 844) hackDroid target >=44 CSS px
+PASS (390, 844) hackDroid entire action reachable after scrolling
+PASS (390, 844) Medic equipped scan reachable in column or More
+PASS (390, 844) scan target >=44 CSS px
+PASS (390, 844) scan entire action reachable after scrolling
+PASS (390, 844) Medic equipped w40_bacta_spray reachable in column or More
+PASS (390, 844) w40_bacta_spray target >=44 CSS px
+PASS (390, 844) w40_bacta_spray entire action reachable after scrolling
+PASS (390, 844) Medic equipped reload reachable in column or More
+PASS (390, 844) reload target >=44 CSS px
+PASS (390, 844) reload entire action reachable after scrolling
+PASS (390, 844) Medic equipped medpac reachable in column or More
+PASS (390, 844) medpac target >=44 CSS px
+PASS (390, 844) medpac entire action reachable after scrolling
+PASS (390, 844) Medic equipped grenade reachable in column or More
+PASS (390, 844) grenade target >=44 CSS px
+PASS (390, 844) grenade entire action reachable after scrolling
+FAIL (390, 844) selected Medic status shows name/HP/armor
+FAIL (390, 844) status updates damage
+FAIL (390, 844) status updates heal
+PASS (390, 844) Kira excludes previous kit metadata: []
+PASS (390, 844) Kira equipped strike reachable in column or More
+PASS (390, 844) strike target >=44 CSS px
+PASS (390, 844) strike entire action reachable after scrolling
+PASS (390, 844) Kira equipped guard reachable in column or More
+PASS (390, 844) guard target >=44 CSS px
+PASS (390, 844) guard entire action reachable after scrolling
+PASS (390, 844) Kira equipped push reachable in column or More
+PASS (390, 844) push target >=44 CSS px
+PASS (390, 844) push entire action reachable after scrolling
+PASS (390, 844) Kira equipped meditate reachable in column or More
+PASS (390, 844) meditate target >=44 CSS px
+PASS (390, 844) meditate entire action reachable after scrolling
+PASS (390, 844) Kira equipped saberThrow reachable in column or More
+PASS (390, 844) saberThrow target >=44 CSS px
+PASS (390, 844) saberThrow entire action reachable after scrolling
+PASS (390, 844) Kira equipped leap reachable in column or More
+PASS (390, 844) leap target >=44 CSS px
+PASS (390, 844) leap entire action reachable after scrolling
+PASS (390, 844) Kira equipped sweep reachable in column or More
+PASS (390, 844) sweep target >=44 CSS px
+PASS (390, 844) sweep entire action reachable after scrolling
+PASS (390, 844) Kira equipped choke reachable in column or More
+PASS (390, 844) choke target >=44 CSS px
+PASS (390, 844) choke entire action reachable after scrolling
+PASS (390, 844) Kira equipped subdue reachable in column or More
+PASS (390, 844) subdue target >=44 CSS px
+PASS (390, 844) subdue entire action reachable after scrolling
+PASS (390, 844) Kira equipped collapse reachable in column or More
+PASS (390, 844) collapse target >=44 CSS px
+PASS (390, 844) collapse entire action reachable after scrolling
+PASS (390, 844) Kira equipped w40_protect reachable in column or More
+PASS (390, 844) w40_protect target >=44 CSS px
+PASS (390, 844) w40_protect entire action reachable after scrolling
+FAIL (390, 844) selected Kira status shows name/HP/armor
+FAIL (390, 844) status updates damage
+FAIL (390, 844) status updates heal
+PASS (390, 844) persistent commands have no duplicate overlapping rectangles
+PASS (390, 844) persistent status within viewport
+PASS (390, 844) all visible button hit rectangles are distinct: []
+PASS (390, 844) empty Shoot visible with Reload first
+PASS (390, 844) reload selection previews without cost
+PASS (390, 844) reload cost preview states ends-unit-turn rule
+FAIL (390, 844) reload compact preview shows accurate unit-turn consequence
+FAIL (390, 844) reload targeting retains HP/armor
+PASS (390, 844) reload status and confirmation do not overlap
+PASS (390, 844) reload target list remains reachable
+PASS (390, 844) reload End Turn cannot share confirm
+PASS (390, 844) reload confirm/cancel in viewport
+PASS (390, 844) reload target changes free
+PASS (390, 844) reload details remain within viewport
+FAIL (390, 844) reload details clear status/confirm/targets
+FAIL (390, 844) reload details have explicit close
+FAIL (390, 844) reload closing details preserves preview resources
+PASS (390, 844) reload cancel free
+FAIL (390, 844) medpac selection previews without cost
+PASS (390, 844) medpac cost preview states ends-unit-turn rule
+FAIL (390, 844) medpac compact preview shows accurate unit-turn consequence
+FAIL (390, 844) medpac targeting retains HP/armor
+PASS (390, 844) medpac status and confirmation do not overlap
+FAIL (390, 844) medpac target list remains reachable
+PASS (390, 844) medpac End Turn cannot share confirm
+PASS (390, 844) medpac confirm/cancel in viewport
+PASS (390, 844) medpac target changes free
+PASS (390, 844) medpac details remain within viewport
+FAIL (390, 844) medpac details clear status/confirm/targets
+FAIL (390, 844) medpac details have explicit close
+PASS (390, 844) medpac closing details preserves preview resources
+PASS (390, 844) medpac cancel free
+PASS (390, 844) grenade selection previews without cost
+PASS (390, 844) grenade cost preview states ends-unit-turn rule
+FAIL (390, 844) grenade compact preview shows accurate unit-turn consequence
+FAIL (390, 844) grenade targeting retains HP/armor
+PASS (390, 844) grenade status and confirmation do not overlap
+PASS (390, 844) grenade target list remains reachable
+PASS (390, 844) grenade End Turn cannot share confirm
+PASS (390, 844) grenade confirm/cancel in viewport
+PASS (390, 844) grenade target changes free
+PASS (390, 844) grenade details remain within viewport
+FAIL (390, 844) grenade details clear status/confirm/targets
+FAIL (390, 844) grenade details have explicit close
+FAIL (390, 844) grenade closing details preserves preview resources
+PASS (390, 844) grenade cancel free
+FAIL (390, 844) suppress selection previews without cost
+PASS (390, 844) suppress cost preview states ends-unit-turn rule
+FAIL (390, 844) suppress compact preview shows accurate unit-turn consequence
+FAIL (390, 844) suppress targeting retains HP/armor
+PASS (390, 844) suppress status and confirmation do not overlap
+FAIL (390, 844) suppress target list remains reachable
+PASS (390, 844) suppress End Turn cannot share confirm
+PASS (390, 844) suppress confirm/cancel in viewport
+PASS (390, 844) suppress target changes free
+PASS (390, 844) suppress cancel free
+PASS (390, 844) ordinary Strike available without Shoot/Momentum
+FAIL (390, 844) Strike preview warns it ends the unit turn
+PASS (390, 844) detailed Strike cost agrees with compact preview
+PASS (390, 844) Strike confirms exactly once
+PASS (390, 844) stable reload position
+PASS Reload has an overflow row
+PASS Reload row fully exposed before edge tap
+PASS Reload center scroll=false tap opens free preview
+PASS Reload center scroll=false commits refill/AP exactly once
+FAIL Reload center scroll=false ammo/AP/reasons refresh together
+PASS Reload has an overflow row
+PASS Reload row fully exposed before edge tap
+PASS Reload left scroll=false tap opens free preview
+PASS Reload left scroll=false commits refill/AP exactly once
+FAIL Reload left scroll=false ammo/AP/reasons refresh together
+PASS Reload has an overflow row
+PASS Reload row fully exposed before edge tap
+PASS Reload right scroll=false tap opens free preview
+PASS Reload right scroll=false commits refill/AP exactly once
+FAIL Reload right scroll=false ammo/AP/reasons refresh together
+PASS Reload has an overflow row
+PASS Reload row fully exposed before edge tap
+PASS Reload top scroll=false tap opens free preview
+PASS Reload top scroll=false commits refill/AP exactly once
+FAIL Reload top scroll=false ammo/AP/reasons refresh together
+PASS Reload has an overflow row
+PASS Reload row fully exposed before edge tap
+PASS Reload bottom scroll=false tap opens free preview
+PASS Reload bottom scroll=false commits refill/AP exactly once
+FAIL Reload bottom scroll=false ammo/AP/reasons refresh together
+PASS Reload has an overflow row
+ERROR: Must be an ancestor of the control.
+   at: ensure_control_visible (scene/gui/scroll_container.cpp:366)
+   GDScript backtrace (most recent call first):
+       [0] reload_edges (res://tests/w40_hud_test.gd:263)
+       [1] scroll_drag (res://tests/w40_hud_test.gd:85)
+       [2] frames (res://tests/w40_hud_test.gd:65)
+PASS Reload row fully exposed before edge tap
+PASS Reload center scroll=true tap opens free preview
+PASS Reload center scroll=true commits refill/AP exactly once
+FAIL Reload center scroll=true ammo/AP/reasons refresh together
+PASS Reload has an overflow row
+ERROR: Must be an ancestor of the control.
+   at: ensure_control_visible (scene/gui/scroll_container.cpp:366)
+   GDScript backtrace (most recent call first):
+       [0] reload_edges (res://tests/w40_hud_test.gd:263)
+       [1] scroll_drag (res://tests/w40_hud_test.gd:85)
+       [2] frames (res://tests/w40_hud_test.gd:65)
+PASS Reload row fully exposed before edge tap
+PASS Reload left scroll=true tap opens free preview
+PASS Reload left scroll=true commits refill/AP exactly once
+FAIL Reload left scroll=true ammo/AP/reasons refresh together
+PASS Reload has an overflow row
+ERROR: Must be an ancestor of the control.
+   at: ensure_control_visible (scene/gui/scroll_container.cpp:366)
+   GDScript backtrace (most recent call first):
+       [0] reload_edges (res://tests/w40_hud_test.gd:263)
+       [1] scroll_drag (res://tests/w40_hud_test.gd:85)
+       [2] frames (res://tests/w40_hud_test.gd:65)
+PASS Reload row fully exposed before edge tap
+PASS Reload right scroll=true tap opens free preview
+PASS Reload right scroll=true commits refill/AP exactly once
+FAIL Reload right scroll=true ammo/AP/reasons refresh together
+PASS Reload has an overflow row
+ERROR: Must be an ancestor of the control.
+   at: ensure_control_visible (scene/gui/scroll_container.cpp:366)
+   GDScript backtrace (most recent call first):
+       [0] reload_edges (res://tests/w40_hud_test.gd:263)
+       [1] scroll_drag (res://tests/w40_hud_test.gd:85)
+       [2] frames (res://tests/w40_hud_test.gd:65)
+PASS Reload row fully exposed before edge tap
+PASS Reload top scroll=true tap opens free preview
+PASS Reload top scroll=true commits refill/AP exactly once
+FAIL Reload top scroll=true ammo/AP/reasons refresh together
+PASS Reload has an overflow row
+ERROR: Must be an ancestor of the control.
+   at: ensure_control_visible (scene/gui/scroll_container.cpp:366)
+   GDScript backtrace (most recent call first):
+       [0] reload_edges (res://tests/w40_hud_test.gd:263)
+       [1] scroll_drag (res://tests/w40_hud_test.gd:85)
+       [2] frames (res://tests/w40_hud_test.gd:65)
+PASS Reload row fully exposed before edge tap
+PASS Reload bottom scroll=true tap opens free preview
+PASS Reload bottom scroll=true commits refill/AP exactly once
+FAIL Reload bottom scroll=true ammo/AP/reasons refresh together
+PASS End Turn arm has visible notice
+PASS explicit End Turn cancel is free
+PASS End Turn remains armed while warning is visible
+PASS End Turn one delayed confirm commits once
+PASS rotation cycle 0 returns to desktop
+PASS rotation cycle 0 creates exactly one phone HUD
+PASS rotation cycle 0 has one aim-lighting owner (1)
+PASS rotation cycle 0 has one refresh timer
+PASS rotation cycle 1 returns to desktop
+PASS rotation cycle 1 creates exactly one phone HUD
+PASS rotation cycle 1 has one aim-lighting owner (1)
+PASS rotation cycle 1 has one refresh timer
+PASS opening contested count uses hostiles > allies and >=2
+PASS objective explains HOLD/gate HP/stall/loss grace
+PASS opening equal numbers are uncontested
+PASS uncontested enemy ending advances HOLD and clears streak
+PASS contested enemy ending stalls HOLD
+PASS third consecutive contested ending loses opening gate
+PASS DPR2 distance12.0 projected pip is24 CSS px
+PASS DPR2 distance12.0 complete pip stays outside HUD
+PASS DPR2 distance12.0 projected pip is24 CSS px
+PASS DPR2 distance12.0 complete pip stays outside HUD
+PASS DPR2 distance12.0 projected pip is24 CSS px
+PASS DPR2 distance12.0 projected pip is24 CSS px
+PASS DPR2 distance12.0 projected pip is24 CSS px
+PASS DPR2 distance12.0 complete pip stays outside HUD
+PASS DPR2 distance12.0 projected pip is24 CSS px
+PASS DPR2 distance12.0 complete pip stays outside HUD
+PASS DPR2 distance12.0 CPU cover transform projects16 CSS px (16.00, map [P: (8.0, 70.0), S: (776.0, 150.0)])
+PASS DPR2 near/far camera changes actual projected scale
+PASS DPR2 distance28.0 projected pip is24 CSS px
+PASS DPR2 distance28.0 complete pip stays outside HUD
+PASS DPR2 distance28.0 projected pip is24 CSS px
+PASS DPR2 distance28.0 projected pip is24 CSS px
+PASS DPR2 distance28.0 projected pip is24 CSS px
+PASS DPR2 distance28.0 projected pip is24 CSS px
+PASS DPR2 distance28.0 projected pip is24 CSS px
+PASS DPR2 distance28.0 CPU cover transform projects16 CSS px (16.00, map [P: (8.0, 70.0), S: (776.0, 150.0)])
+PASS DPR3 distance12.0 projected pip is24 CSS px
+PASS DPR3 distance12.0 complete pip stays outside HUD
+PASS DPR3 distance12.0 projected pip is24 CSS px
+PASS DPR3 distance12.0 complete pip stays outside HUD
+PASS DPR3 distance12.0 projected pip is24 CSS px
+PASS DPR3 distance12.0 projected pip is24 CSS px
+PASS DPR3 distance12.0 projected pip is24 CSS px
+PASS DPR3 distance12.0 complete pip stays outside HUD
+PASS DPR3 distance12.0 projected pip is24 CSS px
+PASS DPR3 distance12.0 complete pip stays outside HUD
+PASS DPR3 distance12.0 CPU cover transform projects16 CSS px (16.00, map [P: (8.0, 70.0), S: (776.0, 150.0)])
+PASS DPR3 near/far camera changes actual projected scale
+PASS DPR3 distance28.0 projected pip is24 CSS px
+PASS DPR3 distance28.0 complete pip stays outside HUD
+PASS DPR3 distance28.0 projected pip is24 CSS px
+PASS DPR3 distance28.0 projected pip is24 CSS px
+PASS DPR3 distance28.0 projected pip is24 CSS px
+PASS DPR3 distance28.0 projected pip is24 CSS px
+PASS DPR3 distance28.0 projected pip is24 CSS px
+PASS DPR3 distance28.0 CPU cover transform projects16 CSS px (16.00, map [P: (8.0, 70.0), S: (776.0, 150.0)])
+PASS partial marker at HUD boundary is culled
+PASS backup picker first cancels targeting freely
+FAIL backup sheet fits map without covering status/confirm
+PASS backup named helper row reachable at44px after scroll (row [P: (304.0, 102.0), S: (464.0, 44.0)], scroll [P: (304.0, 102.0), S: (472.0, 44.0)])
+PASS backup badge shows readiness and identifies the scheduled caller
+PASS backup explicit helper/support bonus and duplicate guard
+PASS backup helper invalidation preserves exact reason
+PASS backup caller invalidation follows API rotation and exposes the reason
+PASS new tile preview closes helper sheet
+PASS backup picker closes on selection context change
+PASS (844, 390) radio stays visible
+PASS (844, 390) radio fits viewport after orientation change
+PASS (844, 390) radio clears AbilityTray
+PASS (844, 390) radio clears UnitPlate
+PASS (844, 390) radio clears PhoneEndTurn
+PASS (844, 390) radio clears CameraRail
+PASS (844, 390) radio text remains inside its card
+PASS (844, 390) radio text remains inside its card
+PASS (390, 844) radio stays visible
+PASS (390, 844) radio fits viewport after orientation change
+PASS (390, 844) radio clears AbilityTray
+PASS (390, 844) radio clears UnitPlate
+PASS (390, 844) radio clears PhoneEndTurn
+PASS (390, 844) radio clears CameraRail
+PASS (390, 844) radio text remains inside its card
+PASS (390, 844) radio text remains inside its card
+W40 HUD: 1032 checks, 143 failures
+WARNING: 113 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 54 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 21 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 27 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)

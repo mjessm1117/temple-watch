@@ -1,0 +1,318 @@
+{
+  "action": "shoot",
+  "actual_size": [
+    844,
+    390
+  ],
+  "buttons": [
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "FireButton",
+      "rect": [
+        634.399963378906,
+        328.399993896484,
+        105.600006103516,
+        52.8000030517578
+      ],
+      "text": "SHOOT",
+      "visible_rect": [
+        634.399963378906,
+        328.399993896484,
+        105.600036621094,
+        52.8000183105469
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "AimCancel",
+      "rect": [
+        744.799987792969,
+        328.399993896484,
+        76.8000030517578,
+        52.8000030517578
+      ],
+      "text": "CANCEL",
+      "visible_rect": [
+        744.799987792969,
+        328.399993896484,
+        76.7999877929688,
+        52.8000183105469
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "@Button@2413",
+      "rect": [
+        568.800048828125,
+        76.8000030517578,
+        44.4000015258789,
+        48.0
+      ],
+      "text": "‹",
+      "visible_rect": [
+        568.800048828125,
+        76.8000030517578,
+        44.4000244140625,
+        48.0
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "TargetChip4",
+      "rect": [
+        616.800048828125,
+        76.8000030517578,
+        84.0,
+        48.0
+      ],
+      "text": "! FLANKED\n95% HIT",
+      "visible_rect": [
+        616.800048828125,
+        76.8000030517578,
+        84.0,
+        48.0
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "@Button@2417",
+      "rect": [
+        782.400024414062,
+        76.8000030517578,
+        44.4000015258789,
+        48.0
+      ],
+      "text": "›",
+      "visible_rect": [
+        782.400024414062,
+        76.8000030517578,
+        44.4000244140625,
+        48.0
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "PhoneMenu",
+      "rect": [
+        757.200012207031,
+        0.0,
+        76.8000030517578,
+        62.4000015258789
+      ],
+      "text": "MENU",
+      "visible_rect": [
+        757.200012207031,
+        0.0,
+        76.7999877929688,
+        62.4000015258789
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "EndThreatChip",
+      "rect": [
+        9.60000038146973,
+        2.40000009536743,
+        52.8000030517578,
+        52.8000030517578
+      ],
+      "text": "",
+      "visible_rect": [
+        9.60000038146973,
+        2.40000009536743,
+        52.8000030517578,
+        52.8000030517578
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "UnitCard",
+      "rect": [
+        81.6000061035156,
+        313.200012207031,
+        129.600006103516,
+        76.8000030517578
+      ],
+      "text": "Republic Soldier\nHP 9/9  ARM 1\nAP 2/2  AMMO 4/4",
+      "visible_rect": [
+        81.6000061035156,
+        313.200012207031,
+        129.600006103516,
+        76.7999877929688
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "UnitNext",
+      "rect": [
+        220.800003051758,
+        313.200012207031,
+        52.8000030517578,
+        76.8000030517578
+      ],
+      "text": ">",
+      "visible_rect": [
+        220.800003051758,
+        313.200012207031,
+        52.8000030517578,
+        76.7999877929688
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "BackupCallerBadge40",
+      "rect": [
+        177.600006103516,
+        0.0,
+        158.400009155273,
+        57.6000022888184
+      ],
+      "text": "BACKUP\nNOT READY",
+      "visible_rect": [
+        177.600006103516,
+        0.0,
+        158.399993896484,
+        57.6000022888184
+      ]
+    }
+  ],
+  "moment": "aim",
+  "phase": "player",
+  "result": "",
+  "selected": 2,
+  "size": [
+    844,
+    390
+  ],
+  "target": 4,
+  "units": [
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 0,
+      "name": "Kira Venn",
+      "side": "player",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 6,
+      "id": 1,
+      "name": "Tor Saalen",
+      "side": "player",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 9,
+      "id": 2,
+      "name": "Republic Soldier",
+      "side": "player",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 3,
+      "name": "Republic Scout",
+      "side": "player",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 4,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 5,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 6,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 9,
+      "id": 7,
+      "name": "Sith Heavy",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 8,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 9,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 8,
+      "id": 10,
+      "name": "Imperial Agent",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 11,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 12,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    }
+  ],
+  "viewport_size": [
+    703.333312988281,
+    325.0
+  ]
+}

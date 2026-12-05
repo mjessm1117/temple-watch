@@ -1,0 +1,4 @@
+Godot required headless import, before tests
+working tree: exit 0; SCRIPT ERROR=0; Parse Error=0; ERROR:=0
+pristine ea0fa0e4: exit 0; SCRIPT ERROR=0; Parse Error=0; ERROR:=0
+Final implementation import: exit 0; SCRIPT ERROR=0; Parse Error=0; ERROR:=0

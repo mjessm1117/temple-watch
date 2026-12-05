@@ -1,0 +1,93 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHONE26 start
+FAIL: HUD has no black circle glyph
+PHONE26 scene (852, 393)
+PHONE26 scene added (852, 393)
+PHONE26 scene settled (852, 393)
+FAIL: (852, 393) menu touch area
+FAIL: (852, 393) action touch area move
+FAIL: (852, 393) action touch area strike
+FAIL: (852, 393) action touch area push
+FAIL: (852, 393) action touch area interact
+FAIL: (852, 393) action touch area medpac
+FAIL: (852, 393) action touch area revive
+FAIL: (852, 393) action touch area guard
+FAIL: (852, 393) action touch area meditate
+FAIL: (852, 393) action touch area saberThrow
+FAIL: (852, 393) action touch area leap
+FAIL: (852, 393) action touch area sweep
+FAIL: (852, 393) action touch area choke
+FAIL: (852, 393) action touch area subdue
+FAIL: (852, 393) action touch area collapse
+FAIL: (852, 393) action touch area pull
+FAIL: (852, 393) action touch area breach
+FAIL: (852, 393) action touch area guardian_brace
+FAIL: (852, 393) action touch area w40_protect
+FAIL: (852, 393) action touch area w40_force_push
+FAIL: (852, 393) action touch area rewardSafe
+FAIL: (852, 393) action touch area rewardRisky
+PHONE26 scene (844, 390)
+PHONE26 scene added (844, 390)
+PHONE26 scene settled (844, 390)
+FAIL: (844, 390) menu touch area
+FAIL: (844, 390) action touch area move
+FAIL: (844, 390) action touch area strike
+FAIL: (844, 390) action touch area push
+FAIL: (844, 390) action touch area interact
+FAIL: (844, 390) action touch area medpac
+FAIL: (844, 390) action touch area revive
+FAIL: (844, 390) action touch area guard
+FAIL: (844, 390) action touch area meditate
+FAIL: (844, 390) action touch area saberThrow
+FAIL: (844, 390) action touch area leap
+FAIL: (844, 390) action touch area sweep
+FAIL: (844, 390) action touch area choke
+FAIL: (844, 390) action touch area subdue
+FAIL: (844, 390) action touch area collapse
+FAIL: (844, 390) action touch area pull
+FAIL: (844, 390) action touch area breach
+FAIL: (844, 390) action touch area guardian_brace
+FAIL: (844, 390) action touch area w40_protect
+FAIL: (844, 390) action touch area w40_force_push
+FAIL: (844, 390) action touch area rewardSafe
+FAIL: (844, 390) action touch area rewardRisky
+PHONE26 scene (390, 844)
+PHONE26 scene added (390, 844)
+PHONE26 scene settled (390, 844)
+FAIL: (390, 844) menu touch area
+FAIL: portrait sight line fits
+FAIL: (390, 844) action touch area move
+FAIL: (390, 844) action touch area strike
+FAIL: (390, 844) action touch area push
+FAIL: (390, 844) action touch area interact
+FAIL: (390, 844) action touch area medpac
+FAIL: (390, 844) action touch area revive
+FAIL: (390, 844) action touch area guard
+FAIL: (390, 844) action touch area meditate
+FAIL: (390, 844) action touch area saberThrow
+FAIL: (390, 844) action touch area leap
+FAIL: (390, 844) action touch area sweep
+FAIL: (390, 844) action touch area choke
+FAIL: (390, 844) action touch area subdue
+FAIL: (390, 844) action touch area collapse
+FAIL: (390, 844) action touch area pull
+FAIL: (390, 844) action touch area breach
+FAIL: (390, 844) action touch area guardian_brace
+FAIL: (390, 844) action touch area w40_protect
+FAIL: (390, 844) action touch area w40_force_push
+FAIL: (390, 844) action touch area rewardSafe
+FAIL: (390, 844) action touch area rewardRisky
+PHONE26: 2986 checks, 68 failures
+WARNING: 180 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 40 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 43 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 41 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)

@@ -1,0 +1,124 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHONEUI18 METRICS (844, 390) header_px=66.0 map_fraction=0.49
+ERROR: PHONEUI18: (844, 390) rendered header at most 62.5 px
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:88)
+ERROR: PHONEUI18: (844, 390) swipe plate hit area
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:91)
+PHONEUI18 BAND (844, 390) plate=[P: (6.666667, 280.0), S: (198.3333, 41.66666)] tray=[P: (6.666667, 190.0), S: (690.0, 83.33333)] overlay=[P: (0.0, 0.0), S: (703.3333, 325.0)]
+ERROR: PHONEUI18: (844, 390) actual portrait at least 48 square
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:99)
+ERROR: PHONEUI18: (844, 390) strike stays available via column or More
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:119)
+ERROR: PHONEUI18: (844, 390) pips inside tray
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:121)
+ERROR: PHONEUI18: (844, 390) target row
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:157)
+ERROR: PHONEUI18: (844, 390) aim target and confirm areas separated
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:158)
+ERROR: PHONEUI18: (844, 390) hit crit damage
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:160)
+PHONEUI18 METRICS (667, 375) header_px=66.0 map_fraction=0.47
+ERROR: PHONEUI18: (667, 375) rendered header at most 62.5 px
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:88)
+ERROR: PHONEUI18: (667, 375) swipe plate hit area
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:91)
+PHONEUI18 BAND (667, 375) plate=[P: (6.666667, 267.5), S: (118.3333, 41.66666)] tray=[P: (6.666667, 134.1667), S: (542.5, 126.6667)] overlay=[P: (0.0, 0.0), S: (555.8333, 312.5)]
+ERROR: PHONEUI18: (667, 375) actual portrait at least 48 square
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:99)
+ERROR: PHONEUI18: (667, 375) strike stays available via column or More
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:119)
+ERROR: PHONEUI18: (667, 375) pips inside tray
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:121)
+ERROR: PHONEUI18: (667, 375) aim target and confirm areas separated
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:158)
+ERROR: PHONEUI18: (667, 375) confirm and cancel
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] battle (res://tests/phoneui18_test.gd:159)
+ERROR: PHONEUI18: (667, 375) aim AimPreviousTarget overlaps AimPreviousTarget: [P: (10.0, 224.1667), S: (37.0, 37.00002)] [P: (10.0, 224.1667), S: (37.0, 37.00002)]
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] geometry (res://tests/phoneui18_test.gd:69)
+       [2] battle (res://tests/phoneui18_test.gd:170)
+ERROR: PHONEUI18: (667, 375) aim TargetChip4 overlaps TargetChip4: [P: (50.0, 224.1667), S: (317.0, 37.00002)] [P: (50.0, 224.1667), S: (317.0, 37.00002)]
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] geometry (res://tests/phoneui18_test.gd:69)
+       [2] battle (res://tests/phoneui18_test.gd:170)
+ERROR: PHONEUI18: (667, 375) aim AimNextTarget overlaps AimNextTarget: [P: (370.0, 224.1667), S: (37.0, 37.00002)] [P: (370.0, 224.1667), S: (37.0, 37.00002)]
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] geometry (res://tests/phoneui18_test.gd:69)
+       [2] battle (res://tests/phoneui18_test.gd:170)
+ERROR: PHONEUI18: (667, 375) aim FireButton overlaps FireButton: [P: (410.0, 224.1667), S: (72.0, 37.00002)] [P: (410.0, 224.1667), S: (72.0, 37.00002)]
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] geometry (res://tests/phoneui18_test.gd:69)
+       [2] battle (res://tests/phoneui18_test.gd:170)
+ERROR: PHONEUI18: (667, 375) aim AimCancel overlaps AimCancel: [P: (485.0, 224.1667), S: (60.0, 37.00002)] [P: (485.0, 224.1667), S: (60.0, 37.00002)]
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/phoneui18_test.gd:20)
+       [1] geometry (res://tests/phoneui18_test.gd:69)
+       [2] battle (res://tests/phoneui18_test.gd:170)
+PHONEUI18 TEST RESULTS: 1588 checks, 20 failures
+WARNING: 200 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 52 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 45 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 45 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)

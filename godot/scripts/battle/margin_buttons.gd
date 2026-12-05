@@ -205,6 +205,10 @@ func _process(_delta: float) -> void:
 		notes.panel.modulate.a = 0.0
 		notes.panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		notes.label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if phone.command_deck != null:
+		_set_active(false)
+		for button in buttons.values(): button.hide()
+		return
 	var blocked: bool = g.is_input_busy24() or g.mission.phase != "player" or g.mission.result != ""
 	var aiming: bool = g.hud_controls.aim_ui.panel.visible
 	# Keep the tactical layout during shot cameras; it is recomputed when the
