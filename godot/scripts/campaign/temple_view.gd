@@ -1,5 +1,13 @@
 extends Control
 ## A persistent 3D viewport with projected, keyboard-accessible room hit targets.
+class NameInk extends Control:
+	var rows: Array[Dictionary] = []
+	func _draw() -> void:
+		for row in rows:
+			draw_rect(row.area, Color(0.018, 0.045, 0.057, 0.82))
+			draw_string(row.font, row.area.position + Vector2(5, 2 + row.font.get_ascent(14)), row.title,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("e5f6fa"))
+
 signal room_selected(id: String, tab: String)
 signal room_hovered(description: String)
 const Prefs = preload("res://scripts/campaign/strat_preferences.gd")
@@ -20,6 +28,8 @@ var galaxy: Node3D
 var art: RefCounted
 var rooms: Dictionary = {}
 var buttons: Dictionary = {}
+var cutaway_labels: Dictionary = {}
+var name_ink: NameInk
 var cell_nodes: Dictionary = {}
 var time := 0.0
 var hovered := ""
@@ -111,6 +121,11 @@ func setup(save_state: Dictionary, room_badges: Dictionary = {}) -> void:
 	if Phone.narrow(Phone.window_size()):
 		phone_names = PhoneNames.new(); phone_names.buttons = buttons; phone_names.rooms = rooms; add_child(phone_names)
 		phone_names.hide()
+	if Phone.narrow(Phone.window_size()) and size.x < 1100:
+		name_ink = NameInk.new()
+		name_ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(name_ink)
+		name_ink.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	art.batch_static(temple)
 	var jedi_actors: Array[Node3D] = Show16Rooms.populate(cell_nodes, rooms, state, RenderingServer.get_current_rendering_method() == "gl_compatibility")
 	stage25 = Stage25.new()
@@ -179,6 +194,21 @@ func _make_button(info: Dictionary) -> void:
 		label.add_theme_color_override("font_shadow_color", Color("02090c"))
 		label.add_theme_constant_override("shadow_offset_x", 1); label.add_theme_constant_override("shadow_offset_y", 1)
 	name_label.name = "RoomName"; line.name = "RoomDetail"
+	if not info.built and str(info.status) != "Under construction":
+		line.text = ""
+		line.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	if Phone.narrow(Phone.window_size()) and size.x < size.y and info.built:
+		# Portrait's Rooms list hides room targets, but the cutaway still needs names.
+		var cutaway_name := Label.new()
+		cutaway_name.name = "CutawayName_" + str(info.id)
+		cutaway_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cutaway_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cutaway_name.add_theme_stylebox_override("normal", name_label.get_theme_stylebox("normal"))
+		cutaway_name.add_theme_color_override("font_shadow_color", Color("02090c"))
+		cutaway_name.add_theme_constant_override("shadow_offset_x", 1)
+		cutaway_name.add_theme_constant_override("shadow_offset_y", 1)
+		add_child(cutaway_name)
+		cutaway_labels[info.id] = cutaway_name
 	if str(info.id) == "war" or "NO POWER" in str(info.status) or "construction" in str(info.status):
 		var alert := Label.new(); alert.name = "RoomAlert"
 		alert.text = str(state.options.size()) if str(info.id) == "war" else "!"
@@ -323,11 +353,15 @@ func _project_rooms() -> void:
 		buttons[id].position = a * ratio - (target_size - projected_size) * 0.5
 		buttons[id].size = target_size
 		Plates.layout(buttons[id], info, Phone.narrow(Phone.window_size()))
+		if not info.built and str(info.status) != "Under construction":
+			buttons[id].get_node("RoomDetail").text = ""
 		buttons[id].visible = stage_open
 		var key := badge_key(str(id))
 		var name_label: Label = buttons[id].get_node("RoomName")
 		if size.x >= 1100: name_label.text = str(info.name).to_upper()
 		name_label.visible = buttons[id].visible and info.built and (size.x >= 1100 or not Phone.narrow(Phone.window_size()))
+		if size.x >= 1100 and ui_safe_rect.has_area() and name_label.get_global_rect().intersects(ui_safe_rect):
+			name_label.hide()
 		buttons[id].get_node("RoomDetail").visible = buttons[id].visible and not Phone.narrow(Phone.window_size())
 		if buttons[id].has_node("RoomAlert"): buttons[id].get_node("RoomAlert").hide()
 		if buttons[id].has_node("ActionBadge"):
@@ -337,26 +371,28 @@ func _project_rooms() -> void:
 	if size.x < 1100 and Phone.narrow(Phone.window_size()): _layout_phone_room_names()
 
 func _layout_phone_room_names() -> void:
+	if name_ink != null: name_ink.rows.clear()
 	var host := get_parent() as Control
 	var constants: Dictionary = host.get_script().get_script_constant_map() if host != null else {}
-	var safe_top := float(constants.get("CUTAWAY_SAFE_TOP", 146.0))
+	var safe_top := minf(float(constants.get("CUTAWAY_SAFE_TOP", 72.0)), 72.0)
 	var safe := Phone.safe_margins(size)
 	var footer_top := size.y - safe.w - 64.0
 	var footer: Control = host.find_child("TempleNavigation", true, false) as Control if host != null else null
 	if footer != null: footer_top = minf(footer_top, footer.get_global_rect().position.y - global_position.y - 4.0)
-	var bounds := Rect2(Vector2(4, safe.y + safe_top), Vector2(size.x - 8, footer_top - safe.y - safe_top))
-	var occupied: Array[Rect2] = [Rect2(Vector2.ZERO, Vector2(size.x, bounds.position.y))]
-	if footer != null: occupied.append(Rect2(Vector2(0, footer_top), Vector2(size.x, size.y - footer_top)))
+	var chrome_bottom := safe.y + safe_top
 	for node_name in ["TaskRailCard", "People44Rail"]:
 		var node: Control = host.find_child(node_name, true, false) as Control if host != null else null
 		if node != null and node.visible:
 			var area := node.get_global_rect()
 			area.position -= global_position
-			occupied.append(area)
+			chrome_bottom = maxf(chrome_bottom, area.end.y + 4.0)
+	var occupied: Array[Rect2] = []
 	if ui_safe_rect.has_area():
 		var panel := ui_safe_rect
 		panel.position -= global_position
 		occupied.append(panel)
+		if size.x < size.y: footer_top = minf(footer_top, panel.position.y - 4.0)
+	var bounds := Rect2(Vector2(4, chrome_bottom), Vector2(size.x - 8, maxf(0.0, footer_top - chrome_bottom)))
 	var order: Array[String] = []
 	var selected := str(host.get("selected_room")) if host != null else focused_room
 	if rooms.has(selected): order.append(selected)
@@ -369,27 +405,51 @@ func _layout_phone_room_names() -> void:
 	var placed: Array[Rect2] = []
 	for id in order:
 		var info: Dictionary = rooms[id]
-		var label: Label = buttons[id].get_node("RoomName")
+		var overlay := cutaway_labels.has(id)
+		var label: Label = cutaway_labels[id] if overlay else buttons[id].get_node("RoomName")
 		label.hide()
 		var title: Variant = str(info.name) if id == selected else RoomNames.SHORT.get(str(id), str(info.name).left(10)) if info.built else null
-		if title == null or not buttons[id].visible or not bounds.has_area(): continue
+		if title == null or (not overlay and not buttons[id].visible) or not bounds.has_area(): continue
 		label.text = str(title)
 		label.add_theme_font_size_override("font_size", 14)
 		label.add_theme_color_override("font_color", Color("e5f6fa"))
 		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		label.modulate.a = 0.0
 		label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		var width := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 10.0
 		label.size = Vector2(width, 22)
-		for area in RoomNames.candidates(buttons[id].get_rect(), label.size, bounds):
-			if not bounds.encloses(area): continue
-			var conflict := false
-			for chrome in occupied:
-				if area.intersects(chrome): conflict = true; break
-			if conflict: continue
-			for previous in placed:
-				if area.intersects(previous.grow(3.0)): conflict = true; break
-			if conflict: continue
-			label.position = area.position - buttons[id].position
+		var room: Rect2 = buttons[id].get_rect()
+		var chosen := Rect2()
+		for area in RoomNames.candidates(room, label.size, bounds):
+			if _name_area_free(area, bounds, occupied, placed):
+				chosen = area
+				break
+		if not chosen.has_area():
+			var nearest := INF
+			var y := bounds.position.y
+			while y + label.size.y <= bounds.end.y:
+				var x := bounds.position.x
+				while x + label.size.x <= bounds.end.x:
+					var area := Rect2(Vector2(x, y), label.size)
+					var distance := area.get_center().distance_squared_to(room.get_center())
+					if distance < nearest and _name_area_free(area, bounds, occupied, placed):
+						nearest = distance
+						chosen = area
+					x += 12.0
+				y += 12.0
+		if chosen.has_area():
+			label.position = chosen.position if overlay else chosen.position - buttons[id].position
 			label.show()
-			placed.append(area)
-			break
+			placed.append(chosen)
+			if name_ink != null:
+				name_ink.rows.append({"area":chosen, "title":label.text, "font":label.get_theme_font("font")})
+	if name_ink != null: name_ink.queue_redraw()
+
+func _name_area_free(area: Rect2, bounds: Rect2, occupied: Array[Rect2], placed: Array[Rect2]) -> bool:
+	if not bounds.encloses(area): return false
+	for chrome in occupied:
+		if area.intersects(chrome): return false
+	for previous in placed:
+		if area.intersects(previous.grow(3.0)): return false
+	return true
