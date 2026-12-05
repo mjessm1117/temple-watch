@@ -1,7 +1,7 @@
 extends RefCounted
 ## Device-local presentation preferences, independent of campaign saves.
 const PATH = "user://strategy-settings.cfg"
-const DEFAULTS = {"speed":1.0,"cine":true,"motion":false,"numbers":false,"cb":false,"tips":true}
+const DEFAULTS = {"speed":1.0,"cine":true,"motion":false,"numbers":false,"cb":false,"tips":true,"fps":false}
 static var values: Dictionary = {}
 
 static func get_value(key: String) -> Variant:

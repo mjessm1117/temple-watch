@@ -128,6 +128,7 @@ func _build_ui() -> void:
 	combo_overlay = preload("res://scripts/hud18_tags.gd").new()
 	root.add_child(combo_overlay)
 	combo_overlay.setup(g)
+	root.add_child(preload("res://scripts/w50_fps_readout.gd").new())
 	backup_picker40 = preload("res://scripts/w40_backup_picker.gd").new()
 	root.add_child(backup_picker40)
 	backup_picker40.setup(g, phone.overlay if phone != null else root)

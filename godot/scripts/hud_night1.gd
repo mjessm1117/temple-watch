@@ -214,6 +214,11 @@ func build_pause() -> void:
 	cine.toggled.connect(func(value: bool) -> void: g.action_camera = value; g.Prefs.set_value("cine", value))
 	var tips := CheckButton.new(); tips.text = "Tips"; tips.button_pressed = bool(g.Prefs.get_value("tips")); settings_box.add_child(tips)
 	tips.toggled.connect(func(value: bool) -> void: g.Prefs.set_value("tips", value))
+	var fps := CheckButton.new(); fps.text = "Show FPS"; fps.button_pressed = bool(g.Prefs.get_value("fps")); settings_box.add_child(fps)
+	fps.toggled.connect(func(value: bool) -> void:
+		g.Prefs.set_value("fps", value)
+		var readout: Node = g.overlay.get_node_or_null("FPSReadout50")
+		if readout != null: readout.call("configure"))
 	var enemy_speed := OptionButton.new(); enemy_speed.add_item("Enemy turns: Normal", 0); enemy_speed.add_item("Enemy turns: Fast", 1)
 	enemy_speed.selected = 1 if RescueSettings.battle_value("fast_enemy") else 0; settings_box.add_child(enemy_speed)
 	enemy_speed.item_selected.connect(func(index: int) -> void: RescueSettings.set_battle_value("fast_enemy", index == 1))
