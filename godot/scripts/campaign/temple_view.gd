@@ -322,7 +322,7 @@ func _unhover(id: String) -> void:
 		hovered = ""; room_hovered.emit("Select a room to manage the Order.  •  Gold: module ready  •  Dark: awaiting construction")
 
 func _process(delta: float) -> void:
-	if camera == null: return
+	if not is_instance_valid(camera) or not camera.is_inside_tree(): return
 	if get_parent() != null and get_parent().get("selected_room") == "forge":
 		preload("res://scripts/campaign/forge_screen.gd").render(get_parent())
 	if Prefs.get_value("motion"):
@@ -336,7 +336,7 @@ func _process(delta: float) -> void:
 	_project_rooms()
 
 func _project_rooms() -> void:
-	if camera == null or size.x < 1: return
+	if not is_instance_valid(camera) or not camera.is_inside_tree() or size.x < 1: return
 	var portrait := size.x < size.y
 	var picker: Control = get_parent().get("room_picker") if get_parent() != null else null
 	var stage_open := not portrait or picker == null or not picker.visible
