@@ -1,5 +1,5 @@
 extends RefCounted
-## All phone geometry is in logical pixels. Inventory owns the only vertical scroll.
+## Logical-pixel layout. Focused soldiers use one fixed workspace on every tab.
 const S = preload("res://scripts/campaign/loadout_style.gd")
 const Phone = preload("res://scripts/phone_layout.gd")
 
@@ -27,6 +27,9 @@ static func place(control: Control, rect: Rect2) -> void:
 
 static func layout(h) -> void:
 	if not is_instance_valid(h.header): return
+	if h.focus_index >= 0:
+		preload("res://scripts/campaign/loadout_soldier_frame.gd").place_host(h)
+		return
 	var compact := S.phone()
 	var bucket := "portrait" if h.size.x < 500 else "landscape" if compact else "desktop"
 	if compact and not S.scrolling_inventory(): bucket = "compact_armory"

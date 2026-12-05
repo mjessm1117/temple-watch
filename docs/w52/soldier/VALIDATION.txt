@@ -1,0 +1,81 @@
+W52 FINAL VALIDATION
+Godot: /home/jess/projects/.tools/godot/godot (4.7.2)
+Branch: w52-soldier
+
+Commands (working directory: godot/):
+  Godot --headless --import
+  Godot --headless -s tests/<suite>.gd
+  xvfb-run -a Godot --rendering-method gl_compatibility --audio-driver Dummy -s tests/w52_soldier_capture.gd -- before
+  xvfb-run -a Godot --rendering-method gl_compatibility --audio-driver Dummy -s tests/w52_soldier_capture.gd
+
+Baseline (unchanged source):
+BASELINE current HEAD before W52 changes
+loadout20_test.gd: exit=0, SCRIPT ERROR=0
+LOADOUT20 TEST RESULTS: 447 checks, 0 failures
+loadout_test.gd: exit=0, SCRIPT ERROR=0
+LOADOUT TEST RESULTS: 76 checks, 0 failures
+skills_test.gd: exit=0, SCRIPT ERROR=0
+SKILLS TEST RESULTS: 146 checks, 0 failures
+w40_backup_test.gd: exit=0, SCRIPT ERROR=0
+W40 BACKUP TEST RESULTS: 1121 checks, 0 failures
+w40_camera_test.gd: exit=0, SCRIPT ERROR=0
+W40_CAMERA: 32 checks, 0 failures
+w40_frame_test.gd: exit=0, SCRIPT ERROR=0
+W40 FRAME: 57 checks, 0 failures
+w40_hud_test.gd: exit=0, SCRIPT ERROR=0
+PASS (390, 844) radio clears CameraRail
+PASS (390, 844) radio text remains inside its card
+PASS (390, 844) radio text remains inside its card
+W40 HUD: 1220 checks, 0 failures
+w40_loadout_test.gd: exit=0, SCRIPT ERROR=0
+W40 LOADOUT TEST RESULTS: 75 checks, 0 failures
+w40_research_tree_test.gd: exit=0, SCRIPT ERROR=0
+W40 RESEARCH TEST RESULTS: 243 checks, 0 failures
+w40_skill_tree_test.gd: exit=0, SCRIPT ERROR=0
+W40 SKILL TREE TEST RESULTS: 606 checks, 0 failures, 5 unresolved integration observations
+w41_loadout_test.gd: exit=0, SCRIPT ERROR=0
+W41 LOADOUT TEST RESULTS: 510 checks, 0 failures
+w41_skills_test.gd: exit=0, SCRIPT ERROR=0
+W41 SKILLS: 1752 checks, 0 failures
+
+Final existing-suite comparison:
+| Suite | Before checks / failures | After checks / failures | After SCRIPT ERROR |
+|---|---:|---:|---:|
+| loadout20_test.gd | 447 / 0 | 447 / 9 | 0 |
+| loadout_test.gd | 76 / 0 | 76 / 0 | 0 |
+| skills_test.gd | 146 / 0 | 146 / 0 | 0 |
+| w40_backup_test.gd | 1121 / 0 | 1121 / 0 | 0 |
+| w40_camera_test.gd | 32 / 0 | 32 / 0 | 0 |
+| w40_frame_test.gd | 57 / 0 | 57 / 0 | 0 |
+| w40_hud_test.gd | 1220 / 0 | 1220 / 0 | 0 |
+| w40_loadout_test.gd | 75 / 0 | 75 / 10 | 0 |
+| w40_research_tree_test.gd | 243 / 0 | 243 / 0 | 0 |
+| w40_skill_tree_test.gd | 606 / 0 | 606 / 0 | 0 |
+| w41_loadout_test.gd | 510 / 0 | 507 / 222 | 0 |
+| w41_skills_test.gd | 1752 / 0 | 1752 / 0 | 0 |
+
+New focused suites:
+W52 SOLDIER FRAME: 2979 checks, 0 failures; minimum text contrast 6.06:1
+w52-frame-complete.log: SCRIPT ERROR=0
+W52 SOLDIER GEAR: 106756 checks, 0 failures
+w52-gear-all.log: SCRIPT ERROR=0
+W52 SOLDIER SKILLS: 38922 checks, 0 failures
+w52-skills-final3.log: SCRIPT ERROR=0
+
+Imports and rendered captures:
+w52-import-before.log: SCRIPT ERROR=0
+w52-import-after.log: SCRIPT ERROR=0
+w52-capture-before.log: SCRIPT ERROR=0
+W52 CAPTURE /home/jess/projects/tw-w52-soldier/godot/../docs/w52/soldier/before-gear-844x390.png result=0
+W52 CAPTURE /home/jess/projects/tw-w52-soldier/godot/../docs/w52/soldier/before-team-844x390.png result=0
+W52 CAPTURE /home/jess/projects/tw-w52-soldier/godot/../docs/w52/soldier/before-skill-844x390.png result=0
+w52-capture-final.log: SCRIPT ERROR=0
+W52 CAPTURE /home/jess/projects/tw-w52-soldier/godot/../docs/w52/soldier/after-gear-844x390.png result=0
+W52 CAPTURE /home/jess/projects/tw-w52-soldier/godot/../docs/w52/soldier/after-team-844x390.png result=0
+W52 CAPTURE /home/jess/projects/tw-w52-soldier/godot/../docs/w52/soldier/after-skill-844x390.png result=0
+w52-capture-headless.log: SCRIPT ERROR=0
+
+Changed/new scripts and tests: all <600 lines (maximum 588).
+git diff --cached --check: clean.
+Three legacy suites require changes outside lease; all-legacy-tests-green condition remains unmet.
+No full-project gate, deployment or push was run.

@@ -11,6 +11,8 @@ const Preview15 = preload("res://scripts/campaign/armory15_preview.gd")
 const Art16 = preload("res://scripts/campaign/armory16_art.gd")
 const SkillTree = preload("res://scripts/campaign/loadout_skill_tree.gd")
 const Details = preload("res://scripts/campaign/loadout_details.gd")
+const Fixed = preload("res://scripts/campaign/loadout_fixed_arsenal.gd")
+var fixed_panel: Control
 var host: Control
 var soldier_id := ""
 var offers: Array[Dictionary] = []
@@ -150,6 +152,7 @@ func setup(owner_screen: Control, id: String) -> void:
 		if not r.get("evo", false) and int(c.state.res.intel) < int(Data.get_table("gear", "EVO_COST").intel): reason = "Requires %d Intel" % int(Data.get_table("gear", "EVO_COST").intel)
 		offer("evolve", "", "", str(evolution.n), reason, int(Data.get_table("gear", "EVO_COST").credits), 0, str(evolution.get("desc", "")))
 	_filter()
+	if host.has_meta("w52_fixed_frame"): Fixed.attach(self)
 
 func _toggle_secondary() -> void:
 	secondary_open = not secondary_open
@@ -279,6 +282,7 @@ func _mark(level: int) -> String:
 func _select_slot(slot: String) -> void:
 	_clear_reviews()
 	active_slot = slot; host.armory_slot = slot; skill_view = false; _filter()
+	if is_instance_valid(fixed_panel): return
 	if S.scrolling_inventory():
 		update_phone_detail()
 		if host.size.x < 500 and not slot.begins_with("basic_") and slot not in ["saber", "backup"]: _show_slot_offers()
@@ -332,6 +336,8 @@ func _show_skills() -> void:
 	if get_parent() is ScrollContainer: get_parent().scroll_vertical = 0
 
 func _filter() -> void:
+	if is_instance_valid(fixed_panel):
+		Fixed.filter(self); return
 	if is_instance_valid(slot_prompt): slot_prompt.visible = not skill_view and active_slot == ""
 	for entry in offer_cards: entry.node.visible = not skill_view and entry.slot == active_slot
 	if is_instance_valid(picker):
@@ -414,7 +420,7 @@ func _review_offer(card: PanelContainer) -> void:
 	_clear_reviews()
 	for entry in offers:
 		if entry.card != card: continue
-		if S.phone():
+		if S.phone() or is_instance_valid(fixed_panel):
 			host.review_item = {"title":entry.title, "description":entry.description}
 			update_phone_detail(entry)
 			host.show_purchase_review(entry.callback, int(entry.cost), int(entry.kyber))
@@ -569,9 +575,14 @@ func update_phone_detail(entry: Dictionary = {}) -> void:
 	host.item_detail.add_child(review); host.wire_button(review)
 
 func _show_slot_offers() -> void:
+	if is_instance_valid(fixed_panel):
+		fixed_panel.refresh(); return
 	if not is_inside_tree() or is_queued_for_deletion(): return
 	if active_slot == "": active_slot = "weapon"; host.armory_slot = active_slot; _filter()
 	var scroll := get_parent() as ScrollContainer
 	await get_tree().process_frame
 	if not is_inside_tree() or is_queued_for_deletion(): return
 	if is_instance_valid(scroll): scroll.scroll_vertical = int(picker.position.y)
+
+func layout_fixed() -> void:
+	Fixed.layout(self)

@@ -6,7 +6,6 @@ const Details = preload("res://scripts/campaign/loadout_details.gd")
 const Stage = preload("res://scripts/campaign/loadout_stage.gd")
 const Actor = preload("res://scripts/campaign/loadout_actor.gd")
 const Arsenal = preload("res://scripts/campaign/loadout_arsenal.gd")
-const Gear = preload("res://scripts/campaign/gear.gd")
 const Phone = preload("res://scripts/phone_layout.gd")
 const JediModels = preload("res://scripts/characters/jedi_models.gd")
 const StoryPortraits = preload("res://scripts/story14_portraits.gd")
@@ -96,6 +95,8 @@ func apply_patient_action25(soldier_id: String, action: String) -> bool:
 func best_ready_fill25() -> void:
 	selected = People25.best_ready(flow.session(), capacity)
 	focus_index = -1
+	preload("res://scripts/campaign/loadout_soldier_frame.gd").restore_scale(self)
+	remove_meta("w52_fixed_frame")
 	drawer.hide()
 	_persist_selection()
 	_refresh()
@@ -212,6 +213,7 @@ func _cancel_review() -> void:
 	hide_purchase_review()
 
 func _layout() -> void:
+	if not is_inside_tree() or is_queued_for_deletion(): return
 	Layout.layout(self)
 	if not layout_settle_pending:
 		layout_settle_pending = true
@@ -232,7 +234,7 @@ func _settle_layout() -> void:
 	layout_settle_pending = false
 
 func _sync_roster_visibility() -> void:
-	if is_instance_valid(card_scroll): card_scroll.visible = focus_index < 0 or not S.scrolling_inventory()
+	if is_instance_valid(card_scroll): card_scroll.visible = focus_index < 0
 
 func _layout_drawer_children() -> void:
 	Layout.drawer_children(self)
@@ -335,7 +337,9 @@ func inspect(index: int) -> void:
 
 func close_inspector() -> void:
 	hide_purchase_review()
-	focus_index = -1; drawer.hide(); stage.focus_slot(-1); _clear_phone_drawer(); _draw_cards(); _refresh()
+	focus_index = -1
+	preload("res://scripts/campaign/loadout_soldier_frame.gd").restore_scale(self)
+	focus_index = -1; remove_meta("w52_fixed_frame"); drawer.hide(); stage.focus_slot(-1); _clear_phone_drawer(); _draw_cards(); _refresh()
 
 func _back() -> void:
 	if from_temple: flow.go("temple")
@@ -345,30 +349,15 @@ func _back() -> void:
 
 func _clear_phone_drawer() -> void:
 	if is_instance_valid(inventory_scroll):
-		remove_child(inventory_scroll); inventory_scroll.queue_free()
+		inventory_scroll.get_parent().remove_child(inventory_scroll); inventory_scroll.queue_free()
 	inventory_scroll = null
 
 func _build_drawer() -> void:
 	_clear_phone_drawer()
 	S.clear(drawer); choices.clear()
-	if S.scrolling_inventory():
-		_build_phone_drawer()
-		return
-	drawer_content = Control.new(); drawer.add_child(drawer_content)
-	var r: Dictionary = flow.session().soldier(str(selected[focus_index]))
-	var compact := S.phone()
-	var name_label := UI.label(str(r.n) + " · " + str(r.cls), 18 if compact else 22)
-	name_label.name = "SelectedSoldier"; name_label.clip_text = true; drawer_content.add_child(name_label)
-	var tabs := HBoxContainer.new(); tabs.add_theme_constant_override("separation", 8 if compact else 4); drawer_content.add_child(tabs)
-	for tab in (["arsenal", "roster", "medical", "skills"] if from_temple else ["arsenal", "roster", "skills"]):
-		var label: String = ({"arsenal":"GEAR", "roster":"TEAM", "medical":"CARE", "skills":"SKILL"} if compact else {"arsenal":"GEAR", "roster":"SQUAD", "medical":"MEDICAL", "skills":"SKILLS"})[tab]
-		var b := S.button(label, _tab_armory_skills if tab == "skills" else _tab.bind(tab)); b.size_flags_horizontal = SIZE_SHRINK_BEGIN
-		b.custom_minimum_size.y = 44
-		b.modulate = S.CYAN if (tab == "skills" and armory_skills) or (drawer_tab == tab and not armory_skills) else Color.WHITE
-		tabs.add_child(b); wire_button(b)
-	var scroll := preload("res://scripts/touch_scroll.gd").new(); scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; drawer_content.add_child(scroll)
-	_fill_drawer(scroll, r)
+	drawer_content = preload("res://scripts/campaign/loadout_soldier_frame.gd").new()
+	drawer.add_child(drawer_content)
+	drawer_content.setup(self)
 
 func _build_phone_drawer() -> void:
 	var r: Dictionary = flow.session().soldier(str(selected[focus_index]))
@@ -429,7 +418,12 @@ func _primary_action() -> void:
 func navigate_soldier(direction: int) -> void:
 	if not is_inside_tree() or is_queued_for_deletion(): return
 	if selected.is_empty(): return
-	if focus_index >= 0: inspect(posmod(focus_index + direction, selected.size()))
+	if focus_index >= 0:
+		var previous_tab := drawer_tab
+		var previous_skills := armory_skills
+		inspect(posmod(focus_index + direction, selected.size()))
+		if previous_skills: _tab_armory_skills()
+		elif previous_tab != "arsenal": _tab(previous_tab)
 	else:
 		lineup_index = posmod(lineup_index + direction, selected.size())
 		card_scroll.velocity = Vector2.ZERO; card_scroll.finger_down = false; card_scroll.touch_dragging = false
@@ -508,31 +502,7 @@ func _persist_selection() -> void:
 	flow.save()
 
 func change_gear(action: String, kind: String = "", key: String = "") -> bool:
-	if focus_index < 0: return false
-	var c = flow.session(); var id := str(selected[focus_index]); var r: Dictionary = c.soldier(id)
-	var changed := false
-	match action:
-		"base_mark": changed = Gear.upgrade_base(c, id, kind)
-		"armor_mark": changed = Gear.upgrade_armor(c, id)
-		"weapon": changed = Gear.buy_weapon(c, id)
-		"saber": changed = Gear.craft_saber(c, id)
-		"armor": changed = Gear.buy_armor(c, id, key)
-		"utility": changed = Gear.buy_utility(c, id, key)
-		"form": changed = Gear.set_form(c, id, key)
-		"evolve": changed = Gear.evolve(c, id)
-		"fit": changed = Gear.fit_module(c, id, kind, key)
-		"upgrade": changed = Gear.upgrade_module(c, id, kind, key)
-		"remove":
-			if Gear.MOD_KEY.has(kind) and key in r.gear.get(Gear.MOD_KEY[kind], []):
-				r.gear[Gear.MOD_KEY[kind]].erase(key); r.gear.mk.erase(kind + "." + key); changed = true
-		"color":
-			if key in (preload("res://scripts/campaign/data.gd").get_table("gear", "CRYSTALS").values() if preload("res://scripts/campaign/progression.gd").is_jedi(r) else ["#e0bd78", "#d9a05b", "#9fc6d6", "#c9d27a", "#d6a3a3"]): r.col = key; changed = true
-	if changed:
-		flow.save()
-		remove_child(portraits[id]); portraits[id].queue_free(); _portrait(r)
-		_refresh(); notice.text = "Loadout saved · stats and equipment updated"
-	else: notice.text = "Unavailable · check credits, research, wing level and free slots"
-	return changed
+	return preload("res://scripts/campaign/squad_gear.gd").change(self, action, kind, key)
 
 func wire_button(button: Button) -> void:
 	UI.style_button(button)
@@ -569,6 +539,7 @@ func _publish_probe() -> void:
 	preload("res://scripts/campaign/loadout_probe.gd").publish(self)
 
 func _exit_tree() -> void:
+	preload("res://scripts/campaign/loadout_soldier_frame.gd").restore_scale(self)
 	if OS.has_feature("web"): JavaScriptBridge.eval("window.tw_loadout_data = null")
 
 func _input(event: InputEvent) -> void:

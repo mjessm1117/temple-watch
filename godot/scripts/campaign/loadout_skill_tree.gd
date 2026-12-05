@@ -6,6 +6,7 @@ const Progression = preload("res://scripts/campaign/progression.gd")
 const Classes = preload("res://scripts/class_registry.gd")
 const SkillCard = preload("res://scripts/campaign/skill_card.gd")
 signal pending_changed(has_pending: bool)
+var fixed_pages: Control
 var host: Control
 var soldier_id := ""
 var selected_key := ""
@@ -110,6 +111,10 @@ func build() -> void:
 	if blocker != "" and not r.s2_nodes.is_empty(): add_child(_label(blocker, 12, S.MUTED))
 	add_child(_label("Respec refunds S2 training points. Free through rank 3, then 30 Cr and 1 day. Between missions only; veteran powers are retained.", 12, S.MUTED))
 	_rank_overview(r)
+	if host.has_meta("w52_fixed_frame"):
+		for child in get_children(): child.hide()
+		fixed_pages = preload("res://scripts/campaign/loadout_rank_pages.gd").new()
+		add_child(fixed_pages); fixed_pages.setup(self)
 	pending_changed.emit(false)
 
 func _rank_overview(r: Dictionary) -> void:
@@ -309,8 +314,11 @@ func _preview_respec() -> void:
 func _cancel() -> void:
 	_set_pending()
 	comparison.text = "Preview cancelled. No training points, credits or days spent."
+	if is_instance_valid(fixed_pages): fixed_pages.refresh_detail()
 
 func _show_preview() -> void:
+	if is_instance_valid(fixed_pages):
+		fixed_pages.refresh_detail(); return
 	if not is_inside_tree() or is_queued_for_deletion(): return
 	var scroll: Node = get_parent()
 	while scroll != null and not scroll is ScrollContainer: scroll = scroll.get_parent()
