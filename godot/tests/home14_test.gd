@@ -70,9 +70,10 @@ func run() -> void:
 	root.add_child(squad); current_scene = squad; await settle()
 	squad.inspect(0); await settle()
 	check(squad.focus_index == 0 and squad.drawer.visible, "Armory inspection opens")
-	check(squad.card_scroll.get_global_rect().end.y <= root.size.y + 1, "Roster fits height")
-	if phone: check(squad.card_scroll.position.y >= squad.stage_container.position.y + squad.stage_container.size.y - 1, "Roster sits below hero stage")
 	if squad.has_meta("w52_fixed_frame"):
+		var content: Rect2 = squad.drawer_content.content.get_global_rect()
+		check(content.end.y <= root.size.y + 1, "Gear panel fits height")
+		if phone: check(not content.intersects(squad.stage_container.get_global_rect()), "Gear panel clears hero stage")
 		check(is_instance_valid(squad.arsenal.fixed_panel), "Fixed gear panel exists")
 		for slot_key in ["base_mod", "armor_mod"]:
 			var found := false
@@ -80,6 +81,8 @@ func run() -> void:
 				if str(entry.key) == slot_key: found = true
 			check(found, slot_key + " remains reachable")
 	else:
+		check(squad.card_scroll.get_global_rect().end.y <= root.size.y + 1, "Roster fits height")
+		if phone: check(squad.card_scroll.position.y >= squad.stage_container.position.y + squad.stage_container.size.y - 1, "Roster sits below hero stage")
 		for title in ["SABER MOD", "ARMOR MOD"]:
 			var expected: String = {"SABER MOD":"SAB MOD", "ARMOR MOD":"ARM MOD"}.get(title, title) if phone else title
 			var found := false
