@@ -190,7 +190,7 @@ func layout() -> void:
 		row.position = Vector2(0, i * (summary.size.y + 6) / 4)
 		row.size = Vector2(summary.size.x, (summary.size.y - 18) / 4)
 	if host.drawer_tab == "arsenal" and is_instance_valid(host.arsenal):
-		host.inventory_scroll.position = Vector2.ZERO; host.inventory_scroll.size = content.size
+		if is_instance_valid(host.inventory_scroll): host.inventory_scroll.position = Vector2.ZERO; host.inventory_scroll.size = content.size
 		host.arsenal.position = Vector2.ZERO; host.arsenal.size = content.size
 		if host.arsenal.has_method("layout_fixed"): host.arsenal.layout_fixed()
 	elif team_pager != null:
