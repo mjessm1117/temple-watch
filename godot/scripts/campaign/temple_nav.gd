@@ -133,11 +133,14 @@ static func update(view) -> void:
 		var next: Dictionary = Research.primary_action(view)
 		primary.text = "Start study" if short_actions or Phone.screen_class(Phone.window_size()) == "tablet" else str(next.get("label", "Start Research")); primary.disabled = not bool(next.get("enabled", false))
 	var banner: Control = view.find_child("TaskRailCard", true, false)
-	if banner != null: banner.visible = not (view.panel_open and view.page == "Research")
+	if banner != null: banner.visible = not (view.panel_open and view.page in ["Research", "People"])
 	var progress: Node = view.station_panel.find_child("ResearchProgress", true, false)
 	if progress != null: progress.visible = view.panel_open and view.page == "Research"
 	Tabs.update(view.nav_buttons, Badges.collect(view.campaign), view.page, view.panel_open)
 	Tabs.explain_first_visit(view)
+	# The legacy badge hint covers the adjacent People cue in the compact header.
+	var hint: Control = view.get_node_or_null("BadgeExplanation")
+	if hint != null: hint.hide()
 
 static func layout_station(view) -> void:
 	var safe := Phone.safe_margins(view.get_viewport_rect().size)
@@ -165,3 +168,137 @@ static func update_notice(view) -> void:
 	var safe := Phone.safe_margins(view.get_viewport_rect().size)
 	notice.offset_top = safe.y + (4 if view.panel_open and view.page == "Research" else 56 if Phone.narrow(Phone.window_size()) else 114)
 	notice.offset_bottom = notice.offset_top + 44
+
+static func build_readout(view) -> void:
+	var backing := ColorRect.new()
+	backing.name = "TempleReadoutBacking"
+	backing.color = UI.BG
+	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	view.add_child(backing)
+	var readout := UI.column(5)
+	readout.name = "TempleReadout"
+	readout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	view.add_child(readout)
+	readout.add_child(UI.label("THE ORDER ENDURES", 13, UI.ACCENT))
+	var active := 0
+	var wounded := 0
+	var built := 0
+	for soldier in view.campaign.state.roster:
+		if str(soldier.status) == "active": active += 1
+		if int(soldier.wound) > 0: wounded += 1
+	for level in view.campaign.state.wings.values():
+		if int(level) > 0: built += 1
+	readout.add_child(UI.label("%d active · %d wounded\n%d / 8 wings online\n%d missions waiting" % [active, wounded, built, view.campaign.state.options.size()], 13, UI.MUTED))
+	readout.add_child(preload("res://scripts/campaign/home_resources.gd").power_label(view.campaign))
+	readout.add_child(UI.label("%d staff · squad %d\nSith Darkness %d / 12" % [view.campaign.state.facility.workers.size(), view.campaign.squad_capacity(), view.campaign.darkness_segments()], 13, UI.ACCENT))
+
+static func _place(node: Control, rect: Rect2) -> void:
+	node.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	node.position = rect.position
+	node.size = rect.size
+
+static func sync_decision_rails(view) -> void:
+	var people_open: bool = view.panel_open and view.page == "People"
+	var task: Control = view.find_child("TaskRailCard", true, false)
+	var people: Control = view.find_child("People44Rail", true, false)
+	if task != null: task.visible = not people_open and (not view.panel_open or view.page != "Research")
+	if people != null: people.visible = not people_open
+	layout_regions(view)
+
+static func sync_safe_rect(view) -> void:
+	if not is_instance_valid(view.temple_view) or not view.temple_view.is_inside_tree(): return
+	layout_regions(view)
+	view.temple_view.set_ui_safe_rect(Rect2())
+
+static func layout_regions(view) -> void:
+	if not is_instance_valid(view.temple_view): return
+	var screen: Vector2 = view.size
+	var safe := Phone.safe_margins(screen)
+	var portrait := screen.x < screen.y
+	var compact := Phone.narrow(Phone.window_size())
+	var left := safe.x + 12.0
+	var right := screen.x - safe.z - 12.0
+	var top := safe.y + 4.0
+	var footer: Control = view.find_child("TempleNavigation", true, false)
+	var footer_top: float = footer.get_global_rect().position.y - view.global_position.y - 4.0 if footer != null else screen.y - safe.w - 120.0
+	var head: Control = view.find_child("TempleHeader", true, false)
+	var task: Control = view.find_child("TaskRailCard", true, false)
+	var people: Control = view.find_child("People44Rail", true, false)
+	var readout: Control = view.find_child("TempleReadout", true, false)
+	var backing: Control = view.find_child("TempleReadoutBacking", true, false)
+	var cutaway_top := 0.0
+	if portrait:
+		_place(head, Rect2(left, top, right - left, 56.0))
+		if task != null:
+			task.custom_minimum_size.y = 60.0
+			_place(task, Rect2(left, top + 60.0, right - left, 60.0))
+		if people != null:
+			_place(people, Rect2(left, top + 124.0, right - left, maxf(28.0, people.custom_minimum_size.y)))
+		cutaway_top = top + 128.0 + (maxf(28.0, people.custom_minimum_size.y) if people != null else 0.0) + 4.0
+	elif compact:
+		var header_width := minf(260.0, (right - left) * 0.30)
+		var cue_width := minf(300.0, maxf(174.0, (right - left) * 0.25))
+		_place(head, Rect2(left, top, header_width, 56.0))
+		if task != null:
+			task.custom_minimum_size.y = 44.0
+			_place(task, Rect2(left + header_width + 6.0, top + 2.0, right - left - header_width - cue_width - 12.0, 44.0))
+		if people != null:
+			_place(people, Rect2(right - cue_width, top + 2.0, cue_width, maxf(28.0, people.custom_minimum_size.y)))
+		cutaway_top = top + 60.0
+	else:
+		_place(head, Rect2(left, top + 10.0, right - left, 92.0))
+		if task != null:
+			task.custom_minimum_size.y = 44.0
+			_place(task, Rect2(left, top + 106.0, (right - left) * 0.66 - 4.0, 44.0))
+		if people != null:
+			_place(people, Rect2(left + (right - left) * 0.66 + 4.0, top + 106.0, (right - left) * 0.34 - 4.0, maxf(28.0, people.custom_minimum_size.y)))
+		cutaway_top = top + 154.0
+	var sidebar := screen.x >= 1100.0
+	var cutaway_left := safe.x + (208.0 if sidebar else 0.0)
+	var cutaway_right := screen.x - safe.z
+	var cutaway_bottom := footer_top
+	var panel: Control = view.station_panel
+	var panel_visible: bool = is_instance_valid(panel) and panel.visible
+	if panel_visible and compact and view.page in ["People", "Research"]:
+		panel.offset_top = maxf(panel.offset_top, top + 60.0)
+	if panel_visible and view.page in ["People", "Research"]:
+		panel.offset_bottom = minf(panel.offset_bottom, footer_top - screen.y)
+	var picker_visible: bool = is_instance_valid(view.room_picker) and view.room_picker.visible
+	var more_visible: bool = is_instance_valid(view.more_panel) and view.more_panel.visible
+	var full_panel: bool = panel_visible and view.page in ["People", "Research"]
+	view.temple_view.visible = not (full_panel or picker_visible or more_visible)
+	if panel_visible and not full_panel:
+		var bounds := panel.get_global_rect()
+		if portrait: cutaway_bottom = minf(cutaway_bottom, bounds.position.y - view.global_position.y - 4.0)
+		else: cutaway_right = minf(cutaway_right, bounds.position.x - view.global_position.x - 4.0)
+	_place(view.temple_view, Rect2(cutaway_left, cutaway_top, maxf(1.0, cutaway_right - cutaway_left), maxf(1.0, cutaway_bottom - cutaway_top)))
+	if portrait and view.temple_view.camera != null:
+		if not is_equal_approx(view.temple_view.camera_home_size, 48.0):
+			view.temple_view.camera_home_size = 48.0
+			view.temple_view.camera.size = 48.0
+			view.temple_view._project_rooms.call_deferred()
+	elif compact and screen.x < 1000.0 and view.temple_view.camera != null:
+		if not is_equal_approx(view.temple_view.camera_home_size, 18.0):
+			view.temple_view.camera_home_size = 18.0
+			view.temple_view.camera.size = 18.0
+			view.temple_view._project_rooms.call_deferred()
+	elif sidebar and compact and view.temple_view.camera != null:
+		if not is_equal_approx(view.temple_view.camera_home_size, 30.0):
+			view.temple_view.camera_home_size = 30.0
+			view.temple_view.camera.size = 30.0
+			view.temple_view._project_rooms.call_deferred()
+	elif sidebar and view.temple_view.camera != null:
+		if not is_equal_approx(view.temple_view.camera_home_size, 24.0):
+			view.temple_view.camera_home_size = 24.0
+			view.temple_view.camera.size = 24.0
+			view.temple_view._project_rooms.call_deferred()
+	if backing != null:
+		backing.visible = sidebar and not full_panel and not picker_visible
+		if backing.visible: _place(backing, Rect2(0.0, cutaway_top, cutaway_left, maxf(1.0, footer_top - cutaway_top)))
+	if readout != null:
+		readout.visible = sidebar and not full_panel and not picker_visible
+		if readout.visible: _place(readout, Rect2(left, cutaway_top + 10.0, 184.0, minf(150.0, footer_top - cutaway_top - 20.0)))
+	if is_instance_valid(view.mini_galaxy):
+		view.mini_galaxy.visible = not compact and not full_panel and not picker_visible
+		if view.mini_galaxy.visible:
+			_place(view.mini_galaxy, Rect2(left, cutaway_top + 176.0, 192.0, 136.0))
