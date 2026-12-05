@@ -20,28 +20,10 @@ static func add_task_rail(view, compact: bool, safe: Vector4) -> void:
 				reason = str(badges[key].why)
 				break
 	if view.priority_room == "": return
-	var missions: int = view.campaign.state.options.size()
-	var nearest: Variant = Badges.nearest_mission_deadline_days(view.campaign)
-	var words := label.strip_edges().split(" ", false)
-	var action := "Mission"
-	for word in words:
-		var clean := word.strip_edges().trim_prefix("·").trim_suffix(":")
-		if clean.is_valid_int() or clean.to_lower() in ["a", "an", "the", "next"]: continue
-		if clean.to_lower() in ["mission", "missions"]: break
-		action = clean
-		break
-	var parts := PackedStringArray([action])
-	if nearest != null and int(nearest) <= 1:
-		parts.append("URGENT")
-	elif missions > 0:
-		parts.append("%d %s" % [missions, "mission" if missions == 1 else "missions"])
-	if nearest != null:
-		parts.append("%d days" % int(nearest) if int(nearest) > 1 else "%dh" % (maxi(0, int(nearest)) * 24))
-	var destination: String = Badges.task_destination(view.campaign)
-	if destination != "": parts.append(destination)
-	var task_text := " · ".join(parts)
+	var task_text := task_copy(view.campaign, priority, badges)
 	var rail := UI.button("", func(): view.temple_view.activate_room(view.priority_room))
-	rail.name = "TaskRailCard"; rail.tooltip_text = reason
+	rail.name = "TaskRailCard"
+	rail.tooltip_text = "Open the Galaxy to compare offers" if task_text.begins_with("Choose from ") else reason
 	rail.custom_minimum_size.y = 60
 	view.add_child(rail)
 	rail.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -54,7 +36,8 @@ static func add_task_rail(view, compact: bool, safe: Vector4) -> void:
 	var caption := UI.label(task_text, 14, UI.TEXT); caption.name = "PriorityBannerText"
 	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption.offset_left = 10; caption.offset_right = -10
-	caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if view.size.x < view.size.y else TextServer.AUTOWRAP_OFF
+	caption.max_lines_visible = 2
 	caption.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -68,7 +51,36 @@ static func _fit_caption(caption: Label, rail: Control) -> void:
 	var font := caption.get_theme_font("font")
 	for size in range(14, 9, -1):
 		caption.add_theme_font_size_override("font_size", size)
-		if font.get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= width: return
+		var allowed_width := width * (2 if caption.autowrap_mode != TextServer.AUTOWRAP_OFF else 1)
+		if font.get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= allowed_width: return
+
+static func task_copy(campaign, priority: Dictionary, badges: Dictionary) -> String:
+	var room := str(priority.get("room_id", ""))
+	var label := str(priority.get("label", ""))
+	var missions: int = campaign.state.options.size()
+	if room == "war" and missions > 0 and label in ["Review the board", "Review the threat", ""]:
+		var text := "Choose from %d %s" % [missions, "mission" if missions == 1 else "missions"]
+		var days: Variant = Badges.nearest_mission_deadline_days(campaign)
+		if days != null: text += ", %sd left" % str(days)
+		var place := Badges.task_destination(campaign)
+		if place != "": text += " (%s)" % place
+		return text
+	if room == "war" and label == "Choose a squad": return "Choose a squad — deployment ready"
+	if room == "works" and label == "Restore Temple power": return "Restore power — rooms are offline"
+	if room == "works" and label == "Build Archives": return "Build Archives — start your research"
+	if room == "archives": return "Review finished study — 1 ready" if label == "Review finished study" else "Choose a study — 1 ready"
+	if room == "barracks": return "Promote a Jedi — 1 ready"
+	if room == "forge": return "Start a Forge project — 1 ready"
+	if room == "war" and label == "Review the threat":
+		return "Review the threat — %sd left" % str(maxi(0, int(priority.get("days_left", 0))))
+	if badges.has("Roster"):
+		var roster: Dictionary = badges.Roster
+		if str(roster.action) == "Recruit": return "Recruit a Jedi — 1 place open"
+		if str(roster.action) == "Recover": return "Rest your Jedi — %d wounded" % int(roster.count)
+	if badges.has("Research"): return "Choose a study — 1 ready"
+	if badges.has("Build"): return "Build a room — %d ready" % int(badges.Build.count)
+	if badges.has("Command"): return "Cast a Council vote — 1 pending"
+	return "Check the Temple — all is quiet"
 
 static func medical_status(campaign: RefCounted) -> String:
 	return medical_status_state(campaign.state)

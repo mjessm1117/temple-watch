@@ -35,9 +35,9 @@ static func task_destination(c) -> String:
 static func collect(c) -> Dictionary:
 	var result := {}
 	var missions: int = c.state.options.size()
-	if missions > 0: result["Galaxy"] = {"count":missions, "why":"%d missions available" % missions, "action":"Deploy"}
+	if missions > 0: result["Galaxy"] = {"count":missions, "why":"Compare rewards and risks on the Galaxy map", "action":"Deploy"}
 	if int(c.state.wings.get("archives", 0)) > 0 and str(c.state.research.cur) == "" and c.state.research.get("queue", []).is_empty():
-		result["Research"] = {"count":1, "why":"Research idle: choose a project", "action":"Research ready"}
+		result["Research"] = {"count":1, "why":"Archives idle: inspect available projects", "action":"Research ready"}
 	var ready := 0
 	for wing in c.state.wings:
 		if Modules.ready(c, str(wing)) and c.can_afford(Data.get_table("temple", "MOD_ACTS")[wing].cost): ready += 1
@@ -45,7 +45,7 @@ static func collect(c) -> Dictionary:
 	for slot in Data.get_table("temple", "SLOTS"):
 		if int(slot.wing) == 1 and c.state.facility.clear.has(slot.id) and not c.state.slots.has(slot.id): free += 1
 	if ready + free > 0:
-		result["Build"] = {"count":ready + free, "why":"%d modules ready · %d free build slots" % [ready, free], "action":"Build"}
+		result["Build"] = {"count":ready + free, "why":"Inspect empty bays and module upgrades", "action":"Build"}
 	var wounded := 0; var exhausted := 0; var promotions := 0
 	for soldier in c.state.roster:
 		if str(soldier.status) != "active": continue
