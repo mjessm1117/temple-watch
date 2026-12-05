@@ -26,6 +26,9 @@ func present(owner: Node, scene: Dictionary, chosen: Callable) -> void:
 	style.set_content_margin_all(6)
 	add_theme_stylebox_override("panel", style)
 	body = UI.column(4); add_child(body)
+	var compact: bool = scene.get("choices", []).size() <= 2
+	if compact:
+		body.add_child(UI.label("TURN DECISION · " + str(scene.get("name", "FIELD COMMS")).to_upper(), 14, UI.GOLD))
 	text_scroll = ScrollContainer.new()
 	text_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	text_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -36,10 +39,11 @@ func present(owner: Node, scene: Dictionary, chosen: Callable) -> void:
 	message.name = "TurnDecisionMessage"
 	message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_scroll.add_child(message)
-	choice_grid = GridContainer.new(); choice_grid.name = "TurnDecisionChoices"
-	choice_grid.add_theme_constant_override("h_separation", 6)
-	choice_grid.add_theme_constant_override("v_separation", 4)
-	body.add_child(choice_grid)
+	if not compact:
+		choice_grid = GridContainer.new(); choice_grid.name = "TurnDecisionChoices"
+		choice_grid.add_theme_constant_override("h_separation", 6)
+		choice_grid.add_theme_constant_override("v_separation", 4)
+		body.add_child(choice_grid)
 	for choice in scene.get("choices", []):
 		var id := str(choice.get("id", ""))
 		var button := UI.button(str(choice.get("label", "Choose")), func() -> void:
@@ -52,9 +56,11 @@ func present(owner: Node, scene: Dictionary, chosen: Callable) -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.clip_text = true
 		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-			var compact: StyleBoxFlat = button.get_theme_stylebox(state).duplicate()
-			compact.set_content_margin_all(4); button.add_theme_stylebox_override(state, compact)
-		choices.append(button); choice_grid.add_child(button)
+			var button_style: StyleBoxFlat = button.get_theme_stylebox(state).duplicate()
+			button_style.set_content_margin_all(4); button.add_theme_stylebox_override(state, button_style)
+		choices.append(button)
+		if compact: body.add_child(button)
+		else: choice_grid.add_child(button)
 	sync40()
 
 func _process(_delta: float) -> void:
@@ -80,9 +86,11 @@ func sync40() -> void:
 	var ratio := Phone.logical_size(Phone.window_size()).x / maxf(1, viewport_size.x)
 	var bounds := Phone.safe_rect(viewport_size).grow(-8)
 	var portrait := viewport_size.y > viewport_size.x
-	var columns := mini(2, choices.size()) if portrait else choices.size()
-	choice_grid.columns = maxi(1, columns)
-	var rows := ceili(float(choices.size()) / choice_grid.columns)
+	var rows := choices.size()
+	if choice_grid != null:
+		var columns := mini(2, choices.size()) if portrait else choices.size()
+		choice_grid.columns = maxi(1, columns)
+		rows = ceili(float(choices.size()) / choice_grid.columns)
 	var minimum_height := (44 * rows + 4 * maxi(0, rows - 1) + 44) / ratio
 	message.add_theme_font_size_override("font_size", roundi(14 / ratio))
 	if hud != null and hud.overlay.has_meta("w52_commands_rect"):
@@ -100,6 +108,10 @@ func sync40() -> void:
 		# Non-phone fallback stays in a bottom dock, away from the actionable map.
 		bounds.position.y = maxf(bounds.position.y, bounds.end.y - minimum_height)
 		bounds.size.y = minimum_height
+		if choices.size() <= 2:
+			var right := bounds.end.x
+			bounds.size.x = minf(bounds.size.x, 350)
+			bounds.position.x = right - bounds.size.x
 	custom_minimum_size = Vector2.ZERO
 	size = bounds.size
 	position = bounds.position
