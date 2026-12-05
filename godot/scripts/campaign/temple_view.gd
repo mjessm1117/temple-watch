@@ -392,6 +392,12 @@ func _layout_phone_room_names() -> void:
 		panel.position -= global_position
 		occupied.append(panel)
 		if size.x < size.y: footer_top = minf(footer_top, panel.position.y - 4.0)
+	for button in buttons.values():
+		if not button.visible: continue
+		var target: Rect2 = button.get_rect()
+		target.position -= (Vector2(52, 52) - target.size).max(Vector2.ZERO) * 0.5
+		target.size = target.size.max(Vector2(52, 52))
+		occupied.append(target)
 	var bounds := Rect2(Vector2(4, chrome_bottom), Vector2(size.x - 8, maxf(0.0, footer_top - chrome_bottom)))
 	var order: Array[String] = []
 	var selected := str(host.get("selected_room")) if host != null else focused_room
