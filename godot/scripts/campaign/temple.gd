@@ -20,8 +20,7 @@ const Roster25 = preload("res://scripts/campaign/strat_roster.gd")
 const W25UI = preload("res://scripts/w25_temple_ui.gd")
 const RoomStory25 = preload("res://scripts/w25_menus_room_story.gd")
 const People44 = preload("res://scripts/campaign/w44_people_strip.gd")
-const TASK_RAIL_Y_RESERVED: float = 54.0
-const CUTAWAY_SAFE_TOP: float = 146.0
+const CUTAWAY_SAFE_TOP: float = 0.0
 var build_slot := "b0"
 var field_team: Array = []
 var edict_draft: Array = []
@@ -90,28 +89,11 @@ func _build_shell() -> void:
 			(room_button.get_node("RoomDetail") as Label).add_theme_font_size_override("font_size", 16)
 	temple_view.room_selected.connect(_open_room)
 	temple_view.room_hovered.connect(func(message: String): notice_label.text = message)
-	var head := UI.panel(Color(0.035, 0.075, 0.09, 0.94)); add_child(head)
-	head.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	head.offset_left = safe.x + (12 if compact else 20); head.offset_right = -safe.z - (12 if compact else 20)
-	head.offset_top = safe.y + (3 if compact else 14); head.offset_bottom = safe.y + (52 if compact else 106)
+	var head := UI.panel(Color(0.035, 0.075, 0.09, 0.94)); head.name = "TempleHeader"; add_child(head)
 	if compact:
 		var head_style: StyleBoxFlat = head.get_theme_stylebox("panel").duplicate()
 		head_style.set_content_margin_all(6); head.add_theme_stylebox_override("panel", head_style)
-	if compact and not portrait:
-		var rail_band := ColorRect.new()
-		rail_band.name = "TempleDecisionBand"
-		rail_band.color = Color(0.035, 0.075, 0.09, 0.96)
-		rail_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(rail_band)
-		rail_band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-		rail_band.offset_top = safe.y + TASK_RAIL_Y_RESERVED
-		rail_band.offset_bottom = safe.y + CUTAWAY_SAFE_TOP
 	W25UI.add_task_rail(self, compact, safe)
-	var task_rail := find_child("TaskRailCard", true, false) as Control
-	if task_rail != null and compact and not portrait:
-		task_rail.custom_minimum_size.y = 48
-		task_rail.offset_top = safe.y + TASK_RAIL_Y_RESERVED
-		task_rail.offset_bottom = task_rail.offset_top + 48
 	People44.add_rail(self, get_node("/root/CampaignFlow").story, campaign.state, safe)
 	var rows := UI.column(5); head.add_child(rows)
 	var title := HBoxContainer.new(); rows.add_child(title)
@@ -124,6 +106,14 @@ func _build_shell() -> void:
 	rows.add_child(resources)
 	if compact: resources.hide()
 	HomeResources.add_row(resources, campaign)
+	if compact and title.get_child(0) is VBoxContainer:
+		var brand_stack := title.get_child(0) as VBoxContainer
+		brand_stack.remove_child(brand)
+		title.remove_child(brand_stack)
+		brand_stack.queue_free()
+		title.add_child(brand)
+		title.move_child(brand, 0)
+		if not portrait: status_label.hide()
 	resources.add_child(HomeResources.power_label(campaign))
 	resources.add_child(UI.label("Order Darkness  %d/100" % int(campaign.state.orderDark), 13, Color("b5a2d3")))
 	if compact and Phone.logical_size(Phone.window_size()).x < 700:
@@ -143,35 +133,12 @@ func _build_shell() -> void:
 		for child in row.get_children():
 			if child is Label: child.autowrap_mode = TextServer.AUTOWRAP_OFF
 	Nav.build(self, compact, safe)
-	var readout := UI.column(5); add_child(readout); readout.position = Vector2(25, 172); readout.size.x = 200
-	readout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	readout.add_child(UI.label("THE ORDER ENDURES", 13, UI.ACCENT))
-	var active := 0; var wounded := 0; var built := 0
-	for r in campaign.state.roster:
-		if str(r.status) == "active": active += 1
-		if int(r.wound) > 0: wounded += 1
-	for level in campaign.state.wings.values():
-		if int(level) > 0: built += 1
-	readout.add_child(UI.label("%d active · %d wounded\n%d / 8 wings online\n%d missions waiting" % [active, wounded, built, campaign.state.options.size()], 13, UI.MUTED))
-	readout.add_child(HomeResources.power_label(campaign))
-	readout.add_child(UI.label("%d staff · squad %d\nSith Darkness %d / 12" % [campaign.state.facility.workers.size(), campaign.squad_capacity(), campaign.darkness_segments()], 13, UI.ACCENT))
-	if compact: readout.hide()
+	Nav.build_readout(self)
 	mini_galaxy = GalaxyCard.new(); add_child(mini_galaxy)
 	mini_galaxy.setup(campaign, compact)
 	mini_galaxy.opened.connect(_open_galaxy)
-	mini_galaxy.position = Vector2(get_viewport_rect().size.x - safe.z - mini_galaxy.custom_minimum_size.x - 12, safe.y + 64) if compact and not portrait else Vector2(safe.x + (12 if compact else 25), safe.y + (64 if compact else 340))
-	if compact and not portrait:
-		for child in mini_galaxy.get_children():
-			if child is Label and child.visible:
-				child.text = "GALAXY"; child.size.x = 104
-				child.add_theme_font_size_override("font_size", 14)
-	if portrait: mini_galaxy.hide()
 	station_panel = UI.panel(UI.SURFACE_RAISED); add_child(station_panel)
 	station_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	station_panel.anchor_left = 0.0 if portrait else 0.53 if compact else 0.55; station_panel.offset_left = safe.x + 12 if portrait else 0
-	station_panel.anchor_top = 1.0 if portrait else 0.0
-	station_panel.offset_top = -minf(440.0, get_viewport_rect().size.y * 0.53) if portrait else safe.y + (58 if compact else 113); station_panel.offset_right = -safe.z - 12 if portrait else -safe.z - 12 if compact else -20
-	station_panel.offset_bottom = -safe.w - (118 if portrait else 66 if compact else 100)
 	station_panel.visible = panel_open
 	var column := UI.column(8); station_panel.add_child(column)
 	var top := HBoxContainer.new(); column.add_child(top)
@@ -184,11 +151,13 @@ func _build_shell() -> void:
 	page_content = UI.column(13); page_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL; scroll.add_child(page_content)
 	if compact:
 		_build_room_picker()
-		if portrait: room_picker.show()
 		phone_grid = null
 	Nav.layout_station(self)
+	Nav.layout_regions(self)
+	var background := ColorRect.new(); background.name = "TempleBackground"; background.color = UI.BG
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE; background.z_index = -1; add_child(background)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_sync_ui_safe_rect.call_deferred()
-
 func _build_room_picker() -> void:
 	var safe := Phone.safe_margins(get_viewport_rect().size)
 	room_picker = UI.panel(UI.SURFACE_RAISED); room_picker.visible = false
@@ -303,7 +272,7 @@ func _close_station() -> void:
 		station_panel.hide(); return
 	panel_tween = create_tween()
 	panel_tween.tween_property(station_panel, "modulate:a", 0.0, 0.16)
-	panel_tween.tween_callback(func(): station_panel.hide())
+	panel_tween.tween_callback(func(): station_panel.hide(); Nav.layout_regions(self))
 
 func _slide_station() -> void:
 	if not is_inside_tree() or is_queued_for_deletion() or not panel_open: return
@@ -313,10 +282,10 @@ func _slide_station() -> void:
 		await get_tree().create_timer(0.5).timeout
 		if not is_inside_tree() or is_queued_for_deletion() or not panel_open: return
 	station_panel.show()
-	_sync_decision_rails()
-	_sync_ui_safe_rect.call_deferred()
 	Nav.layout_station(self)
 	if page == "People": People44.layout_panel(self)
+	_sync_decision_rails()
+	_sync_ui_safe_rect.call_deferred()
 	if Prefs.get_value("motion"):
 		station_panel.modulate.a = 1.0; return
 	station_panel.modulate.a = 0.0
@@ -418,22 +387,10 @@ func _remember25() -> void:
 		if button != null: button.hide()
 
 func _sync_decision_rails() -> void:
-	var people_open := panel_open and page == "People"
-	var task_rail := find_child("TaskRailCard", true, false) as Control
-	var people_rail := find_child("People44Rail", true, false) as Control
-	if task_rail != null: task_rail.visible = not people_open and (not panel_open or page != "Research")
-	if people_rail != null: people_rail.visible = not people_open
-	var band := find_child("TempleDecisionBand", true, false) as Control
-	if band != null: band.visible = not people_open
+	Nav.sync_decision_rails(self)
 
 func _sync_ui_safe_rect() -> void:
-	if not is_instance_valid(temple_view) or not temple_view.is_inside_tree() or not temple_view.has_method("set_ui_safe_rect"): return
-	var covered := Rect2()
-	if is_instance_valid(station_panel) and panel_open:
-		covered = station_panel.get_global_rect()
-	elif is_instance_valid(room_picker) and room_picker.visible:
-		covered = room_picker.get_global_rect()
-	temple_view.call("set_ui_safe_rect", covered)
+	Nav.sync_safe_rect(self)
 
 func _card(title: String, description: String = "") -> VBoxContainer:
 	var panel := UI.panel(UI.SURFACE_RAISED); page_content.add_child(panel)
