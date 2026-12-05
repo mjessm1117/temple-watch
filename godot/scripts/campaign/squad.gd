@@ -437,7 +437,10 @@ func _confirm_skill() -> void:
 func _tab(tab: String) -> void:
 	hide_purchase_review()
 	drawer_tab = tab; armory_skills = false; _layout(); _build_drawer(); _layout()
-	drawer_content.modulate.a = 0.3; create_tween().tween_property(drawer_content, "modulate:a", 1.0, 0.16)
+	if has_meta("w52_fixed_frame"):
+		drawer_content.modulate.a = 1.0
+	else:
+		drawer_content.modulate.a = 0.3; create_tween().tween_property(drawer_content, "modulate:a", 1.0, 0.16)
 
 func _tab_armory_skills() -> void:
 	hide_purchase_review()
