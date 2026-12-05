@@ -81,6 +81,9 @@ func end_turn() -> void:
 	if g.mission.phase != "player" or g.mission.result != "":
 		reset_end(); return
 	cancel_handoff()
+	if hud.open_card != "": hud._close()
+	if str(g.action) not in ["move", "free"] or g.preview_tile.x >= 0:
+		g._cancel_order()
 	# Only this HUD's current context can authorize its second tap.
 	if not hud.end_confirm: g.end_turn_armed = false
 	g._request_end_turn()
@@ -95,6 +98,8 @@ func end_turn() -> void:
 		hud.end_button.text = "END TURN?"; hud.end_button.set_pressed_no_signal(true)
 	else: reset_end()
 	sync()
+	var decision = g.get_meta("w40_turn_decision") if g.has_meta("w40_turn_decision") else null
+	if is_instance_valid(decision): decision.sync40()
 
 func sync() -> void:
 	if hud == null or not is_instance_valid(hud.overlay): return
@@ -112,8 +117,13 @@ func sync() -> void:
 	var portrait := area.y > area.x
 	var status_box := Rect2(left, area.y - 64, maxf(44, right - left), 56)
 	if portrait: status_box = Rect2(8, area.y - 70, maxf(44, hud.end_button.position.x - 16), 62)
+	if hud.overlay.has_meta("w52_notice_rect"):
+		status_box = hud.overlay.get_meta("w52_notice_rect")
+	elif hud.overlay.has_meta("w52_commands_rect"):
+		status_box = hud.overlay.get_meta("w52_commands_rect")
 	var ratio := preload("res://scripts/phone_layout.gd").logical_size(preload("res://scripts/phone_layout.gd").window_size()).x / maxf(1, hud.root_control.size.x)
-	var cancel_width := maxf(52, 60 / ratio)
+	var cancel_width := maxf(44, 84 / ratio)
+	end_cancel40.add_theme_font_size_override("font_size", roundi(14 / ratio))
 	preload("res://scripts/hud_phone_layout.gd").place(end_notice, Rect2(status_box.position, Vector2(maxf(0, status_box.size.x - cancel_width - 6), status_box.size.y)))
 	preload("res://scripts/hud_phone_layout.gd").place(end_cancel40, Rect2(status_box.end.x - cancel_width, status_box.position.y, cancel_width, status_box.size.y))
 	preload("res://scripts/hud_phone_layout.gd").place(handoff_button, status_box)
@@ -122,8 +132,10 @@ func sync() -> void:
 		invalid = invalid or g.selected_id != (handoff_next if handoff_panning else handoff_actor)
 		if invalid or (handoff_panning and (g.camera_tween == null or not g.camera_tween.is_running())):
 			handoff_serial = -1
-	handoff_button.visible = handoff_serial >= 0 and hud.open_card == "" and not hud.end_confirm
-	result_plate.visible = Time.get_ticks_msec() < result_until
+	var decision = g.get_meta("w40_turn_decision") if g.has_meta("w40_turn_decision") else null
+	var deciding: bool = is_instance_valid(decision) and decision.visible
+	handoff_button.visible = handoff_serial >= 0 and hud.open_card == "" and not hud.end_confirm and not deciding and not hud.overlay.has_meta("w52_commands_rect")
+	result_plate.visible = Time.get_ticks_msec() < result_until and not deciding and not hud.end_confirm and hud.open_card == ""
 	if result_plate.visible: place_result()
 
 func _process(_delta: float) -> void:
@@ -222,6 +234,16 @@ func show_impact_result(actor_name: String, result: String, damage: int) -> void
 func place_result() -> void:
 	var g = hud.g
 	var area: Vector2 = hud.overlay.size
+	if hud.overlay.has_meta("w52_radio_rect"):
+		var dock: Rect2 = hud.overlay.get_meta("w52_radio_rect")
+		var compact_style: StyleBoxFlat = result_plate.get_theme_stylebox("panel").duplicate()
+		compact_style.set_content_margin_all(0)
+		result_plate.add_theme_stylebox_override("panel", compact_style)
+		result_label.add_theme_font_size_override("font_size", 12)
+		result_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		result_label.clip_text = true
+		preload("res://scripts/hud_phone_layout.gd").place(result_plate, dock)
+		return
 	var width := minf(360, area.x - 156)
 	if area.y > area.x: width = area.x - 24
 	var blocked: Array[Rect2] = []

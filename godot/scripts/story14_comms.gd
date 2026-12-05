@@ -292,7 +292,7 @@ func _update_input_filter(g: Node) -> void:
 	var mission = g.get("mission")
 	var enemy_active: bool = g.get("playing_enemy_events") == true or (mission != null and mission.get("phase") == "enemy")
 	var phone_bark: bool = g.get("hud_controls") != null and g.hud_controls.phone != null
-	# Phone barks sit over the board; keep moves and camera gestures available beneath them.
+	# Comms use a reserved HUD line and never consume battlefield gestures.
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE if enemy_active or phone_bark else Control.MOUSE_FILTER_STOP
 
 func _build(g: Node) -> void:
@@ -304,22 +304,34 @@ func _build(g: Node) -> void:
 	card.custom_minimum_size = Vector2(minf(312.0,width-24.0),68)
 	card.add_theme_stylebox_override("panel",UI.style(Color(0.04,0.075,0.085,0.96),UI.ACCENT))
 	card.gui_input.connect(_gui_input)
+	var compact: bool = g.get("hud_controls") != null and g.hud_controls.phone != null
+	if compact:
+		var compact_style := UI.style(Color(0.04,0.075,0.085,0.96), UI.ACCENT)
+		compact_style.set_content_margin_all(0)
+		card.add_theme_stylebox_override("panel", compact_style)
+		card.custom_minimum_size = Vector2.ZERO
 	layer.add_child(card)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",8)
 	card.add_child(row)
 	face = Portraits.picture("Jedi Council",Vector2(42,52))
 	row.add_child(face)
+	face.visible = not compact
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(column)
 	who_label = UI.label("",14,UI.ACCENT)
-	column.add_child(who_label)
+	if compact:
+		who_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		who_label.clip_text = true
+		who_label.custom_minimum_size.x = 86
+		row.add_child(who_label); row.move_child(who_label, 1)
+	else: column.add_child(who_label)
 	text_label = UI.label("",14,UI.TEXT)
 	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text_label.max_lines_visible = 2
+	text_label.max_lines_visible = 1 if compact else 2
 	text_label.clip_text = true
-	text_label.custom_minimum_size.y = 36
+	text_label.custom_minimum_size.y = 0 if compact else 36
 	column.add_child(text_label)
 	for child in card.find_children("*", "Control", true, false): child.mouse_filter = Control.MOUSE_FILTER_IGNORE

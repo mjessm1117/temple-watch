@@ -1,0 +1,118 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TAP16 geometry root=(844, 390) physical=(0, 0) phone=true
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneEndTurn: battle font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/SquadStrip52/SquadMember0: battle font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/SquadStrip52/SquadMember1: battle font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/SquadStrip52/SquadMember2: battle font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/SquadStrip52/SquadMember3: battle font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/BackupCallerBadge40: battle font below 14 CSS pixels
+TAP16 battle visible buttons=18 custom surfaces=1
+TAP16 battle-unit visible buttons=1 custom surfaces=0
+TAP16 battle-target visible buttons=1 custom surfaces=0
+TAP16 battle-more visible buttons=0 custom surfaces=0
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1138: battle-menu font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1139: battle-menu font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1140: battle-menu font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1141: battle-menu font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1142: battle-menu font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1143: battle-menu font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1144: battle-menu font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1145: battle-menu font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1138: battle-menu horizontal gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1139
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1138: battle-menu vertical gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1141
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1139: battle-menu horizontal gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1140
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1139: battle-menu vertical gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1142
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1140: battle-menu vertical gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1143
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1141: battle-menu horizontal gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1142
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1141: battle-menu vertical gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1144
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1142: battle-menu horizontal gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1143
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1142: battle-menu vertical gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1145
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1144: battle-menu horizontal gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneDetails/@VBoxContainer@910/@ScrollContainer@913/@VBoxContainer@914/@GridContainer@1137/@Button@1145
+TAP16 battle-menu visible buttons=9 custom surfaces=0
+TAP16 battle-settings visible buttons=0 custom surfaces=0
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/AimStrip/@VBoxContainer@588/AimTargetRow/@HBoxContainer@590/AimPreviousTarget: aim font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/AimStrip/@VBoxContainer@588/AimTargetRow/@HBoxContainer@590/AimNextTarget: aim font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/AimStrip/@VBoxContainer@588/AimTargetRow/@HBoxContainer@590/AimCancel: aim font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneEndTurn: aim font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/SquadStrip52/SquadMember0: aim font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/SquadStrip52/SquadMember1: aim font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/SquadStrip52/SquadMember2: aim font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/SquadStrip52/SquadMember3: aim font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/BackupCallerBadge40: aim font below 14 CSS pixels
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/AimStrip/@VBoxContainer@588/AimTargetRow/@HBoxContainer@590/AimPreviousTarget: aim vertical gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/UnitPlate/@HBoxContainer@599/UnitCard
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/AimStrip/@VBoxContainer@588/AimTargetRow/@HBoxContainer@590/AimPreviousTarget: aim vertical gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/UnitPlate
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/AimStrip/@VBoxContainer@588/AimTargetRow/@HBoxContainer@590/AimNextTarget: aim vertical gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/SquadStrip52/SquadMember3
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/AimStrip/@VBoxContainer@588/AimTargetRow/@HBoxContainer@590/AimNextTarget: aim vertical gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/SquadStrip52/UnitNext
+TAP16 FAIL /root/RescueMission/@CanvasLayer@69/@Control@70/AimStrip/@VBoxContainer@588/AimTargetRow/@HBoxContainer@590/AimCancel: aim vertical gap below 8 to /root/RescueMission/@CanvasLayer@69/@Control@70/PhoneBattleHUD/PhoneEndTurn
+TAP16 aim visible buttons=13 custom surfaces=1
+TAP16 pause visible buttons=3 custom surfaces=0
+TAP16 settings visible buttons=37 custom surfaces=0
+TAP16 FAIL /root/Temple/TempleHeader/@VBoxContainer@2104/@HBoxContainer@2105/RoomsDrawer: temple-home overlaps /root/Temple/TaskRailCard: [P: (155.3116, 10.0), S: (80.0, 44.0)] / [P: (221.8, 6.0), S: (289.5333, 44.0)]
+TAP16 FAIL /root/Temple/TaskRailCard: temple-home horizontal gap below 8 to /root/Temple/People44Rail
+TAP16 temple-home visible buttons=32 custom surfaces=0
+TAP16 temple-rooms visible buttons=22 custom surfaces=0
+TAP16 galaxy visible buttons=2 custom surfaces=1
+TAP16 galaxy-briefing visible buttons=13 custom surfaces=1
+TAP16 roster visible buttons=9 custom surfaces=0
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SelectedSoldier/PreviousSoldier: armory font below 14 CSS pixels
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SelectedSoldier/NextSoldier: armory font below 14 CSS pixels
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/GearSummary/Summary_weapon: armory font below 14 CSS pixels
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/GearSummary/Summary_armor: armory font below 14 CSS pixels
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/GearSummary/Summary_utility: armory font below 14 CSS pixels
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/GearSummary/Summary_basic: armory font below 14 CSS pixels
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/InlineSlot_weapon: armory font below 14 CSS pixels
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/InlineSlot_armor: armory font below 14 CSS pixels
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/InlineSlot_utility: armory font below 14 CSS pixels
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/InlineSlot_basic: armory font below 14 CSS pixels
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/PreviousSlots: armory font below 14 CSS pixels
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/NextSlots: armory font below 14 CSS pixels
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/GearSummary/Summary_weapon: armory vertical gap below 8 to /root/Squad/@ColorRect@2344/SoldierFrame/GearSummary/Summary_armor
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/GearSummary/Summary_armor: armory vertical gap below 8 to /root/Squad/@ColorRect@2344/SoldierFrame/GearSummary/Summary_utility
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/GearSummary/Summary_utility: armory vertical gap below 8 to /root/Squad/@ColorRect@2344/SoldierFrame/GearSummary/Summary_basic
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierTabs/Tab_arsenal: armory horizontal gap below 8 to /root/Squad/@ColorRect@2344/SoldierFrame/SoldierTabs/Tab_roster
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierTabs/Tab_roster: armory horizontal gap below 8 to /root/Squad/@ColorRect@2344/SoldierFrame/SoldierTabs/Tab_skills
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/InlineSlot_weapon: armory vertical gap below 8 to /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/InlineSlot_armor
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/InlineSlot_armor: armory vertical gap below 8 to /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/InlineSlot_utility
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/InlineSlot_utility: armory vertical gap below 8 to /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/InlineSlot_basic
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/InlineSlot_basic: armory vertical gap below 8 to /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/PreviousSlots
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/InlineSlot_basic: armory vertical gap below 8 to /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/FixedInventory/@VBoxContainer@2508/InlineGear/NextSlots
+TAP16 armory visible buttons=16 custom surfaces=0
+TAP16 FAIL /root/Squad/@ScrollContainer@2342/@HBoxContainer@2343/Card_u1/RosterContent/@Button@2490/SoldierName: armory name exceeds label: 35.0 > 5.0
+TAP16 FAIL /root/Squad/@ScrollContainer@2342/@HBoxContainer@2343/Card_u2/RosterContent/@Button@2492/SoldierName: armory name exceeds label: 45.0 > 5.0
+TAP16 FAIL /root/Squad/@ScrollContainer@2342/@HBoxContainer@2343/Card_u5/RosterContent/@Button@2498/SoldierName: armory name exceeds label: 33.0 > 5.0
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u1: swap roster action is missing
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u1: swap roster name clipped at start: Kira Venn · Guardian · IN SQUAD
+READY · fatigue 0/100 · Selected soldier / Kira Venn
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u1: swap roster name and action exceed width: 446.0 > 429.0
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u2: swap roster action is missing
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u2: swap roster name clipped at start: Tor Saalen · Consular · IN SQUAD
+READY · fatigue 0/100 · Bond 0 (0 pts) / Tor Saalen
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u2: swap roster name and action exceed width: 435.0 > 429.0
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u3: swap roster action is missing
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u3: swap roster name clipped at start: Sgt. Rhal Dax · Trooper · IN SQUAD
+READY · fatigue 0/100 · Bond 0 (0 pts) / Sgt. Rhal Dax
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u3: swap roster name and action exceed width: 445.0 > 429.0
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u4: swap roster action is missing
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u4: swap roster name clipped at start: Ilsa Myr · Scout · IN SQUAD
+READY · fatigue 0/100 · Bond 0 (0 pts) / Ilsa Myr
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u5: swap roster action is missing
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u5: swap roster name clipped at start: Doc Bren · Medic · IN SQUAD
+READY · fatigue 0/100 · Bond 0 (0 pts) / Doc Bren
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u6: swap roster action is missing
+TAP16 FAIL /root/Squad/@ColorRect@2344/SoldierFrame/SoldierContent/Teammate_u6: swap roster name clipped at start: Grak Ordo · Heavy · SWAP IN
+READY · fatigue 0/100 · Bond 0 (0 pts) / Grak Ordo
+TAP16 story-choice visible buttons=5 custom surfaces=0
+TAP16 TEST RESULTS: 180 checks, 80 failures
+WARNING: 108 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 52 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 21 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 27 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)

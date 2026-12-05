@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: portrait move cost is visible above tray
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/decision22_test.gd:21)
+       [1] layout_check (res://tests/decision22_test.gd:93)
+ERROR: AimStrip aim control inside phone at (390, 844): [P: (8.0, 632.0), S: (374.0, 100.0)]
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/decision22_test.gd:21)
+       [1] layout_check (res://tests/decision22_test.gd:100)
+ERROR: aim controls are separate at (390, 844)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/decision22_test.gd:21)
+       [1] layout_check (res://tests/decision22_test.gd:101)
+ERROR: portrait readout clears lower aim controls at (390, 844)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/decision22_test.gd:21)
+       [1] layout_check (res://tests/decision22_test.gd:104)
+DECISION22 TEST RESULTS: 31 checks, 4 failures
+WARNING: 108 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 52 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 21 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 27 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)

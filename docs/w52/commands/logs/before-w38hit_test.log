@@ -1,0 +1,121 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: absent BAR hook explicitly exercises fallback
+PASS: floating result clamps edge/radio position (-80.0, -60.0)
+PASS: floating result does not intercept touch
+PASS: floating result clamps edge/radio position (840.0, -60.0)
+PASS: floating result does not intercept touch
+PASS: floating result clamps edge/radio position (-80.0, 385.0)
+PASS: floating result does not intercept touch
+PASS: floating result clamps edge/radio position (840.0, 385.0)
+PASS: floating result does not intercept touch
+PASS: floating result clamps edge/radio position (535.3333, 56.0)
+PASS: floating result does not intercept touch
+PASS: rapid same-target results remain separate
+PASS: rapid results remain on screen and clear radio/objective
+PASS: HIT starts with prior result retired
+PASS: HIT radio active
+PASS: HIT creates exactly one fallback result
+PASS: HIT label has exact outcome and damage
+PASS: HIT result visibly readable
+PASS: HIT cue payload matches event
+PASS: HIT result remains in viewport and clears active radio/objective
+PASS: HIT emits no duplicate fallback while animating
+PASS: HIT shared presentation completes
+PASS: HIT emits correct ordered battle events: ["hit"]
+PASS: HIT event damage matches deterministic outcome
+PASS: HIT retains D35 flash and directional flinch
+PASS: HIT crit accent is distinct from ordinary hit/kill
+PASS: HIT leaves victim standing
+PASS: MISS starts with prior result retired
+PASS: MISS radio active
+PASS: MISS creates exactly one fallback result
+PASS: MISS label has exact outcome and damage
+PASS: MISS result visibly readable
+PASS: MISS cue payload matches event
+PASS: MISS result remains in viewport and clears active radio/objective
+PASS: MISS emits no duplicate fallback while animating
+PASS: MISS shared presentation completes
+PASS: MISS emits correct ordered battle events: ["miss"]
+PASS: MISS event damage matches deterministic outcome
+PASS: MISS miss event retains precise outcome
+PASS: MISS event records actual missed bolt endpoint
+PASS: MISS marker and D35 puff land on missed path
+PASS: MISS bolt makes one contact at its actual endpoint
+PASS: MISS victim visibly reacts without falling
+PASS: MISS reaction returns model to original position
+PASS: MISS leaves victim standing
+PASS: CRIT starts with prior result retired
+PASS: CRIT radio active
+PASS: CRIT creates exactly one fallback result
+PASS: CRIT label has exact outcome and damage
+PASS: CRIT result visibly readable
+PASS: CRIT cue payload matches event
+PASS: CRIT result remains in viewport and clears active radio/objective
+PASS: CRIT emits no duplicate fallback while animating
+PASS: CRIT shared presentation completes
+PASS: CRIT emits correct ordered battle events: ["hit", "crit"]
+PASS: CRIT event damage matches deterministic outcome
+PASS: CRIT retains D35 flash and directional flinch
+PASS: CRIT crit accent is distinct from ordinary hit/kill
+PASS: CRIT leaves victim standing
+PASS: DEFLECT starts with prior result retired
+PASS: DEFLECT radio active
+PASS: DEFLECT creates exactly one fallback result
+PASS: DEFLECT label has exact outcome and damage
+PASS: DEFLECT result visibly readable
+PASS: DEFLECT cue payload matches event
+PASS: DEFLECT result remains in viewport and clears active radio/objective
+PASS: DEFLECT emits no duplicate fallback while animating
+PASS: DEFLECT shared presentation completes
+PASS: DEFLECT emits correct ordered battle events: ["miss"]
+PASS: DEFLECT event damage matches deterministic outcome
+PASS: DEFLECT miss event retains precise outcome
+PASS: DEFLECT event records actual missed bolt endpoint
+PASS: DEFLECT marker and D35 puff land on missed path
+PASS: DEFLECT bolt makes one contact at its actual endpoint
+PASS: DEFLECT victim visibly reacts without falling
+PASS: DEFLECT reaction returns model to original position
+PASS: DEFLECT leaves victim standing
+PASS: KILL starts with prior result retired
+PASS: KILL radio active
+PASS: KILL creates exactly one fallback result
+PASS: KILL label has exact outcome and damage
+PASS: KILL result visibly readable
+PASS: KILL cue payload matches event
+PASS: KILL result remains in viewport and clears active radio/objective
+PASS: KILL emits no duplicate fallback while animating
+PASS: KILL shared presentation completes
+PASS: KILL emits correct ordered battle events: ["hit", "kill"]
+PASS: KILL event damage matches deterministic outcome
+PASS: KILL retains D35 flash and directional flinch
+PASS: KILL crit accent is distinct from ordinary hit/kill
+PASS: KILL starts existing fall and removes living view
+PASS: KILL retains 300 ms hold
+PASS: DEFLECT has a distinct visual accent from MISS
+PASS: compact enemy card preserves exact HIT baseline label
+PASS: acting enemy remains visible outside compact card
+PASS: result leaves acting enemy visible
+PASS: HIT BAR hook receives one correct actor/result/damage
+PASS: HIT BAR hook suppresses floating fallback
+PASS: MISS BAR hook receives one correct actor/result/damage
+PASS: MISS BAR hook suppresses floating fallback
+PASS: CRIT BAR hook receives one correct actor/result/damage
+PASS: CRIT BAR hook suppresses floating fallback
+PASS: DEFLECT BAR hook receives one correct actor/result/damage
+PASS: DEFLECT BAR hook suppresses floating fallback
+PASS: KILL BAR hook receives one correct actor/result/damage
+PASS: KILL BAR hook suppresses floating fallback
+W38HIT RESULTS: 106 checks, 0 failures
+WARNING: 139 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 48 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 28 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 7 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 34 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)

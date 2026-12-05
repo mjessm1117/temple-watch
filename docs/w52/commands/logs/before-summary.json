@@ -1,0 +1,218 @@
+[
+  {
+    "suite": "battle12_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 6.7,
+    "result": "BATTLE12 TEST RESULTS: 22 checks, 0 failures"
+  },
+  {
+    "suite": "battle13_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 9.6,
+    "result": "BATTLE13 TEST RESULTS: 86 checks, 0 failures"
+  },
+  {
+    "suite": "battle19_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 13.4,
+    "result": "BATTLE19 TEST RESULTS: 157 checks, 0 failures"
+  },
+  {
+    "suite": "d30_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 7.6,
+    "result": "D30 TEST RESULTS: 69 checks, 0 failures"
+  },
+  {
+    "suite": "decision22_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 9.4,
+    "result": "DECISION22 TEST RESULTS: 61 checks, 0 failures"
+  },
+  {
+    "suite": "decision22_test-portrait",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 5.6,
+    "result": "DECISION22 TEST RESULTS: 31 checks, 0 failures"
+  },
+  {
+    "suite": "e31_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 8.3,
+    "result": "E31 RESULTS: 16 checks, 0 failures"
+  },
+  {
+    "suite": "hud18_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 11.2,
+    "result": "HUD18 TEST RESULTS: 72 checks, 0 failures"
+  },
+  {
+    "suite": "hud24_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 10.6,
+    "result": "HUD24: 369 checks, 0 failures"
+  },
+  {
+    "suite": "phone26_hud_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 11.1,
+    "result": "PHONE26: 2929 checks, 0 failures"
+  },
+  {
+    "suite": "phone29_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 15.5,
+    "result": "PHONE29 TEST RESULTS: 66 checks, 0 failures"
+  },
+  {
+    "suite": "phoneaim31_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 5.6,
+    "result": "PHONEAIM31 TEST RESULTS: 44 checks, 0 failures"
+  },
+  {
+    "suite": "phonehud28_test",
+    "exit": 1,
+    "script_errors": 0,
+    "fail_lines": 1,
+    "elapsed": 5.2,
+    "result": "PHONEHUD28: 67 checks, 1 failures"
+  },
+  {
+    "suite": "phoneui18_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 10.6,
+    "result": "PHONEUI18 TEST RESULTS: 542 checks, 0 failures"
+  },
+  {
+    "suite": "story14_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 3.9,
+    "result": "Story14: 188 checks, 0 failures"
+  },
+  {
+    "suite": "story29_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 3.1,
+    "result": "Story29: 126 checks, 0 failures"
+  },
+  {
+    "suite": "storydelivery22_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 7.1,
+    "result": "StoryDelivery22: 69 checks, 0 failures; opening taps 6 -> 6; briefing 5 -> 5; debrief 5 -> 5; max words 37 -> 37; max chars 232 -> 232"
+  },
+  {
+    "suite": "w34a_actionbar_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 23.6,
+    "result": "W34A: 136 checks, 0 failures"
+  },
+  {
+    "suite": "w38bar_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 15.8,
+    "result": "W38 BAR RESULTS: 76 checks, 0 failures"
+  },
+  {
+    "suite": "w38hit_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 19.5,
+    "result": "W38HIT RESULTS: 106 checks, 0 failures"
+  },
+  {
+    "suite": "w40_hud_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 415.8,
+    "result": "W40 HUD: 1220 checks, 0 failures"
+  },
+  {
+    "suite": "w41_battle_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 5.4,
+    "result": "W41 BATTLE: 294 checks, 0 failures"
+  },
+  {
+    "suite": "w42_numbers_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 12.9,
+    "result": "W42 NUMBERS RESULTS: 20 checks, 0 failures"
+  },
+  {
+    "suite": "w42_text_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 13.8,
+    "result": "W42 TEXT: 77 checks, 0 failures"
+  },
+  {
+    "suite": "w50_fps_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 1.3,
+    "result": "W50 FPS: 4 checks, 0 failures"
+  },
+  {
+    "suite": "tap16_test",
+    "exit": 1,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 5.4,
+    "result": "TAP16 TEST RESULTS: 176 checks, 42 failures"
+  },
+  {
+    "suite": "menus25_test",
+    "exit": 0,
+    "script_errors": 0,
+    "fail_lines": 0,
+    "elapsed": 8.2,
+    "result": "menus25_test: 37 checks, 0 failures"
+  }
+]

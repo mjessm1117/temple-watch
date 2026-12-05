@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHONEUI18 METRICS (844, 390) header_px=62.4 map_fraction=0.66
+PHONEUI18 BAND (844, 390) plate=[P: (8.0, 261.0), S: (220.0, 64.0)] tray=[P: (8.0, 54.0), S: (132.0, 199.0)] overlay=[P: (0.0, 0.0), S: (703.3333, 325.0)]
+PHONEUI18 METRICS (667, 375) header_px=62.4 map_fraction=0.64
+PHONEUI18 BAND (667, 375) plate=[P: (8.0, 248.5), S: (220.0, 64.0)] tray=[P: (8.0, 54.0), S: (132.0, 186.5)] overlay=[P: (0.0, 0.0), S: (555.8333, 312.5)]
+PHONEUI18 TEST RESULTS: 542 checks, 0 failures
+WARNING: 198 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 52 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 45 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 45 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
