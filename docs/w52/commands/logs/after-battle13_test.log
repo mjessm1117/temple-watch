@@ -1,0 +1,65 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: phone keeps Move and overflow reachable at turn start
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/battle13_test.gd:14)
+       [1] exercise (res://tests/battle13_test.gd:78)
+ERROR: phone mission objective and turn count fit
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/battle13_test.gd:14)
+       [1] exercise (res://tests/battle13_test.gd:87)
+ERROR: FIRE is reachable at (844, 390)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/battle13_test.gd:14)
+       [1] exercise (res://tests/battle13_test.gd:151)
+ERROR: phone uses 48 physical pixel icon touch buttons
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/battle13_test.gd:14)
+       [1] exercise (res://tests/battle13_test.gd:164)
+ERROR: phone uses 48 physical pixel icon touch buttons
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/battle13_test.gd:14)
+       [1] exercise (res://tests/battle13_test.gd:164)
+ERROR: phone shows at most five actions plus More
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/battle13_test.gd:14)
+       [1] exercise (res://tests/battle13_test.gd:165)
+ERROR: desktop shared utility is reachable through More
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/battle13_test.gd:14)
+       [1] exercise (res://tests/battle13_test.gd:111)
+ERROR: desktop More opens the shared revive action
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/battle13_test.gd:14)
+       [1] exercise (res://tests/battle13_test.gd:115)
+ERROR: desktop More fits after aim
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/battle13_test.gd:14)
+       [1] exercise (res://tests/battle13_test.gd:183)
+ERROR: desktop toolbar shows five actions plus More
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/battle13_test.gd:14)
+       [1] exercise (res://tests/battle13_test.gd:194)
+BATTLE13 TEST RESULTS: 100 checks, 10 failures
+WARNING: 156 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 52 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 33 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 36 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)

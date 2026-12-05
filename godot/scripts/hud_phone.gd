@@ -6,6 +6,8 @@ class LayoutGuard40 extends Node:
 		if phone != null and is_instance_valid(phone.overlay): phone.clear_overlay_collisions40()
 
 var g
+var command_deck
+var readout = preload("res://scripts/hud_phone_readout.gd").new()
 var night
 var overlay: Control
 var root_control: Control
@@ -36,7 +38,7 @@ var momentum_row: HBoxContainer
 var momentum_plate: Control
 var last_chain_momentum := -1
 var unit_plate: PanelContainer
-var camera_rail: VBoxContainer
+var camera_rail: GridContainer
 var camera_art: Control
 var unit_portrait: TextureRect
 var unit_plate_row: HBoxContainer
@@ -75,6 +77,7 @@ const Threat22 = preload("res://scripts/decision22_threat.gd")
 const AbilityHUD = preload("res://scripts/w30d_ability_hud.gd")
 func setup(game, night_hud, root: Control, top: Control, left: Control, right: Control, bottom: Control, abilities: HFlowContainer) -> void:
 	g = game; night = night_hud
+	readout.h = self
 	root_control = root
 	top.hide(); left.hide(); right.hide(); bottom.hide()
 	overlay = Control.new(); overlay.name = "PhoneBattleHUD"
@@ -173,7 +176,7 @@ func setup(game, night_hud, root: Control, top: Control, left: Control, right: C
 	unit_card = _button("UNIT", _toggle.bind("unit")); unit_card.name = "UnitCard"
 	unit_card.custom_minimum_size = Vector2(48, 44)
 	unit_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	unit_card.add_theme_font_size_override("font_size", 12); plate_row.add_child(unit_card)
+	unit_card.add_theme_font_size_override("font_size", 1); plate_row.add_child(unit_card)
 	unit_card.clip_text = true
 	unit_card.clip_contents = true
 	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
@@ -195,7 +198,7 @@ func setup(game, night_hud, root: Control, top: Control, left: Control, right: C
 		if direction < 0: arrow.hide()
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			arrow.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	camera_rail = VBoxContainer.new(); camera_rail.name = "CameraRail"
+	camera_rail = GridContainer.new(); camera_rail.name = "CameraRail"
 	camera_rail.add_theme_constant_override("separation", 8)
 	preload("res://scripts/hud_phone_layout.gd").place(camera_rail, Rect2(layout.camera.position - Vector2(4, 0), layout.camera.size)); overlay.add_child(camera_rail)
 	for entry in [["L", -1], ["C", 0], ["R", 1]]:
@@ -208,7 +211,8 @@ func setup(game, night_hud, root: Control, top: Control, left: Control, right: C
 		button.custom_minimum_size = Vector2(44, 44); camera_rail.add_child(button)
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	camera_art = preload("res://scripts/hud_phone_camera_art.gd").new()
+	camera_art = preload("res://scripts/hud_command_camera_art.gd").new()
+	camera_art.buttons = camera_rail.get_children()
 	camera_art.name = "CameraArt"
 	preload("res://scripts/hud_phone_layout.gd").place(camera_art, Rect2(layout.camera.position - Vector2(4, 0), layout.camera.size))
 	overlay.add_child(camera_art)
@@ -265,52 +269,33 @@ func setup(game, night_hud, root: Control, top: Control, left: Control, right: C
 	var move_controls = preload("res://scripts/w29a_move_controls.gd").new(); move_controls.g = g; overlay.add_child(move_controls)
 	bar_flow = preload("res://scripts/w38bar_flow.gd").new(); bar_flow.setup(self); overlay.add_child(bar_flow)
 	var final_guard := LayoutGuard40.new(); final_guard.name = "HudLayoutGuard40"; final_guard.phone = self; final_guard.process_priority = 102; overlay.add_child(final_guard)
+	command_deck = preload("res://scripts/hud_command_deck.gd").new()
+	command_deck.setup(self)
+	overlay.add_child(command_deck)
 	root_control.resized.connect(_relayout)
 	_relayout.call_deferred()
 func _relayout() -> void:
 	AbilityHUD.relayout(self)
+	if command_deck != null: command_deck.layout()
 	_layout_readout39()
 	if g.has_meta("story_comms"):
 		var comms = g.get_meta("story_comms")
 		if is_instance_valid(comms.card) and comms.card.visible: place_radio40(comms.card)
 	if g.hud_controls != null and g.hud_controls.aim_ui != null:
 		g.hud_controls.aim_ui._layout_landscape39.call_deferred()
-
 func layout_objective40() -> void:
-	var left := 60.0
-	var portrait := overlay.size.y > overlay.size.x
-	var picker = g.hud_controls.backup_picker40
-	if picker != null and is_instance_valid(picker.badge) and picker.badge.visible:
-		var badge_width := 96.0 if portrait else 132.0
-		if not portrait: left = ability_tray.get_rect().end.x + 8.0
-		picker.badge.add_theme_constant_override("icon_max_width", 20 if portrait else 28)
-		preload("res://scripts/hud_phone_layout.gd").place(picker.badge, Rect2(left, 0, badge_width, 44))
-		left += badge_width + 8
-	var right := overlay.size.x - menu_button.custom_minimum_size.x - 16
-	var height := 52.0 if portrait else 44.0
-	objective_summary.clip_text = portrait
-	objective_summary.max_lines_visible = 3 if portrait else -1
-	objective_summary.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if portrait else VERTICAL_ALIGNMENT_TOP
-	objective_summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if portrait else TextServer.OVERRUN_NO_TRIMMING
-	if portrait: objective_summary.add_theme_constant_override("line_spacing", 0)
-	else: objective_summary.remove_theme_constant_override("line_spacing")
-	preload("res://scripts/hud_phone_layout.gd").place(objective_summary, Rect2(left, 0.0 if portrait else 2.0, maxf(0, right - left), height))
+	if command_deck != null: command_deck.layout_header()
 	_refresh_objective40()
-
 func _refresh_objective40() -> void:
 	var cue: Dictionary = night.objective_cue(g.mission)
-	var compact := overlay.size.y > overlay.size.x and bool(cue.hold)
-	objective_summary.autowrap_mode = TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
-	objective_summary.text = str(cue.summary).to_upper()
-	if compact:
-		var counts := "%d %s · %d %s" % [cue.allies, "ally" if cue.allies == 1 else "allies", cue.hostiles, "foe" if cue.hostiles == 1 else "foes"]
-		var font := objective_summary.get_theme_font("font")
-		var font_size := objective_summary.get_theme_font_size("font_size")
-		if font.get_string_size(counts, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > objective_summary.size.x:
-			counts = "%d vs %d in zone" % [cue.allies, cue.hostiles]
-		objective_summary.text = "GATE %d HP\n%s %d/%d\n%s" % [cue.gate_hp, "STALLED" if cue.contested else "HOLD", cue.held, cue.total, counts]
+	objective_summary.text = str(cue.summary)
+	if bool(cue.hold):
+		var contest := "outnumber" if bool(g.mission.spec.get("first_mission", false)) else "match or outnumber"
+		objective_summary.text = "HOLD %d/%d · GATE %d HP · Zone %d allies/%d foes\nAdvances after enemy phase unless 2+ foes %s allies in zone." % [cue.held, cue.total, cue.gate_hp, cue.allies, cue.hostiles, contest]
+	else:
+		objective_summary.text = str(cue.detail)
+	objective_summary.text = "T%d · " % g.mission.turn + objective_summary.text
 	objective_summary.tooltip_text = str(cue.detail)
-
 func _button(title: String, action: Callable) -> Button:
 	var button := Button.new(); button.text = title; button.focus_mode = Control.FOCUS_NONE
 	preload("res://scripts/campaign/ui.gd").style_button(button)
@@ -319,10 +304,10 @@ func _button(title: String, action: Callable) -> Button:
 	return button
 func hud_safe_rect28() -> Rect2:
 	if not is_instance_valid(overlay): return Rect2()
-	var box: Rect2 = preload("res://scripts/hud_phone_layout.gd").boxes(overlay.size).map
+	var box: Rect2 = command_deck.boxes.map if command_deck != null and not command_deck.boxes.is_empty() else preload("res://scripts/hud_phone_layout.gd").boxes(overlay.size).map
 	box.position += overlay.global_position
 	var blocked: Array[Rect2] = []
-	for control in [odds_plate, popup, enemy_card]:
+	for control in [odds_plate, popup, enemy_card, camera_rail]:
 		if is_instance_valid(control) and control.is_visible_in_tree(): blocked.append(control.get_global_rect())
 	var decision = g.get_meta("w40_turn_decision") if g.has_meta("w40_turn_decision") else null
 	if is_instance_valid(decision) and decision.is_visible_in_tree(): blocked.append(decision.get_global_rect())
@@ -345,119 +330,17 @@ static func clear_board_rect40(base: Rect2, blocked: Array[Rect2]) -> Rect2:
 	for candidate in candidates:
 		if candidate.get_area() > best.get_area(): best = candidate
 	return best
-
 func hud_scale28() -> float:
 	return root_control.get_window().content_scale_factor if is_instance_valid(root_control) else 1.0
 func _place_reinforcement() -> void:
 	if feedback.reinforcement == null: return
 	feedback.reinforcement.hide()
 func _refresh_odds() -> void:
-	if odds_plate == null: return
-	if g.hud_controls != null and g.hud_controls.preview_card26 != null:
-		g.hud_controls.preview_card26.hide()
-	var actor: Dictionary = g.mission.unit_by_id(g.selected_id)
-	var target: Dictionary = g.mission.unit_by_id(g.target_id)
-	var kind: String = Targeting22.preview_kind40(g)
-	var active: bool = kind != "" and g.mission.phase == "player" and g.mission.result == "" and not actor.is_empty()
-	var move_preview: Dictionary = g.hud_controls.move_decision
-	var moving: bool = not active and g.action == "move" and not move_preview.is_empty()
-	odds_plate.visible = (active or moving) and open_card == ""
-	unit_plate.visible = true
-	if not active and not moving:
-		feedback.refresh_odds(); return
-	odds_hit.add_theme_color_override("font_color", Color("f2d99a"))
-	odds_badge.add_theme_color_override("font_color", Color("e0bd78"))
-	if moving:
-		odds_title.text = "DESTINATION %d, %d" % [g.hud_controls.move_destination.x, g.hud_controls.move_destination.y]
-		odds_hit.text = "1 ACTION" if int(move_preview.ap) == 1 else "DASH · 2 AP"
-		odds_hit.add_theme_color_override("font_color", Color("60b9ff") if int(move_preview.ap) == 1 else Color("ffd16a"))
-		var tactical: Dictionary = g.hud_controls.move_tactical27
-		var cue: Dictionary = preload("res://scripts/w29a_move_cue.gd").at(g.mission, actor, g.hud_controls.move_destination, tactical)
-		odds_badge.text = str(cue.label)
-		odds_badge.add_theme_color_override("font_color", Color("ffbd59") if cue.flanked or cue.exposed else Color("e0bd78"))
-		odds_modifiers.text = str(cue.detail)
-	elif g.action in ["shoot", "strike"] and not target.is_empty():
-		var data: Dictionary = Targeting22.shot_breakdown(g.mission, actor, target, g.action == "strike", int(actor.get("leap_aim", 0)) if g.action == "strike" else 0)
-		var decision: Dictionary = Targeting22.decision_summary(data, str(target.name), g.action == "strike")
-		var readout: Dictionary = Targeting22.shot_readout(data, actor, target, g.action == "strike")
-		var damage: Dictionary = preload("res://scripts/shot.gd").damage_preview(actor, target)
-		var cost: int = preload("res://scripts/abilities_engine.gd").cost(g.mission.abilities[g.action], actor)
-		odds_title.text = "%s > %s" % [str(actor.name), str(target.name)]
-		odds_hit.text = "%d%% HIT · %d–%d DMG · %d AP" % [int(data.hit), int(damage.normal[0]), int(damage.normal[1]), cost] if readout.legal else str(decision.badge)
-		odds_badge.text = ("ENDS UNIT TURN · " if bool(g.mission.abilities[g.action].get("ends_turn", false)) else "") + ("! " if readout.marker != "" else "") + str(decision.badge)
-		if overlay.size.y > overlay.size.x:
-			odds_hit.text = "%d%% HIT" % int(data.hit) if readout.legal else str(decision.badge)
-			odds_badge.text += " · %d AP · %d–%d DMG" % [cost, int(damage.normal[0]), int(damage.normal[1])]
-		odds_modifiers.text = str(readout.text) if readout.legal else "No legal shot from this position."
-		odds_badge.add_theme_color_override("font_color", Color("ffbd59") if readout.marker != "" else Color("e0bd78"))
-	else:
-		var definition: Dictionary = g.mission.abilities.get(g.action, {})
-		var destination := str(actor.get("name", "Self")) if kind == "self" else str(target.get("name", "Choose target"))
-		if kind.begins_with("tile"):
-			destination = "Choose tile" if g.preview_tile.x < 0 else "Tile %d,%d" % [g.preview_tile.x, g.preview_tile.y]
-		odds_title.text = "%s > %s" % [str(definition.get("name", g.action)), destination]
-		odds_hit.text = Targeting22.preview_cost40(g).trim_suffix(" · ends unit turn")
-		var charge := str(definition.get("charges", ""))
-		var note := "%d charges · " % int(actor.get(charge, 0)) if charge != "" else ""
-		if bool(definition.get("friendly_fire", false)): note += "ALLIES CAN BE HIT · "
-		if bool(definition.get("ends_turn", false)):
-			odds_badge.text = "ENDS UNIT TURN" + (" · FRIENDLY FIRE" if bool(definition.get("friendly_fire", false)) else " · %d charges" % int(actor.get(charge, 0)) if charge != "" else "")
-		else: odds_badge.text = note + "CANCEL IS FREE"
-		odds_modifiers.text = g.shot_label.text
-	_layout_readout39()
-	feedback.refresh_odds()
-	odds_scroll.show(); feedback.details_button.hide()
-
+	readout._refresh_odds()
 func _layout_readout39() -> void:
-	if not is_instance_valid(odds_plate) or not is_instance_valid(overlay): return
-	var ratio := preload("res://scripts/phone_layout.gd").logical_size(preload("res://scripts/phone_layout.gd").window_size()).x / maxf(1, root_control.size.x)
-	var area := overlay.size * ratio
-	var portrait := area.y > area.x
-	var aiming := Targeting22.preview_kind40(g) != ""
-	var left := ability_tray.get_rect().end.x + 8.0
-	var top := maxf(126.0 / ratio, 126.0) if portrait else 60.0
-	var right := area.x - (12.0 if portrait else 300.0)
-	var width := maxf(44.0, minf(348.0, right - left * ratio))
-	var height := minf(170.0 / ratio if portrait else 244.0 / ratio if aiming else 188.0 / ratio, unit_plate.position.y - top - 8.0)
-	odds_plate.custom_minimum_size = Vector2.ZERO
-	odds_plate.clip_contents = true
-	preload("res://scripts/hud_phone_layout.gd").place(odds_plate, Rect2(left, top, width / ratio, maxf(44.0, height)))
-	var label_height := 0.0
-	for label in [odds_title, odds_hit, odds_badge]:
-		label.custom_minimum_size.x = (width - 12) / ratio
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-		label.clip_text = true
-		label.max_lines_visible = -1
-		label.add_theme_font_size_override("font_size", ceili((24.0 if label == odds_hit else 14.0) / ratio))
-		label_height += label.get_combined_minimum_size().y
-	odds_badge.show()
-	odds_scroll.custom_minimum_size = Vector2((width - 12) / ratio, clampf(height - label_height - 8, 0, (110.0 if aiming else 70.0) / ratio))
-	odds_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	odds_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	odds_modifiers.custom_minimum_size.x = (width - 16) / ratio
-	odds_modifiers.add_theme_font_size_override("font_size", ceili(14 / ratio))
-	odds_modifiers.add_theme_constant_override("line_spacing", 0)
-	odds_scroll.show(); feedback.details_button.hide()
-	odds_plate.mouse_filter = Control.MOUSE_FILTER_STOP if aiming else Control.MOUSE_FILTER_IGNORE
-	odds_scroll.set_process_input(aiming)
-	odds_plate.tooltip_text = "Tap for full effect and cost details. Confirm and Cancel remain available."
-	if not odds_plate.gui_input.is_connected(_readout_input40): odds_plate.gui_input.connect(_readout_input40)
-
+	readout._layout_readout39()
 func _readout_input40(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
-		odds_plate.set_meta("last_touch40", Time.get_ticks_msec())
-		if event.pressed:
-			odds_plate.set_meta("touch_start40", event.position)
-			odds_plate.set_meta("touch_down40", true); odds_plate.set_meta("touch_drag40", false)
-		else:
-			var tap: bool = bool(odds_plate.get_meta("touch_down40", false)) and not bool(odds_plate.get_meta("touch_drag40", false)) and event.position.distance_to(odds_plate.get_meta("touch_start40", event.position)) < 10
-			odds_plate.set_meta("touch_down40", false)
-			if tap: _toggle("target")
-	elif event is InputEventScreenDrag:
-		if event.position.distance_to(odds_plate.get_meta("touch_start40", event.position)) >= 10: odds_plate.set_meta("touch_drag40", true)
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and Time.get_ticks_msec() - int(odds_plate.get_meta("last_touch40", -1000)) > 700:
-		_toggle("target")
+	readout._readout_input40(event)
 
 static func compact_names(names: Array) -> String:
 	var counts: Dictionary = {}
@@ -465,12 +348,13 @@ static func compact_names(names: Array) -> String:
 	var labels: Array[String] = []
 	for name in counts: labels.append(str(name) + (" ×%d" % int(counts[name]) if int(counts[name]) > 1 else ""))
 	return ", ".join(labels)
-
 func _show_ability(button: Button) -> void:
 	button.set_meta("w28d_touch_count", int(button.get_meta("w28d_touch_count", 0)) + 1)
 	action_name.text = button.tooltip_text
 	feedback.show_ability(button)
-
+	if command_deck != null:
+		if button.disabled: command_deck.show_reason(button)
+		else: command_deck.reason_until = 0
 func _ability_input(event: InputEvent, button: Button) -> void:
 	if event is InputEventScreenTouch and event.pressed or event is InputEventMouseButton and event.pressed: _show_ability(button)
 	if event is InputEventScreenDrag:
@@ -487,6 +371,9 @@ func _plate_input(event: InputEvent) -> void:
 				_cycle_unit(-1 if event.position.x > plate_touch_start.x else 1)
 
 func _toggle(card: String) -> void:
+	if card == "more":
+		_close()
+		return
 	open_card = "" if open_card == card else card
 	if open_card == "more": more_other_expanded = false; more_list_key = ""; detail_scroll.scroll_vertical = 0
 	popup.anchor_bottom = 0.0; popup.offset_top = 128 if g.hud_controls.aim_ui.panel.visible else 54; popup.offset_bottom = unit_plate.position.y - 8
@@ -558,6 +445,7 @@ func w38bar_show_impact_result(actor_name: String, result: String, damage: int) 
 
 func _close() -> void:
 	open_card = ""; refresh()
+	g.hud_controls.aim_ui.refresh()
 func _unit_details(unit: Dictionary) -> String: return preload("res://scripts/w29a_phone_details.gd").unit_details(g, unit)
 func _claim_strike() -> void:
 	if bar_flow != null: bar_flow.action_chosen()
@@ -648,96 +536,27 @@ func refresh(from_game: bool = false) -> void:
 	if open_card != "more": more_other_button.hide()
 	if is_instance_valid(alerts): alerts.visible = open_card == ""
 	if open_card == "": return
-	popup.anchor_bottom = 0.0; popup.offset_top = 128 if g.hud_controls.aim_ui.panel.visible else 54; popup.offset_bottom = unit_plate.position.y - 8
-	if open_card == "settings": return
-	if detail_scroll.touch_dragging or detail_scroll.finger_down: return
-	if open_card == "more":
-		var key: String = AbilityHUD.more_key(self)
-		if key == more_list_key and popup_body.get_child_count() > 0: return
-		more_list_key = key
-	var saved_scroll: int = detail_scroll.scroll_vertical
-	for child in popup_body.get_children():
-		popup_body.remove_child(child); child.queue_free()
-	if open_card == "more":
-		AbilityHUD.build_more_list(self)
-	elif open_card == "ability_detail":
-		bar_flow.build_detail()
-	elif open_card == "objective":
-		popup_body.add_child(night.label("OBJECTIVE", 16, Color("efd49b")))
-		var objective_detail: Label = night.label(str(night.objective_cue(g.mission).detail), 16)
-		objective_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		popup_body.add_child(objective_detail)
-	elif open_card == "threat":
-		popup_body.add_child(night.label("THREAT & REINFORCEMENTS", 16, Color("efd49b")))
-		var threat_detail: Label = night.label(preload("res://scripts/w28d_phone_labels.gd").detail(last_threat), 16)
-		threat_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		popup_body.add_child(threat_detail)
-	elif open_card == "unit":
-		popup_body.add_child(night.label("SQUAD  ·  tap a name to select", 14, Color("efd49b")))
-		var squad := HFlowContainer.new(); squad.add_theme_constant_override("h_separation", 8); squad.add_theme_constant_override("v_separation", 8); popup_body.add_child(squad)
-		for member in g.mission.living("player"):
-			var id: int = int(member.id)
-			squad.add_child(_button(str(member.name), func() -> void: g._select(id); refresh()))
-		popup_body.add_child(night.label(preload("res://scripts/w29a_phone_details.gd").unit_details(g, unit), 14))
-		popup_body.add_child(night.label("TURN OBJECTIVE  " + g.objective_label.text, 12))
-		if g.path_label.text != "": popup_body.add_child(night.label(g.path_label.text, 12))
-		if g.warning_label.text != "": popup_body.add_child(night.label(g.warning_label.text, 12))
-	elif open_card == "target":
-		popup_body.add_child(night.label("TARGETING  ·  " + g.hit_big_label.text, 16, Color("efd49b")))
-		popup_body.add_child(night.label(g.shot_label.text, 14))
-		if night.target_details.visible:
-			popup_body.add_child(night.label(night.target_details.text, 14))
-			popup_body.add_child(_button("ODDS BREAKDOWN", func() -> void: night.detail_open = not night.detail_open; night.refresh_target(); refresh()))
-		popup_body.add_child(night.label("COMBAT LOG\n" + g.log_label.text, 12))
-	else:
-		popup_body.add_child(_button("RESUME", _close))
-		popup_body.add_child(_button("Settings", _show_settings))
-		popup_body.add_child(_button("SAVE / LOAD", func() -> void: g.get_node("/root/CampaignFlow").open_saves("rescue")))
-		popup_body.add_child(_button("ACTION CAM: %s" % ("ON" if g.action_camera else "OFF"), func() -> void: g.action_camera = not g.action_camera; refresh()))
-		popup_body.add_child(_button("SOUND: %s" % ("OFF" if g.sound.muted else "ON"), func() -> void: g.sound.muted = not g.sound.muted; refresh()))
-		popup_body.add_child(_button("NUMBERS: %s" % ("ON" if bool(g.Prefs.get_value("numbers")) else "OFF"), func() -> void:
-			g.Prefs.set_value("numbers", not bool(g.Prefs.get_value("numbers"))); g._refresh(); refresh()))
-		popup_body.add_child(_button("RESTART MISSION", func() -> void: g.get_tree().reload_current_scene()))
-		popup_body.add_child(_button("MAIN MENU", func() -> void: g.get_node("/root/CampaignFlow").go("menu")))
-	if open_card not in ["more", "ability_detail"]: popup_body.add_child(_button("CLOSE", _close))
-	for label in popup_body.find_children("*", "Label", true, false):
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.custom_minimum_size.x = 0
-	detail_scroll.set_deferred("scroll_vertical", saved_scroll)
+	preload("res://scripts/hud_phone_details.gd").refresh(self)
 
 func _update_actions(from_game: bool) -> void:
 	# A deferred relayout can outlive the old HUD when the viewport mode changes.
 	if not is_instance_valid(overlay) or not overlay.is_inside_tree() or overlay.is_queued_for_deletion(): return
 	AbilityHUD.update_actions(self, from_game)
+	if command_deck != null: command_deck.refresh()
 
 func _show_settings() -> void:
-	open_card = "settings"
-	if is_instance_valid(alerts): alerts.hide()
-	feedback.ability_reason.hide()
-	for child in popup_body.get_children():
-		popup_body.remove_child(child); child.queue_free()
-	popup_body.add_child(_button("BACK", _show_menu))
-	popup_body.add_child(preload("res://scripts/graphics_options.gd").build_settings_panel())
-	var tips := CheckButton.new(); tips.text = "Tips"; tips.button_pressed = bool(g.Prefs.get_value("tips"))
-	tips.custom_minimum_size.y = 44; tips.add_theme_font_size_override("font_size", 14)
-	tips.toggled.connect(func(value: bool) -> void: g.Prefs.set_value("tips", value)); popup_body.add_child(tips)
-	var speed := CheckButton.new(); speed.text = "Fast enemy turns"; speed.button_pressed = RescueSettings.battle_value("fast_enemy")
-	speed.custom_minimum_size.y = 44; speed.add_theme_font_size_override("font_size", 14)
-	speed.toggled.connect(func(value: bool) -> void: RescueSettings.set_battle_value("fast_enemy", value)); popup_body.add_child(speed)
-	var auto_select := CheckButton.new(); auto_select.text = "Auto-select next ready unit"
-	auto_select.custom_minimum_size.y = 44; auto_select.add_theme_font_size_override("font_size", 14)
-	auto_select.button_pressed = RescueSettings.battle_value("auto_select")
-	auto_select.toggled.connect(func(value: bool) -> void: RescueSettings.set_battle_value("auto_select", value)); popup_body.add_child(auto_select)
+	# Settings owns its existing full-screen page; do not stack a second copy
+	# of the long Controls form inside the bounded battle detail card.
+	_close()
+	g.get_node("/root/CampaignFlow").open_settings()
 
 func refresh_status40() -> void:
 	if not is_instance_valid(unit_card_readout): return
 	var unit: Dictionary = g.mission.unit_by_id(g.selected_id)
-	var ammo := "  AMMO %d/%d" % [int(unit.get("ammo",0)), int(unit.get("clip",0))] if unit.has("ammo") else "  FOCUS %d" % int(unit.get("focus_left",0))
-	var ap_display: String = g.hud_controls.ap_pips(unit)
-	unit_card_readout.text = "%s\nHP %d/%d  ARM %d\nAP %s%s" % [str(unit.get("name","UNIT")),int(unit.get("hp",0)),int(unit.get("max_hp",0)),int(unit.get("armor",0)),ap_display,ammo]
-	unit_card.text = unit_card_readout.text
-	unit_card.tooltip_text = unit_card_readout.text
+	var state := " · HUNKER" if bool(unit.get("hunkered",false)) else " · WATCH" if bool(unit.get("overwatch",false)) else ""
+	unit_card_readout.text = "%s · %s\nHP %s  AP %s%s" % [unit.get("name",""),unit.get("class_name",""),"▮".repeat(maxi(0,int(unit.get("hp",0)))),"●".repeat(maxi(0,int(unit.get("ap",0)))),state]
+	unit_card.text = unit_card_readout.text + " · AP " + g.hud_controls.ap_pips(unit)
+	unit_card.tooltip_text = "%s · HP %d/%d · AP %d · Ammo %d/%d" % [unit.get("name",""),unit.get("hp",0),unit.get("max_hp",0),unit.get("ap",0),unit.get("ammo",0),unit.get("clip",0)]
 	unit_plate.show()
 	if int(unit.get("ammo",0)) > 0 and g.warning_label.text.contains("Reload first"):
 		g.warning_label.text = ""
@@ -766,71 +585,7 @@ func clear_overlay_collisions40() -> void:
 		if g.hud_controls.aim_ui.panel.visible: group_reveal.hide()
 
 func _place_tag_rows40() -> void:
-	var tags = g.hud_controls.combo_overlay
-	if not is_instance_valid(tags): return
-	var blocked: Array[Rect2] = []
-	for control in [overlay.get_node("PhoneTopStrip"), ability_tray, unit_plate, camera_rail, odds_plate, popup, enemy_card, end_button]:
-		if control.is_visible_in_tree(): blocked.append(control.get_global_rect().grow(2))
-	var bounds := overlay.get_global_rect().grow(-4)
-	for icons in tags.icons.values():
-		if icons.is_empty() or not icons[0].visible: continue
-		var row: Rect2 = icons[0].get_global_rect()
-		for icon in icons: row = row.merge(icon.get_global_rect())
-		var above_head := Rect2(bounds.position, Vector2(bounds.size.x, minf(bounds.end.y, row.end.y) - bounds.position.y))
-		if above_head.size.y < row.size.y:
-			for icon in icons: icon.hide()
-			continue
-		var at := preload("res://scripts/w38hit_feedback.gd").safe_position(row.position, row.size, above_head, blocked)
-		var shifted := Rect2(at, row.size)
-		var fits := bounds.encloses(shifted) and not blocked.any(func(box: Rect2) -> bool: return box.intersects(shifted))
-		for icon in icons:
-			icon.visible = fits
-			icon.global_position += at - row.position
-		if fits: blocked.append(shifted.grow(2))
+	preload("res://scripts/hud_phone_tags.gd").place_tags(self)
 
 func place_radio40(card: Control) -> void:
-	# Keep the card in the narrow top battlefield margin, clear of the controls.
-	var blocked: Array[Rect2] = []
-	for control in [overlay.get_node("PhoneTopStrip"), threat_chip, menu_button, ability_tray, unit_plate, camera_rail, odds_plate, popup, enemy_card, end_button, g.hud_controls.aim_ui.panel, g.hud_controls.aim_ui.target_row]:
-		if is_instance_valid(control) and control.is_visible_in_tree(): blocked.append(control.get_global_rect().grow(4))
-	var board: Rect2
-	if overlay.size.y > overlay.size.x:
-		var portrait_top := ability_tray.position.y + ability_tray.size.y + 8.0
-		board = Rect2(overlay.global_position + Vector2(8, portrait_top), Vector2(overlay.size.x - 16, maxf(0, unit_plate.position.y - portrait_top - 8)))
-	else:
-		var left := overlay.get_global_rect().position.x + 8.0
-		var right := overlay.get_global_rect().end.x - 8.0
-		var middle := overlay.get_global_rect().get_center().x
-		for control in [ability_tray, camera_rail, more_button, end_button] + g.action_buttons.values():
-			if not is_instance_valid(control) or not control.is_visible_in_tree(): continue
-			var rect: Rect2 = control.get_global_rect()
-			if rect.get_center().x < middle: left = maxf(left, rect.end.x + 8.0)
-			else: right = minf(right, rect.position.x - 8.0)
-		left = maxf(left, ability_tray.get_global_rect().end.x + 8.0)
-		var top := overlay.global_position.y + maxf(62.0, overlay.get_node("PhoneTopStrip").size.y + 8.0)
-		board = Rect2(left, top, maxf(0.0, right - left), maxf(0.0, unit_plate.get_global_rect().position.y - top - 8.0))
-		if board.size.x < 160.0:
-			card.hide()
-			return
-	card.custom_minimum_size.x = minf(312.0, board.size.x)
-	for label in card.find_children("*", "Label", true, false):
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.max_lines_visible = 3
-		label.clip_text = false
-		if label == g.get_meta("story_comms").text_label: label.custom_minimum_size.y = 56
-	card.size = Vector2(card.custom_minimum_size.x, card.get_combined_minimum_size().y)
-	card.global_position = preload("res://scripts/w38hit_feedback.gd").safe_position(Vector2(board.position.x + (board.size.x - card.size.x) * 0.5, board.position.y), card.size, board, blocked)
-	var signature := ""
-	for label in card.find_children("*", "Label", true, false): signature += str(label.text) + "|"
-	if not bool(card.get_meta("w42_fading", false)) or signature != str(card.get_meta("w42_line", "")):
-		var previous: Variant = card.get_meta("w42_fade") if card.has_meta("w42_fade") else null
-		if previous is Tween and previous.is_running(): previous.kill()
-		card.set_meta("w42_line", signature)
-		card.set_meta("w42_fading", true)
-		var fade := card.create_tween()
-		card.set_meta("w42_fade", fade)
-		fade.tween_interval(2.1)
-		fade.tween_property(card, "modulate:a", 0.0, 0.4)
-		fade.tween_callback(func() -> void:
-			card.hide()
-			card.set_meta("w42_fading", false))
+	if command_deck != null: command_deck.place_radio(card)

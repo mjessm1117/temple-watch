@@ -1,0 +1,1620 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: W34A: (390, 844) EndThreatChip touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) PhoneEndTurn touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) UnitCard touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) CameraRotateLeft touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) CameraCenter touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) CameraRotateRight touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@101 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@102 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@105 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@106 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@107 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@109 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@110 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@122 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@123 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@124 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@143 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@146 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@167 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@168 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@170 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@171 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@172 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@309 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@310 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@403 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@404 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@405 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) UnitPrevious touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) SquadMember10 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) SquadMember11 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) SquadMember12 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) SquadMember13 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) SquadMember14 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) UnitNext touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) PhoneMenu touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) BackupCallerBadge40 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@101 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@102 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@105 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@106 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@107 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@109 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@110 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@122 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@123 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@124 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@143 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@146 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@167 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@168 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@170 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@171 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@172 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@309 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@310 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@403 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@404 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) @Button@405 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) action order ["move", "shoot", "overwatch", "hunker", "interact", "medpac", "revive", "suppress", "rapidFire", "rally", "reload", "grenade", "coverFire", "handoff", "moSurge", "moRally", "moStrike", "w40_suppress", "w40_breach_grenade", "rewardSafe", "rewardRisky", "relayAttack"]
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:69)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) MOVE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) SHOOT full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) OVERWATCH full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) HUNKER DOWN full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) INTERACT full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) MEDPAC full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) REVIVE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) SUPPRESS full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) RAPID FIRE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) RALLY full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) RELOAD full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) GRENADE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) COVERING FIRE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) HAND OFF full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) MOMENTUM SURGE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) MOMENTUM RALLY full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) FIRE SUPPORT full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) SUPPRESS full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) BREACH GRENADE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) SAFE HACK full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) RISKY HACK full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) FIRE AT RELAY full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (390, 844) Move changes game action
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:88)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (390, 844) stranded scroll gesture cannot lock actions
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:93)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (390, 844) touch after viewport resize
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:102)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (390, 844) action works after viewport resize
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:104)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (390, 844) touch after enemy turn
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:112)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (390, 844) action works after enemy turn
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:114)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+W34A recovered stale action lock: attack=true enemy=true cinematic=false
+ERROR: W34A: (390, 844) More opens by touch
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:120)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (956, 440) EndThreatChip touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) PhoneEndTurn touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) UnitCard touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) CameraRotateLeft touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) CameraCenter touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) CameraRotateRight touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2077 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2078 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2081 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2082 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2083 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2085 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2086 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2098 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2099 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2100 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2119 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2122 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2143 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2144 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2146 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2147 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2148 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2285 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2286 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2379 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2380 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2381 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) UnitPrevious touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) SquadMember10 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) SquadMember11 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) SquadMember12 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) SquadMember13 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) SquadMember14 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) UnitNext touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) PhoneMenu touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) BackupCallerBadge40 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2077 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2078 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2081 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2082 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2083 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2085 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2086 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2098 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2099 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2100 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2119 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2122 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2143 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2144 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2146 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2147 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2148 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2285 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2286 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2379 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2380 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) @Button@2381 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) action order ["move", "shoot", "overwatch", "hunker", "interact", "medpac", "revive", "suppress", "rapidFire", "rally", "reload", "grenade", "coverFire", "handoff", "moSurge", "moRally", "moStrike", "w40_suppress", "w40_breach_grenade", "rewardSafe", "rewardRisky", "relayAttack"]
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:69)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) MOVE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) SHOOT full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) OVERWATCH full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) HUNKER DOWN full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) INTERACT full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) MEDPAC full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) REVIVE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) SUPPRESS full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) RAPID FIRE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) RALLY full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) RELOAD full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) GRENADE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) COVERING FIRE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) HAND OFF full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) MOMENTUM SURGE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) MOMENTUM RALLY full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) FIRE SUPPORT full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) SUPPRESS full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) BREACH GRENADE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) SAFE HACK full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) RISKY HACK full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) FIRE AT RELAY full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (956, 440) Move changes game action
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:88)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (956, 440) stranded scroll gesture cannot lock actions
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:93)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (956, 440) touch after viewport resize
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:102)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (956, 440) action works after viewport resize
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:104)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (956, 440) touch after enemy turn
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:112)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (956, 440) action works after enemy turn
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:114)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+W34A recovered stale action lock: attack=true enemy=true cinematic=false
+ERROR: W34A: (956, 440) More opens by touch
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:120)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (844, 390) EndThreatChip touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) PhoneEndTurn touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) UnitCard touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) CameraRotateLeft touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) CameraCenter touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) CameraRotateRight touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4053 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4054 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4057 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4058 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4059 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4061 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4062 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4074 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4075 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4076 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4095 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4098 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4119 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4120 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4122 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4123 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4124 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4261 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4262 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4355 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4356 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4357 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) UnitPrevious touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) SquadMember10 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) SquadMember11 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) SquadMember12 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) SquadMember13 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) SquadMember14 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) UnitNext touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) PhoneMenu touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) BackupCallerBadge40 touch target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:62)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4053 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4054 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4057 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4058 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4059 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4061 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4062 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4074 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4075 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4076 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4095 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4098 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4119 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4120 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4122 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4123 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4124 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4261 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4262 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4355 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4356 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) @Button@4357 target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:68)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) action order ["move", "shoot", "overwatch", "hunker", "interact", "medpac", "revive", "suppress", "rapidFire", "rally", "reload", "grenade", "coverFire", "handoff", "moSurge", "moRally", "moStrike", "w40_suppress", "w40_breach_grenade", "rewardSafe", "rewardRisky", "relayAttack"]
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:69)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) MOVE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) SHOOT full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) OVERWATCH full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) HUNKER DOWN full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) INTERACT full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) MEDPAC full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) REVIVE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) SUPPRESS full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) RAPID FIRE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) RALLY full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) RELOAD full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) GRENADE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) COVERING FIRE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) HAND OFF full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) MOMENTUM SURGE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) MOMENTUM RALLY full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) FIRE SUPPORT full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) SUPPRESS full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) BREACH GRENADE full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) SAFE HACK full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) RISKY HACK full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) FIRE AT RELAY full caption
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:74)
+       [2] frames (res://tests/w34a_actionbar_test.gd:16)
+ERROR: W34A: (844, 390) Move changes game action
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:88)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (844, 390) stranded scroll gesture cannot lock actions
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:93)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (844, 390) touch after viewport resize
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:102)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (844, 390) action works after viewport resize
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:104)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (844, 390) touch after enemy turn
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:112)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+ERROR: W34A: (844, 390) action works after enemy turn
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:114)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+W34A recovered stale action lock: attack=true enemy=true cinematic=false
+ERROR: W34A: (844, 390) More opens by touch
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/w34a_actionbar_test.gd:13)
+       [1] run (res://tests/w34a_actionbar_test.gd:120)
+       [2] tap (res://tests/w34a_actionbar_test.gd:25)
+W34A: 319 checks, 267 failures
+WARNING: 180 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 40 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 43 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 41 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)

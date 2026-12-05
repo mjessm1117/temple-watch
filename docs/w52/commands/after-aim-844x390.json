@@ -1,0 +1,440 @@
+{
+  "action": "shoot",
+  "actual_size": [
+    844,
+    390
+  ],
+  "buttons": [
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "AimPreviousTarget",
+      "rect": [
+        12.0,
+        284.000030517578,
+        44.4000015258789,
+        44.4000015258789
+      ],
+      "text": "‹",
+      "visible_rect": [
+        12.0,
+        284.000030517578,
+        44.4000015258789,
+        44.3999938964844
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "TargetChip4",
+      "rect": [
+        60.0000038146973,
+        284.000030517578,
+        558.0,
+        44.4000015258789
+      ],
+      "text": "! FLANKED\n95% HIT",
+      "visible_rect": [
+        60.0000038146973,
+        284.000030517578,
+        558.0,
+        44.3999938964844
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "AimNextTarget",
+      "rect": [
+        621.600036621094,
+        284.000030517578,
+        44.4000015258789,
+        44.4000015258789
+      ],
+      "text": "›",
+      "visible_rect": [
+        621.600036621094,
+        284.000030517578,
+        44.4000244140625,
+        44.3999938964844
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "FireButton",
+      "rect": [
+        669.600036621094,
+        284.000030517578,
+        86.4000015258789,
+        44.4000015258789
+      ],
+      "text": "SHOOT",
+      "visible_rect": [
+        669.600036621094,
+        284.000030517578,
+        86.4000244140625,
+        44.3999938964844
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "AimCancel",
+      "rect": [
+        759.600036621094,
+        284.000030517578,
+        72.0,
+        44.4000015258789
+      ],
+      "text": "CANCEL",
+      "visible_rect": [
+        759.600036621094,
+        284.000030517578,
+        72.0,
+        44.3999938964844
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "EndThreatChip",
+      "rect": [
+        4.0,
+        0.0,
+        44.0,
+        44.0
+      ],
+      "text": "",
+      "visible_rect": [
+        4.0,
+        0.0,
+        44.0,
+        44.0
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "PhoneEndTurn",
+      "rect": [
+        716.0,
+        336.000061035156,
+        120.000007629395,
+        49.9999885559082
+      ],
+      "text": "END TURN",
+      "visible_rect": [
+        716.0,
+        336.000061035156,
+        120.0,
+        50.0
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "UnitCard",
+      "rect": [
+        52.4000053405762,
+        336.000061035156,
+        193.200012207031,
+        49.2000007629395
+      ],
+      "text": "Republic Soldier · Soldier\nHP ▮▮▮▮▮▮▮▮▮  AP ●● · AP 2/2",
+      "visible_rect": [
+        52.4000053405762,
+        336.000061035156,
+        193.200012207031,
+        49.2000122070312
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "UnitPrevious",
+      "rect": [
+        254.0,
+        336.000061035156,
+        44.0,
+        48.0
+      ],
+      "text": "<",
+      "visible_rect": [
+        254.0,
+        336.000061035156,
+        44.0,
+        48.0
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "SquadMember0",
+      "rect": [
+        300.799987792969,
+        336.000061035156,
+        87.6000061035156,
+        48.0
+      ],
+      "text": "KV\n●●",
+      "visible_rect": [
+        300.799987792969,
+        336.000061035156,
+        87.6000061035156,
+        48.0
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "SquadMember1",
+      "rect": [
+        390.800018310547,
+        336.000061035156,
+        88.8000030517578,
+        48.0
+      ],
+      "text": "TS\n●●",
+      "visible_rect": [
+        390.800018310547,
+        336.000061035156,
+        88.8000183105469,
+        48.0
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "SquadMember2",
+      "rect": [
+        482.0,
+        336.000061035156,
+        87.6000061035156,
+        48.0
+      ],
+      "text": "RS\n●●",
+      "visible_rect": [
+        482.0,
+        336.000061035156,
+        87.5999755859375,
+        48.0
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "SquadMember3",
+      "rect": [
+        572.0,
+        336.000061035156,
+        88.8000030517578,
+        48.0
+      ],
+      "text": "RS\n●●",
+      "visible_rect": [
+        572.0,
+        336.000061035156,
+        88.7999877929688,
+        48.0
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "UnitNext",
+      "rect": [
+        663.199951171875,
+        336.000061035156,
+        44.0,
+        48.0
+      ],
+      "text": ">",
+      "visible_rect": [
+        663.199951171875,
+        336.000061035156,
+        44.0,
+        48.0
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "PhoneMenu",
+      "rect": [
+        796.0,
+        0.0,
+        44.0000267028809,
+        44.0
+      ],
+      "text": "☰",
+      "visible_rect": [
+        796.0,
+        0.0,
+        44.0,
+        44.0
+      ]
+    },
+    {
+      "clipped": false,
+      "disabled": false,
+      "in_scroll": false,
+      "name": "BackupCallerBadge40",
+      "rect": [
+        52.0,
+        0.0,
+        108.000007629395,
+        44.0
+      ],
+      "text": "BACKUP\nNOT READY",
+      "visible_rect": [
+        52.0,
+        0.0,
+        108.0,
+        44.0
+      ]
+    }
+  ],
+  "moment": "aim",
+  "objective": "T1 · Rescue Mira and escort to evac",
+  "objective_rect": [
+    164.0,
+    0.0,
+    628.000061035156,
+    44.0
+  ],
+  "phase": "player",
+  "result": "",
+  "selected": 2,
+  "selected_status": "Republic Soldier · Soldier\nHP ▮▮▮▮▮▮▮▮▮  AP ●●",
+  "size": [
+    844,
+    390
+  ],
+  "target": 4,
+  "units": [
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 0,
+      "name": "Kira Venn",
+      "side": "player",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 6,
+      "id": 1,
+      "name": "Tor Saalen",
+      "side": "player",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 9,
+      "id": 2,
+      "name": "Republic Soldier",
+      "side": "player",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 3,
+      "name": "Republic Scout",
+      "side": "player",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 4,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 5,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 6,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 9,
+      "id": 7,
+      "name": "Sith Heavy",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 8,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 9,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 8,
+      "id": 10,
+      "name": "Imperial Agent",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 11,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    },
+    {
+      "bleedout": -1,
+      "hp": 7,
+      "id": 12,
+      "name": "Sith Trooper",
+      "side": "enemy",
+      "status": "ok"
+    }
+  ],
+  "viewport_size": [
+    703.333312988281,
+    325.0
+  ]
+}

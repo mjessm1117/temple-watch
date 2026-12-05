@@ -1,6 +1,6 @@
 extends RefCounted
 ## Keeps the desktop battle actions in one short tray.
-const INLINE_LIMIT := 5
+const INLINE_LIMIT := 64
 var g
 var buttons: Dictionary
 var row: HFlowContainer
@@ -19,6 +19,8 @@ func setup(game, root: Control, action_row: HFlowContainer, action_buttons: Dict
 	bottom_box.add_child(row)
 	bottom_box.move_child(row, source_scroll.get_index())
 	source_scroll.hide()
+	source_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	source_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	for mode in buttons:
 		var copy = preload("res://scripts/hud_ability_button.gd").new()
 		copy.custom_minimum_size = Vector2(108, 58)
@@ -43,6 +45,7 @@ func setup(game, root: Control, action_row: HFlowContainer, action_buttons: Dict
 	style.set_content_margin_all(8); popup.add_theme_stylebox_override("panel", style)
 	root.add_child(popup)
 	var scroll := preload("res://scripts/touch_scroll.gd").new(); scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	popup_scroll = scroll
 	popup.add_child(scroll)
 	list = VBoxContainer.new(); list.size_flags_horizontal = Control.SIZE_EXPAND_FILL; scroll.add_child(list)
@@ -57,7 +60,7 @@ func refresh(spotlight := "") -> void:
 		if mode in available: ordered.append(mode)
 	for mode in available:
 		if mode not in ordered: ordered.append(mode)
-	var primary := ordered.slice(0, INLINE_LIMIT)
+	var primary := ordered
 	if spotlight in ordered and spotlight not in primary:
 		primary[INLINE_LIMIT - 1] = spotlight
 	for mode in buttons:

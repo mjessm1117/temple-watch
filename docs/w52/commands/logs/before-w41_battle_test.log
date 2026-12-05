@@ -1,0 +1,309 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS (844.0, 390.0) uses margin strips
+PASS (844.0, 390.0) wait target >=64
+PASS (844.0, 390.0) wait stays on screen
+PASS (844.0, 390.0) overwatch target >=64
+PASS (844.0, 390.0) overwatch stays on screen
+PASS (844.0, 390.0) dash target >=64
+PASS (844.0, 390.0) dash stays on screen
+PASS (844.0, 390.0) primary target >=64
+PASS (844.0, 390.0) primary stays on screen
+PASS (844.0, 390.0) backup target >=64
+PASS (844.0, 390.0) backup stays on screen
+PASS (844.0, 390.0) end target >=64
+PASS (844.0, 390.0) end stays on screen
+PASS (844.0, 390.0) more target >=64
+PASS (844.0, 390.0) more stays on screen
+PASS (844.0, 390.0) wait/overwatch gap >=8
+PASS (844.0, 390.0) overwatch/dash gap >=8
+PASS (844.0, 390.0) primary/backup gap >=8
+PASS (844.0, 390.0) wait clears overwatch
+PASS (844.0, 390.0) wait clears dash
+PASS (844.0, 390.0) wait clears primary
+PASS (844.0, 390.0) wait clears backup
+PASS (844.0, 390.0) wait clears end
+PASS (844.0, 390.0) wait clears more
+PASS (844.0, 390.0) wait clears camera
+PASS (844.0, 390.0) overwatch clears dash
+PASS (844.0, 390.0) overwatch clears primary
+PASS (844.0, 390.0) overwatch clears backup
+PASS (844.0, 390.0) overwatch clears end
+PASS (844.0, 390.0) overwatch clears more
+PASS (844.0, 390.0) overwatch clears camera
+PASS (844.0, 390.0) dash clears primary
+PASS (844.0, 390.0) dash clears backup
+PASS (844.0, 390.0) dash clears end
+PASS (844.0, 390.0) dash clears more
+PASS (844.0, 390.0) dash clears camera
+PASS (844.0, 390.0) primary clears backup
+PASS (844.0, 390.0) primary clears end
+PASS (844.0, 390.0) primary clears more
+PASS (844.0, 390.0) primary clears camera
+PASS (844.0, 390.0) backup clears end
+PASS (844.0, 390.0) backup clears more
+PASS (844.0, 390.0) backup clears camera
+PASS (844.0, 390.0) end clears more
+PASS (844.0, 390.0) end clears camera
+PASS (844.0, 390.0) more clears camera
+PASS (703.3333, 325.0) uses margin strips
+PASS (703.3333, 325.0) wait target >=64
+PASS (703.3333, 325.0) wait stays on screen
+PASS (703.3333, 325.0) overwatch target >=64
+PASS (703.3333, 325.0) overwatch stays on screen
+PASS (703.3333, 325.0) dash target >=64
+PASS (703.3333, 325.0) dash stays on screen
+PASS (703.3333, 325.0) primary target >=64
+PASS (703.3333, 325.0) primary stays on screen
+PASS (703.3333, 325.0) backup target >=64
+PASS (703.3333, 325.0) backup stays on screen
+PASS (703.3333, 325.0) end target >=64
+PASS (703.3333, 325.0) end stays on screen
+PASS (703.3333, 325.0) more target >=64
+PASS (703.3333, 325.0) more stays on screen
+PASS (703.3333, 325.0) wait/overwatch gap >=8
+PASS (703.3333, 325.0) overwatch/dash gap >=8
+PASS (703.3333, 325.0) primary/backup gap >=8
+PASS (703.3333, 325.0) wait clears overwatch
+PASS (703.3333, 325.0) wait clears dash
+PASS (703.3333, 325.0) wait clears primary
+PASS (703.3333, 325.0) wait clears backup
+PASS (703.3333, 325.0) wait clears end
+PASS (703.3333, 325.0) wait clears more
+PASS (703.3333, 325.0) wait clears camera
+PASS (703.3333, 325.0) overwatch clears dash
+PASS (703.3333, 325.0) overwatch clears primary
+PASS (703.3333, 325.0) overwatch clears backup
+PASS (703.3333, 325.0) overwatch clears end
+PASS (703.3333, 325.0) overwatch clears more
+PASS (703.3333, 325.0) overwatch clears camera
+PASS (703.3333, 325.0) dash clears primary
+PASS (703.3333, 325.0) dash clears backup
+PASS (703.3333, 325.0) dash clears end
+PASS (703.3333, 325.0) dash clears more
+PASS (703.3333, 325.0) dash clears camera
+PASS (703.3333, 325.0) primary clears backup
+PASS (703.3333, 325.0) primary clears end
+PASS (703.3333, 325.0) primary clears more
+PASS (703.3333, 325.0) primary clears camera
+PASS (703.3333, 325.0) backup clears end
+PASS (703.3333, 325.0) backup clears more
+PASS (703.3333, 325.0) backup clears camera
+PASS (703.3333, 325.0) end clears more
+PASS (703.3333, 325.0) end clears camera
+PASS (703.3333, 325.0) more clears camera
+PASS (1024.0, 768.0) uses margin strips
+PASS (1024.0, 768.0) wait target >=64
+PASS (1024.0, 768.0) wait stays on screen
+PASS (1024.0, 768.0) overwatch target >=64
+PASS (1024.0, 768.0) overwatch stays on screen
+PASS (1024.0, 768.0) dash target >=64
+PASS (1024.0, 768.0) dash stays on screen
+PASS (1024.0, 768.0) primary target >=64
+PASS (1024.0, 768.0) primary stays on screen
+PASS (1024.0, 768.0) backup target >=64
+PASS (1024.0, 768.0) backup stays on screen
+PASS (1024.0, 768.0) end target >=64
+PASS (1024.0, 768.0) end stays on screen
+PASS (1024.0, 768.0) more target >=64
+PASS (1024.0, 768.0) more stays on screen
+PASS (1024.0, 768.0) wait/overwatch gap >=8
+PASS (1024.0, 768.0) overwatch/dash gap >=8
+PASS (1024.0, 768.0) primary/backup gap >=8
+PASS (1024.0, 768.0) wait clears overwatch
+PASS (1024.0, 768.0) wait clears dash
+PASS (1024.0, 768.0) wait clears primary
+PASS (1024.0, 768.0) wait clears backup
+PASS (1024.0, 768.0) wait clears end
+PASS (1024.0, 768.0) wait clears more
+PASS (1024.0, 768.0) wait clears camera
+PASS (1024.0, 768.0) overwatch clears dash
+PASS (1024.0, 768.0) overwatch clears primary
+PASS (1024.0, 768.0) overwatch clears backup
+PASS (1024.0, 768.0) overwatch clears end
+PASS (1024.0, 768.0) overwatch clears more
+PASS (1024.0, 768.0) overwatch clears camera
+PASS (1024.0, 768.0) dash clears primary
+PASS (1024.0, 768.0) dash clears backup
+PASS (1024.0, 768.0) dash clears end
+PASS (1024.0, 768.0) dash clears more
+PASS (1024.0, 768.0) dash clears camera
+PASS (1024.0, 768.0) primary clears backup
+PASS (1024.0, 768.0) primary clears end
+PASS (1024.0, 768.0) primary clears more
+PASS (1024.0, 768.0) primary clears camera
+PASS (1024.0, 768.0) backup clears end
+PASS (1024.0, 768.0) backup clears more
+PASS (1024.0, 768.0) backup clears camera
+PASS (1024.0, 768.0) end clears more
+PASS (1024.0, 768.0) end clears camera
+PASS (1024.0, 768.0) more clears camera
+PASS (768.0, 1024.0) uses margin strips
+PASS (768.0, 1024.0) wait target >=64
+PASS (768.0, 1024.0) wait stays on screen
+PASS (768.0, 1024.0) overwatch target >=64
+PASS (768.0, 1024.0) overwatch stays on screen
+PASS (768.0, 1024.0) dash target >=64
+PASS (768.0, 1024.0) dash stays on screen
+PASS (768.0, 1024.0) primary target >=64
+PASS (768.0, 1024.0) primary stays on screen
+PASS (768.0, 1024.0) backup target >=64
+PASS (768.0, 1024.0) backup stays on screen
+PASS (768.0, 1024.0) end target >=64
+PASS (768.0, 1024.0) end stays on screen
+PASS (768.0, 1024.0) more target >=64
+PASS (768.0, 1024.0) more stays on screen
+PASS (768.0, 1024.0) wait/overwatch gap >=8
+PASS (768.0, 1024.0) overwatch/dash gap >=8
+PASS (768.0, 1024.0) primary/backup gap >=8
+PASS (768.0, 1024.0) wait clears overwatch
+PASS (768.0, 1024.0) wait clears dash
+PASS (768.0, 1024.0) wait clears primary
+PASS (768.0, 1024.0) wait clears backup
+PASS (768.0, 1024.0) wait clears end
+PASS (768.0, 1024.0) wait clears more
+PASS (768.0, 1024.0) wait clears camera
+PASS (768.0, 1024.0) overwatch clears dash
+PASS (768.0, 1024.0) overwatch clears primary
+PASS (768.0, 1024.0) overwatch clears backup
+PASS (768.0, 1024.0) overwatch clears end
+PASS (768.0, 1024.0) overwatch clears more
+PASS (768.0, 1024.0) overwatch clears camera
+PASS (768.0, 1024.0) dash clears primary
+PASS (768.0, 1024.0) dash clears backup
+PASS (768.0, 1024.0) dash clears end
+PASS (768.0, 1024.0) dash clears more
+PASS (768.0, 1024.0) dash clears camera
+PASS (768.0, 1024.0) primary clears backup
+PASS (768.0, 1024.0) primary clears end
+PASS (768.0, 1024.0) primary clears more
+PASS (768.0, 1024.0) primary clears camera
+PASS (768.0, 1024.0) backup clears end
+PASS (768.0, 1024.0) backup clears more
+PASS (768.0, 1024.0) backup clears camera
+PASS (768.0, 1024.0) end clears more
+PASS (768.0, 1024.0) end clears camera
+PASS (768.0, 1024.0) more clears camera
+PASS balanced 180px margins place camera beside right strip
+PASS portrait phone keeps fallback
+PASS wide board keeps fallback
+PASS narrow right margin keeps fallback
+PASS short viewport keeps fallback
+PASS (1024.0, 768.0) tablet reserves side controls even at close zoom
+PASS (768.0, 1024.0) tablet reserves side controls even at close zoom
+PASS desktop hint recognized: WASD to move
+PASS desktop hint recognized: Space to end turn
+PASS desktop hint recognized: RMB to cancel
+PASS desktop hint recognized: Scroll to zoom
+PASS desktop hint recognized: LMB PREVIEW/CONFIRM
+PASS combat readout preserved: Low / Half / Full
+PASS combat readout preserved: AP 2/2
+PASS combat readout preserved: 75% HIT
+PASS combat readout preserved: FULL COVER
+PASS battle installs margin adapter
+PASS empty projected margins activate controls
+PASS legacy threat notes cannot consume primary touches
+PASS one action layout visible
+PASS Margin_wait clears actual camera rail
+PASS Margin_overwatch clears actual camera rail
+PASS Margin_dash clears actual camera rail
+PASS Margin_primary clears actual camera rail
+PASS Margin_backup clears actual camera rail
+PASS Margin_end clears actual camera rail
+PASS Margin_more clears actual camera rail
+PASS activation uses projected board bounds
+PASS dragging a margin button cancels its command
+PASS Margin_wait reachable before touch
+PASS Wait selects next ready soldier without spending AP
+PASS Margin_dash reachable before touch
+PASS Dash enters existing move preview without spending AP
+PASS Dash awaits destination rather than moving soldier
+PASS Margin_primary reachable before touch
+PASS primary previews Shoot without firing
+PASS aim percentages and AP details survive margin layout
+PASS empty ammo disables primary command
+PASS disabled primary explains reload on touch
+PASS disabled primary does not spend an action
+PASS primary reflects soldier kit
+PASS Margin_primary reachable before touch
+PASS melee primary previews Strike
+PASS Margin_overwatch reachable before touch
+PASS Overwatch requires existing confirmation
+PASS self ability confirmation remains available
+PASS Margin_more reachable before touch
+PASS More retains full ability access
+PASS overflow includes equipped abilities or unavailable group
+PASS ability sheet hides margin commands
+PASS Margin_more reachable before touch
+PASS full momentum remains reachable through More
+PASS MarginMomentumStrike41 reachable before touch
+PASS momentum command uses existing one-AP claim
+PASS Margin_backup reachable before touch
+PASS Backup opens unchanged helper picker
+PASS opening Backup does not arm or spend backup
+PASS original caller badge retained
+PASS Margin_end reachable before touch
+PASS first End Turn touch arms existing confirmation
+PASS End Turn cancel remains reachable
+PASS Margin_dash reachable before touch
+PASS action selection disarms End Turn
+PASS busy attack hides margin commands
+PASS enemy phase hides turn command
+PASS pause modal hides commands
+PASS zoomed board restores fallback
+PASS fallback hides strips
+PASS zooming out restores only side strips
+PASS desktop instruction hidden
+PASS unit AP and HP readout retained
+PASS cover rating label remains visible
+PASS (390, 844) rotation retains one adapter
+PASS (390, 844) chooses expected layout after rotation
+PASS (390, 844) fallback and strips mutually exclusive
+PASS (1024, 768) rotation retains one adapter
+PASS (1024, 768) chooses expected layout after rotation
+PASS (1024, 768) fallback and strips mutually exclusive
+PASS (1024, 768) Margin_wait remains reachable
+PASS (1024, 768) Margin_overwatch remains reachable
+PASS (1024, 768) Margin_dash remains reachable
+PASS (1024, 768) Margin_primary remains reachable
+PASS (1024, 768) Margin_backup remains reachable
+PASS (1024, 768) Margin_end remains reachable
+PASS (1024, 768) Margin_more remains reachable
+PASS (768, 1024) rotation retains one adapter
+PASS (768, 1024) chooses expected layout after rotation
+PASS (768, 1024) fallback and strips mutually exclusive
+PASS (768, 1024) Margin_wait remains reachable
+PASS (768, 1024) Margin_overwatch remains reachable
+PASS (768, 1024) Margin_dash remains reachable
+PASS (768, 1024) Margin_primary remains reachable
+PASS (768, 1024) Margin_backup remains reachable
+PASS (768, 1024) Margin_end remains reachable
+PASS (768, 1024) Margin_more remains reachable
+PASS (844, 390) rotation retains one adapter
+PASS (844, 390) chooses expected layout after rotation
+PASS (844, 390) fallback and strips mutually exclusive
+PASS (844, 390) Margin_wait remains reachable
+PASS (844, 390) Margin_overwatch remains reachable
+PASS (844, 390) Margin_dash remains reachable
+PASS (844, 390) Margin_primary remains reachable
+PASS (844, 390) Margin_backup remains reachable
+PASS (844, 390) Margin_end remains reachable
+PASS (844, 390) Margin_more remains reachable
+PASS battle stays detached while queued callbacks finish
+PASS pending resize does not replace a detached battle HUD
+PASS discarded resize releases its pending flag
+PASS pending aim callbacks do not alter an exited screen
+PASS callbacks tolerate a freed battle and clear pending resize
+W41 BATTLE: 294 checks, 0 failures
+WARNING: 112 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 52 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 21 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 27 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
