@@ -5,6 +5,7 @@ const Classes = preload("res://scripts/class_registry.gd")
 const Gear = preload("res://scripts/campaign/gear.gd")
 const Bridge = preload("res://scripts/campaign/battle_bridge.gd")
 const SkillTree = preload("res://scripts/campaign/loadout_skill_tree.gd")
+const SoldierFrame = preload("res://scripts/campaign/loadout_soldier_frame.gd")
 const OUT = "/home/jess/projects/tw-logs/w20/loadout/"
 var checks := 0
 var failures := 0
@@ -52,10 +53,11 @@ func inspect_tree(screen: Control, value: Vector2i) -> void:
 	for i in 3: await process_frame
 	var tree: Control = screen.arsenal.picker.get_node_or_null("SkillTree")
 	check(tree != null, "%s skill tree exists" % value)
-	if value.x == 1366: check(screen.header.visible, "desktop header remains visible")
+	var boxes: Dictionary = SoldierFrame.rects(screen.size)
+	check(screen.soldier_info.is_visible_in_tree() and screen.soldier_info.get_global_rect().is_equal_approx(boxes.header), "%s shared soldier header matches fixed frame" % value)
 	if tree == null: return
-	check(screen.deploy.visible and screen.deploy.get_global_rect().end.x <= value.x and screen.deploy.get_global_rect().end.y <= value.y, "%s DEPLOY visible inside screen" % value)
-	check(screen.stage.actors[0].visible and screen.stage_container.get_global_rect().end.x <= screen.drawer.get_global_rect().position.x, "%s Kira visible beside inspector" % value)
+	check(not screen.deploy.visible and screen.footer.visible and screen.skill_confirm.visible and screen.skill_confirm.size.y >= 44 and boxes.footer.encloses(screen.skill_confirm.get_global_rect()), "%s fixed skill confirmation footer replaces focused DEPLOY" % value)
+	check(screen.stage.actors[0].visible and screen.drawer_content.content.get_global_rect().is_equal_approx(boxes.content), "%s Kira and fixed content panel are visible" % value)
 	var scroll: ScrollContainer = screen.arsenal.get_parent()
 	if value.x == 956:
 		for rank in range(1, 4):

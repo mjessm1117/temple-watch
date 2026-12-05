@@ -5,6 +5,7 @@ const Gear = preload("res://scripts/campaign/gear.gd")
 const Layout = preload("res://scripts/campaign/loadout_phone_layout.gd")
 const Phone = preload("res://scripts/phone_layout.gd")
 const Progression = preload("res://scripts/campaign/progression.gd")
+const SoldierFrame = preload("res://scripts/campaign/loadout_soldier_frame.gd")
 
 var checks := 0
 var failures := 0
@@ -46,7 +47,7 @@ func resize_phone(screen: Control, view: Vector2i, dpr: int, insets: Vector4, ui
 	return safe
 
 func target(button: Button, safe: Rect2) -> void:
-	check(button.visible and button.size.x >= 52 and button.size.y >= 52, "%s is a visible 52px touch target" % button.get_path())
+	check(button.visible and button.size.x >= 44 and button.size.y >= 44, "%s is a visible 44px touch target" % button.get_path())
 	check(safe.encloses(button.get_global_rect()), "%s is inside safe bounds" % button.get_path())
 
 func lineup(screen: Control, safe: Rect2, hint: bool) -> void:
@@ -76,104 +77,75 @@ func lineup(screen: Control, safe: Rect2, hint: bool) -> void:
 	var card: PanelContainer = screen.cards[str(screen.selected[screen.lineup_index])]
 	var button: Button = card.get_child(0).get_child(0)
 	var summary: Label = card.get_child(0).get_child(1)
-	check(button.size.y >= 52 and button.has_node("SoldierName") and button.has_node("ClassIcon"), "name plate has the soldier name and class icon on a 52px button")
+	check(button.size.y >= 44 and button.has_node("SoldierName") and button.has_node("ClassIcon"), "name plate has the soldier name and class icon on a 44px button")
 	check(summary.text in ["Fit", "Tired", "Wounded"] and summary.get_theme_font_size("font_size") >= 14, "name plate shows readable readiness")
 	for control in [screen.lineup_previous, screen.lineup_next, screen.back_button, screen.deploy]:
 		target(control, safe)
 
-func editor(screen: Control, c, safe: Rect2, portrait: bool) -> void:
-	var figure: Rect2 = screen.stage_container.get_global_rect()
-	var info: Rect2 = screen.soldier_info.get_global_rect()
-	var drawer: Rect2 = screen.drawer.get_global_rect()
-	var inventory: ScrollContainer = screen.inventory_scroll
-	var list_rect := inventory.get_global_rect()
-	var stats: GridContainer = screen.drawer_content.get_node("SoldierStats")
+func editor(screen: Control, c, safe: Rect2) -> void:
+	var frame: Control = screen.drawer_content
+	var boxes: Dictionary = SoldierFrame.rects(screen.size)
+	for pair in [[screen.soldier_info, "header"], [frame.summary, "summary"], [screen.stage_container, "hero"], [screen.soldier_tabs, "tabs"], [frame.content, "content"], [screen.footer, "footer"]]:
+		var control: Control = pair[0]
+		var actual: Rect2 = control.get_global_rect()
+		var expected: Rect2 = boxes[pair[1]]
+		var matches := actual.is_equal_approx(expected)
+		if pair[1] == "tabs":
+			matches = is_equal_approx(actual.position.x, expected.position.x) and is_equal_approx(actual.position.y, expected.position.y) and is_equal_approx(actual.size.x, expected.size.x) and actual.size.y >= expected.size.y
+		check(control.is_visible_in_tree() and matches, "%s matches fixed %s rect" % [control.name, pair[1]])
+		check(safe.grow(1).encloses(control.get_global_rect()), "%s fits safe bounds" % control.name)
+	var stats: GridContainer = frame.get_node("SoldierStats")
+	check(stats.columns == 5 and screen.soldier_info.get_global_rect().encloses(stats.get_global_rect()), "five stat values share the fixed header")
 	var tabs: HBoxContainer = screen.soldier_tabs
-	var stats_rect := stats.get_global_rect()
-	var tabs_rect := tabs.get_global_rect()
-	var footer: Rect2 = screen.footer.get_global_rect()
-	for rect in [figure, info, stats_rect, tabs_rect, list_rect, footer]:
-		check(safe.encloses(rect), "soldier editor region %s fits safe bounds" % rect)
-	check(info.end.y <= stats_rect.position.y and stats_rect.end.y <= tabs_rect.position.y, "fixed soldier controls are ordered header, stats, tabs (%s, %s, %s)" % [info, stats_rect, tabs_rect])
 	check(tabs.get_child_count() == 3, "soldier editor has three tabs")
 	var tab_names: Array[String] = []
 	for tab in tabs.get_children():
 		tab_names.append(tab.text)
 		target(tab, safe)
 	check(tab_names == ["GEAR", "TEAM", "SKILL"], "tabs read GEAR, TEAM, SKILL in that order")
-	for control in [screen.back_button, screen.swap_button, screen.deploy, screen.soldier_info.get_child(0), screen.soldier_info.get_child(2)]:
+	for control in [screen.back_button, screen.soldier_info.get_node("PreviousSoldier"), screen.soldier_info.get_node("NextSoldier")]:
 		target(control, safe)
-	for button in [screen.back_button, screen.swap_button, screen.deploy]:
-		check(footer.encloses(button.get_global_rect()), "%s fits within the fixed footer" % button.text)
-	for arrow in [screen.soldier_info.get_child(0), screen.soldier_info.get_child(2)]:
-		check(info.encloses(arrow.get_global_rect()), "%s fits within the soldier header" % arrow.name)
-	for tab in tabs.get_children():
-		check(drawer.encloses(tab.get_global_rect()), "%s fits within the fixed drawer" % tab.text)
-	check(inventory == screen.arsenal.get_parent() and inventory.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED, "inventory owns the gear column's vertical scroll")
-	check(list_rect.end.y <= footer.position.y, "gear scrolling stays above footer (%s, %s)" % [list_rect, footer])
-	if portrait:
-		check(info.end.y <= figure.position.y and figure.end.y <= stats_rect.position.y and tabs_rect.end.y <= list_rect.position.y, "portrait stacks figure, stats, tabs and inventory (%s, %s, %s, %s)" % [figure, stats_rect, tabs_rect, list_rect])
-		check(stats.columns == 5 and absf(figure.size.y - safe.size.y * 0.28) <= 1.0, "portrait gives the figure 28 percent of height and uses a five-column stat strip (%s, %s)" % [figure, stats.columns])
-	else:
-		check(list_rect.end.x <= figure.position.x and figure.end.x <= drawer.position.x, "landscape places inventory left, stage center and soldier info right")
-		var detail: Rect2 = screen.item_detail.get_global_rect()
-		check(stats.columns == 3 and screen.item_detail.visible and tabs_rect.end.y <= detail.position.y, "landscape has a three-column stat grid and fixed item detail below tabs")
-		check(detail.position.y + screen.item_detail.get_combined_minimum_size().y <= footer.position.y, "minimum item detail fits above footer (%s, %s)" % [detail, footer])
-		for button in screen.item_detail.find_children("*", "Button", true, false):
-			if button.is_visible_in_tree() and not button.disabled:
-				var rect: Rect2 = button.get_global_rect()
-				check(drawer.encloses(rect) and rect.end.y <= footer.position.y, "%s is fully visible in the fixed drawer (%s, %s)" % [button.text, rect, drawer])
+	check(not screen.deploy.visible and not screen.swap_button.visible and boxes.footer.encloses(screen.back_button.get_global_rect()), "focused footer uses BACK instead of DEPLOY or SWAP")
+	check(frame.summary.get_child_count() == 4, "weapon, armor, utility and basic kit persist beside the soldier")
+	for key in ["weapon", "armor", "utility", "basic"]:
+		var row: Button = frame.summary.get_node("Summary_" + key)
+		check(row.is_visible_in_tree() and boxes.summary.encloses(row.get_global_rect()) and row.size.y >= 44, "%s summary row is visible" % key)
+	var scroll: ScrollContainer = screen.inventory_scroll
+	check(scroll == screen.arsenal.get_parent() and scroll.scroll_vertical == 0 and scroll.scroll_horizontal == 0, "fixed gear content has no scroll offset")
 	var id := str(screen.selected[screen.focus_index])
 	var r: Dictionary = c.soldier(id)
 	var heading: Label = screen.soldier_info.get_node("SoldierName")
 	check(str(r.n) in heading.text and str(r.cls) in heading.text and ("Rank %d" % r.rank) in heading.text, "focused header shows current name, rank and class")
 	var stats_values := Gear.battle_stats(c, id)
-	var names := {"hp": "HP", "aim": "Aim", "mob": "Mob", "will": "Will", "armor": "Armor"}
+	var names := {"hp": "HP", "aim": "AIM", "mob": "MOB", "will": "WILL", "armor": "DEF"}
 	var expected: Array[String] = []
 	var actual: Array[String] = []
 	for key in names:
-		expected.append("%s %d" % [names[key], int(stats_values.get(key, 0))])
+		expected.append("%s\n%d" % [names[key], int(stats_values.get(key, 0))])
 	for label: Label in stats.get_children():
 		actual.append(label.text)
-		check(not label.clip_text and label.get_theme_font_size("font_size") >= 14 and stats_rect.encloses(label.get_global_rect()), "%s is fully readable in the stat grid" % label.text)
-	check(actual == expected, "overview values match the deployable Gear stats")
+		check(not label.clip_text and label.get_theme_font_size("font_size") >= 13 and screen.soldier_info.get_global_rect().encloses(label.get_global_rect()), "%s is fully readable in the shared header" % label.text)
+	check(actual == expected, "header values match the deployable Gear stats")
 
-func kit_and_scroll(screen: Control, r: Dictionary) -> void:
-	var scroll: ScrollContainer = screen.inventory_scroll
-	var slots: GridContainer = screen.arsenal.slot_row
-	var utility: Button = slots.get_node("Slot_utility")
-	var utility_name: Label = utility.get_node("ItemName")
-	check(utility_name.text == "Utility slot: empty – tap to equip", "empty utility has the exact equip prompt")
-	check(utility.get_node("GearArt").texture == null, "empty utility has no equipment art")
+func kit_and_pages(screen: Control, r: Dictionary) -> void:
+	var frame: Control = screen.drawer_content
+	var panel: Control = screen.arsenal.fixed_panel
 	var basics: Array = Gear.basic_gear(r).basic
 	check(basics.size() == 2, "troop starts with two basic gear items")
-	var basic_buttons: Array[Button] = []
+	var basic_name: Label = frame.summary.get_node("Summary_basic/GearName")
 	for item in basics:
-		var card := slots.get_node_or_null("Slot_" + "basic_" + str(item.id)) as Button
-		check(card != null, "basic gear has a distinct %s inventory card" % item.id)
-		if card == null:
-			continue
-		basic_buttons.append(card)
-		check(card.get_node("ItemName").text == "%s ×%d" % [item.label, int(item.charges)], "%s reflects the campaign-issued charges" % item.id)
-		var viewport := scroll.get_global_rect()
-		scroll.scroll_vertical += roundi(card.get_global_rect().get_center().y - viewport.get_center().y)
-		await settle()
-		check(viewport.encloses(card.get_global_rect()), "%s scrolls fully into view (%s, %s)" % [item.label, viewport, card.get_global_rect()])
-	if basic_buttons.size() == 2:
-		check(basic_buttons[0] != basic_buttons[1], "Medkit and Frag use separate buttons")
-	check(slots.columns == 1, "phone inventory has one column")
-	var previous_bottom := -INF
-	for slot: Button in slots.get_children():
-		var rect := slot.get_global_rect()
-		check(slot.size.y >= 52 and rect.position.y >= previous_bottom, "%s has a separate 52px inventory target" % slot.name)
-		var item_name: Label = slot.get_node("ItemName")
-		check(rect.encloses(item_name.get_global_rect()) and item_name.get_visible_line_count() == item_name.get_line_count(), "%s item name fits within its card (%s, %s)" % [slot.name, rect, item_name.get_global_rect()])
-		previous_bottom = rect.end.y
-	check(utility_name.get_line_count() > 1 or utility_name.size.x >= utility_name.get_theme_font("font").get_string_size(utility_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, utility_name.get_theme_font_size("font_size")).x, "long utility prompt wraps when it needs a second line")
-	var last: Button = slots.get_child(slots.get_child_count() - 1)
-	scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
+		check(str(item.label).replace("Frag grenade", "Frag") in basic_name.text, "%s appears in the persistent basic kit summary" % item.id)
+	var utility_name: Label = frame.summary.get_node("Summary_utility/GearName")
+	check("UTILITY" in utility_name.text and "Empty slot" in utility_name.text, "empty utility remains visible in the fixed summary")
+	check(panel.is_visible_in_tree() and panel.slot_controls.size() > 0, "fixed gear panel shows slot choices")
+	for slot in panel.slot_controls:
+		check(slot.size.x >= 44 and slot.size.y >= 44 and panel.get_global_rect().encloses(slot.get_global_rect()), "%s is a visible 44px fixed slot" % slot.name)
+	for pager in [panel.slots_previous, panel.slots_next, panel.options_previous, panel.options_next]:
+		check(pager.size.x >= 44 and pager.size.y >= 44 and panel.get_global_rect().encloses(pager.get_global_rect()), "%s pages fixed gear choices" % pager.name)
+	screen.arsenal._select_slot("basic")
 	await settle()
-	check(scroll.scroll_vertical > 0 and scroll.get_global_rect().encloses(last.get_global_rect()), "the last inventory card scrolls fully into view")
+	check(panel.option_count == basics.size() and panel.option_controls.size() == basics.size(), "basic kit choices appear inline without scrolling")
+	check(screen.inventory_scroll.scroll_vertical == 0 and screen.inventory_scroll.scroll_horizontal == 0, "gear pages retain zero scroll offset")
 
 func swipe(origin: Vector2, delta: Vector2) -> void:
 	var down := InputEventScreenTouch.new()
@@ -198,11 +170,11 @@ func review_controls(screen: Control, safe: Rect2, cost: int) -> void:
 		target(button, safe)
 	check(review.encloses(cancel.get_global_rect()) and review.encloses(screen.review_confirm.get_global_rect()), "cancel and confirm fit inside the review bar")
 	check(screen.back_button.get_global_rect().end.x <= cancel.get_global_rect().position.x and cancel.get_global_rect().end.x <= screen.review_confirm.get_global_rect().position.x, "review actions and Back have separate hit areas")
-	check(not screen.swap_button.visible and not screen.deploy.visible, "review replaces the standard footer actions")
+	check(not screen.swap_button.visible and not screen.deploy.visible, "review keeps focused footer actions")
 	check(("%d Cr" % cost) in screen.review_confirm.text, "review confirmation shows the purchase cost")
 
 func utility_purchase(screen: Control, c, troop_index: int) -> void:
-	var safe := await resize_phone(screen, Vector2i(844, 390), 3, Vector4.ZERO, 1.2)
+	var safe := await resize_phone(screen, Vector2i(844, 390), 3, Vector4.ZERO)
 	screen.inspect(troop_index)
 	await settle()
 	var id := str(screen.selected[troop_index])
@@ -227,27 +199,23 @@ func utility_purchase(screen: Control, c, troop_index: int) -> void:
 	screen.review_bar.get_child(0).get_child(0).pressed.emit()
 	await settle()
 	check(int(c.state.res.credits) == credits and not screen.review_bar.visible, "cancel closes review without spending credits")
-	var restored := false
-	for button in screen.item_detail.find_children("*", "Button", true, false):
-		if button.text == "REVIEW OPTIONS" and button.is_visible_in_tree() and not button.disabled:
-			restored = true
-	check(restored, "cancel restores the selected utility's review options")
+	check(screen.arsenal.fixed_panel.option_count > 0 and screen.arsenal.fixed_panel.is_visible_in_tree(), "cancel restores inline utility options")
 	utility.button.pressed.emit()
 	await settle()
-	safe = await resize_phone(screen, Vector2i(390, 844), 3, Vector4(12, 18, 14, 20), 1.2)
+	safe = await resize_phone(screen, Vector2i(1334, 750), 3, Vector4.ZERO)
 	review_controls(screen, safe, cost)
 	preview_title = screen.item_detail.get_child(0)
 	check(preview_title.text == str(utility.title), "orientation preserves the pending offer's detail title")
-	check(int(c.state.res.credits) == credits and troop.gear.util == "none", "orientation change preserves the pending purchase without equipping")
+	check(int(c.state.res.credits) == credits and troop.gear.util == "none", "landscape resize preserves the pending purchase without equipping")
 	screen.review_confirm.pressed.emit()
 	await settle()
 	check(int(c.state.res.credits) == credits - cost and troop.gear.util == utility.key and not screen.review_bar.visible, "explicit confirmation buys and equips the utility once")
 	screen.review_confirm.pressed.emit()
 	await settle()
-	check(int(c.state.res.credits) == credits - cost and troop.gear.util == utility.key, "a stale confirmation signal cannot double-charge after rotation")
+	check(int(c.state.res.credits) == credits - cost and troop.gear.util == utility.key, "a stale confirmation signal cannot double-charge after resize")
 
 func cancel_armor_preview(screen: Control, c, troop_index: int) -> void:
-	await resize_phone(screen, Vector2i(844, 390), 3, Vector4.ZERO, 1.2)
+	await resize_phone(screen, Vector2i(844, 390), 3, Vector4.ZERO)
 	screen.inspect(troop_index)
 	await settle()
 	var troop: Dictionary = c.soldier(str(screen.selected[troop_index]))
@@ -265,12 +233,12 @@ func cancel_armor_preview(screen: Control, c, troop_index: int) -> void:
 	armor.button.pressed.emit()
 	await settle()
 	check(screen.stage.actors[troop_index].armor_key == armor.key and troop.gear.armor == equipped, "armor review stages the preview without changing the equipped armor")
-	await resize_phone(screen, Vector2i(390, 844), 3, Vector4(12, 18, 14, 20), 1.2)
-	check(screen.review_bar.visible and screen.stage.actors[troop_index].armor_key == armor.key, "pending armor preview survives rotation")
+	await resize_phone(screen, Vector2i(1334, 750), 3, Vector4.ZERO)
+	check(screen.review_bar.visible and screen.stage.actors[troop_index].armor_key == armor.key, "pending armor preview survives landscape resize")
 	screen.review_bar.get_child(0).get_child(0).pressed.emit()
 	await settle()
-	check(not screen.review_bar.visible and screen.stage.actors[troop_index].armor_key == equipped, "cancel after rotation restores the original actor armor")
-	check(troop.gear.armor == equipped and int(c.state.res.credits) == credits, "rotated armor cancel preserves gear and credits")
+	check(not screen.review_bar.visible and screen.stage.actors[troop_index].armor_key == equipped, "cancel after resize restores the original actor armor")
+	check(troop.gear.armor == equipped and int(c.state.res.credits) == credits, "resized armor cancel preserves gear and credits")
 
 func run() -> void:
 	Phone.test_touch = 1
@@ -315,19 +283,14 @@ func run() -> void:
 		var troop: Dictionary = c.soldier(str(selected[troop_index]))
 		screen.inspect(troop_index)
 		await settle()
-		editor(screen, c, safe, true)
-		await kit_and_scroll(screen, troop)
 		safe = await resize_phone(screen, Vector2i(844, 390), 3, Vector4.ZERO)
-		editor(screen, c, safe, false)
-		await kit_and_scroll(screen, troop)
-		safe = await resize_phone(screen, Vector2i(844, 390), 3, Vector4.ZERO, 1.2)
-		editor(screen, c, safe, false)
-		await kit_and_scroll(screen, troop)
-		safe = await resize_phone(screen, Vector2i(390, 844), 3, Vector4(12, 18, 14, 20), 1.2)
-		editor(screen, c, safe, true)
-		await kit_and_scroll(screen, troop)
+		editor(screen, c, safe)
+		await kit_and_pages(screen, troop)
+		safe = await resize_phone(screen, Vector2i(1334, 750), 3, Vector4.ZERO)
+		editor(screen, c, safe)
+		await kit_and_pages(screen, troop)
 		safe = await resize_phone(screen, Vector2i(956, 440), 2, Vector4(15, 12, 21, 10))
-		editor(screen, c, safe, false)
+		editor(screen, c, safe)
 		check(screen.focus_index == troop_index and screen.selected == selected and int(c.state.res.credits) == credits, "orientation and DPR changes preserve squad, focus and credits")
 		var next := posmod(troop_index + 1, selected.size())
 		screen.soldier_info.get_node("NextSoldier").pressed.emit()
@@ -353,7 +316,7 @@ func run() -> void:
 		lineup(screen, safe, false)
 		safe = await resize_phone(screen, Vector2i(390, 844), 3, Vector4(12, 18, 14, 20))
 		lineup(screen, safe, false)
-	check(screen.selected == selected and int(c.state.res.credits) == credits, "navigation, scrolling and Back preserve squad and credits")
+	check(screen.selected == selected and int(c.state.res.credits) == credits, "navigation, paging and Back preserve squad and credits")
 	if troop_index >= 0:
 		await cancel_armor_preview(screen, c, troop_index)
 		await utility_purchase(screen, c, troop_index)

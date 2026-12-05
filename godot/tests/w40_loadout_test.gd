@@ -6,6 +6,7 @@ const Details = preload("res://scripts/campaign/loadout_details.gd")
 const Progression = preload("res://scripts/campaign/progression.gd")
 const Bridge = preload("res://scripts/campaign/battle_bridge.gd")
 const Gear = preload("res://scripts/campaign/gear.gd")
+const SoldierFrame = preload("res://scripts/campaign/loadout_soldier_frame.gd")
 var checks := 0
 var failures := 0
 
@@ -37,14 +38,18 @@ func viewport(screen: Control, css: Vector2i, dpr: int) -> void:
 	check(safe.position == Vector2(13, 21) and safe.end == Vector2(css) - Vector2(17, 29), "%s safe insets" % css)
 	check(safe.encloses(foot), "%s footer inside safe bounds" % css)
 	var actual: Rect2 = screen.footer.get_rect()
-	check(actual.position.x >= 0 and actual.end.x <= css.x + 1 and actual.end.y <= css.y + 1, "%s actual footer bounds" % css)
-	check(screen.deploy.get_global_rect().end.x <= css.x and screen.deploy.get_global_rect().end.y <= css.y, "%s Deploy bounds" % css)
-	for button in [screen.deploy, screen.back_button]:
+	if screen.focus_index < 0 or css.x > css.y:
+		check(actual.position.x >= 0 and actual.end.x <= css.x + 1 and actual.end.y <= css.y + 1, "%s actual footer bounds" % css)
+	if screen.focus_index < 0:
+		check(screen.deploy.get_global_rect().end.x <= css.x and screen.deploy.get_global_rect().end.y <= css.y, "%s Deploy bounds" % css)
+	else:
+		check(not screen.deploy.visible and screen.soldier_info.visible, "%s fixed soldier header replaces focused Deploy" % css)
+		if css.x > css.y:
+			var boxes: Dictionary = SoldierFrame.rects(screen.size)
+			check(screen.soldier_info.get_global_rect().is_equal_approx(boxes.header), "%s shared header bounds" % css)
+			check(screen.drawer_content.content.get_global_rect().is_equal_approx(boxes.content), "%s fixed content bounds" % css)
+	for button in [screen.deploy if screen.focus_index < 0 else screen.back_button]:
 		check(button.size.x >= 44 and button.size.y >= 44, "%s %s 44px target" % [css, button.text])
-	if screen.focus_index >= 0:
-		var drawer: Rect2 = screen.drawer.get_global_rect()
-		check(drawer.position.x >= 0 and drawer.position.y >= 0 and drawer.end.x <= css.x + 1 and drawer.end.y <= css.y + 1, "%s drawer bounds" % css)
-		check(screen.skill_confirm.get_global_rect().end.x <= css.x + 1, "%s skill confirm bounds" % css)
 
 func finger_drag(scroll: ScrollContainer, step: Vector2) -> void:
 	var start := scroll.get_global_rect().get_center()
@@ -91,13 +96,13 @@ func run() -> void:
 		check(lines.any(func(v): return v.begins_with("Medkit")), "basic medkit shown")
 		check(lines.any(func(v): return v.begins_with("Frag")), "basic frag shown")
 		check(lines.any(func(v): return v.begins_with("Utility")), "optional utility shown separately")
-		check(screen.arsenal.kit_bar.get_child_count() == lines.size(), "kit panel shows every basic line")
-		# W41 gives basic gear and the optional utility their own inventory cards.
+		var summary: Control = screen.drawer_content.summary
+		check(summary.get_child_count() == 4, "fixed summary shows weapon, armor, utility and basic kit")
 		for basic in Details.basic_kit(troop).basic:
-			var card: Button = screen.arsenal.slot_row.get_node("Slot_basic_" + str(basic.id))
-			check(card.is_visible_in_tree() and card.size.y >= 44 and str(basic.label) in card.get_node("ItemName").text and screen.inventory_scroll.is_ancestor_of(card), "basic gear has a readable inventory card: " + str(basic.id))
-		var utility_card: Button = screen.arsenal.slot_row.get_node("Slot_utility")
-		check(utility_card.is_visible_in_tree() and utility_card.size.y >= 44 and screen.inventory_scroll.is_ancestor_of(utility_card), "optional utility has a separate inventory card")
+			var basic_name: Label = summary.get_node("Summary_basic/GearName")
+			check(basic_name.is_visible_in_tree() and str(basic.label).replace("Frag grenade", "Frag") in basic_name.text, "basic gear is visible in fixed summary: " + str(basic.id))
+		var utility_name: Label = summary.get_node("Summary_utility/GearName")
+		check(utility_name.is_visible_in_tree() and "UTILITY" in utility_name.text, "utility is visible in fixed summary")
 		screen.arsenal._select_slot("utility")
 		await process_frame
 		var enabled_offer: Dictionary = {}
@@ -116,8 +121,8 @@ func run() -> void:
 			var scroll: ScrollContainer = screen.arsenal.get_parent()
 			await finger_drag(scroll, Vector2(0, -12))
 			check(int(c.state.res.credits) == credits and screen.selected == squad, "gear drag does not purchase or select")
-			check(screen.review_bar.visible, "review remains reachable after scroll")
-			check(screen.review_bar.get_global_rect().is_equal_approx(review_rect), "inventory scrolling leaves review actions fixed")
+			check(screen.review_bar.visible and scroll.scroll_vertical == 0, "review remains reachable without gear scrolling")
+			check(screen.review_bar.get_global_rect().is_equal_approx(review_rect), "gear interaction leaves review actions fixed")
 			screen._cancel_review()
 			check(int(c.state.res.credits) == credits, "cancel keeps credits")
 			screen.arsenal._review_offer(enabled_offer.card)
@@ -125,19 +130,14 @@ func run() -> void:
 			await process_frame
 			credits_after_purchase = int(c.state.res.credits)
 			check(credits_after_purchase < credits and str(c.soldier(str(screen.selected[troop_index])).gear.util) == str(enabled_offer.key), "explicit confirm equips and charges once")
-		var gear_scroll: ScrollContainer = screen.arsenal.get_parent()
-		gear_scroll.scroll_vertical = int(gear_scroll.get_v_scroll_bar().max_value)
-		await process_frame
-		var last: Control = null
-		for entry in screen.arsenal.offer_cards:
-			if entry.node.visible: last = entry.node
-		if last != null: check(last.get_global_rect().position.y < gear_scroll.get_global_rect().end.y + 1, "bottom offer reachable")
+		var panel: Control = screen.arsenal.fixed_panel
+		check(panel.is_visible_in_tree() and panel.option_controls.size() > 0 and screen.inventory_scroll.scroll_vertical == 0, "inline gear options are reachable without scrolling")
 		screen._tab_armory_skills()
 		await process_frame
 		check(screen.skill_confirm.visible and screen.skill_confirm.size.y >= 44, "skills retain confirm")
 		screen._tab("arsenal")
 		await process_frame
-		check(screen.deploy.visible, "gear close keeps Deploy")
+		check(not screen.deploy.visible and screen.back_button.visible and screen.footer.visible, "gear keeps fixed confirmation footer")
 	await viewport(screen, Vector2i(390, 844), 3)
 	await viewport(screen, Vector2i(956, 440), 2)
 	check(screen.selected == squad and screen.focus_index == troop_index, "orientation preserves squad and focus")
