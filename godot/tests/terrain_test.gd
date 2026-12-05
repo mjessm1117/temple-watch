@@ -69,6 +69,12 @@ func validate(m, art, id: String) -> void:
 			check(m.passable(lower),id+": stair lower landing walkable")
 			check(Shot.elevation(m,lower)<Shot.elevation(m,tile),id+": stair rises toward tile center")
 	for record in art.batch.records:
+		if record.role == "scenery" and bool(record.get("non_blocking",false)) and record.has("tile"):
+			# Non-blocking cover dressing may sit on the board but must stay inside its tile.
+			var cover_tile: Vector2i = record.tile
+			for bounds: AABB in record.parts:
+				check(bounds.position.x >= cover_tile.x-0.501 and bounds.end.x <= cover_tile.x+0.501 and bounds.position.z >= cover_tile.y-0.501 and bounds.end.z <= cover_tile.y+0.501,id+": cover dressing fits its tile")
+			continue
 		if record.role == "scenery":
 			for bounds: AABB in record.parts:
 				check(bounds.end.x <= -0.5 or bounds.position.x >= float(m.spec.width)-0.5 or bounds.end.z <= -0.5 or bounds.position.z >= float(m.spec.height)-0.5,id+": edge dressing outside board")

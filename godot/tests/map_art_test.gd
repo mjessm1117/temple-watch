@@ -33,6 +33,12 @@ func validate(art, m: RefCounted, id: String) -> void:
 		var bounds: AABB = art.floor_bounds[tile]
 		check(absf(bounds.end.y-Shot.elevation(m,tile)*0.7) < 0.0001,id+": exact raised floor %s" % tile)
 	for record in art.batch.records:
+		if record.role == "scenery" and bool(record.get("non_blocking",false)) and record.has("tile"):
+			# Non-blocking cover dressing may sit on the board but must stay inside its tile.
+			var cover_tile: Vector2i = record.tile
+			for bounds: AABB in record.parts:
+				check(bounds.position.x >= cover_tile.x-0.501 and bounds.end.x <= cover_tile.x+0.501 and bounds.position.z >= cover_tile.y-0.501 and bounds.end.z <= cover_tile.y+0.501,id+": cover dressing fits tile %s %s" % [cover_tile,record.kind])
+			continue
 		if record.role == "scenery":
 			for bounds: AABB in record.parts:
 				var outside := bounds.end.x <= -0.5 or bounds.position.x >= float(m.spec.width)-0.5 or bounds.end.z <= -0.5 or bounds.position.z >= float(m.spec.height)-0.5
